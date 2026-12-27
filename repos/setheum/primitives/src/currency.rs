@@ -356,7 +356,7 @@ impl Into<DexShareType> for DexShare {
 	}
 }
 
-#[derive(Clone, Eq, PartialEq, RuntimeDebug, Encode, Decode, TypeInfo)]
+#[derive(Clone, Eq, PartialEq, RuntimeDebug, Encode, Decode, DecodeWithMemTracking, TypeInfo)]
 pub enum AssetIds {
 	Erc20(EvmAddress),
 	ForeignAssetId(ForeignAssetId),
