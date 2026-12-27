@@ -8764,6 +8764,7 @@ dependencies = [
  "frame-system 41.0.2",
  "module-traits",
  "module-utilities",
+ "pallet-timestamp 40.0.0",
  "parity-scale-codec",
  "scale-info",
  "serde",
