@@ -25,7 +25,7 @@ use std::{
 	sync::Arc,
 };
 
-use fake_runtime_api::fake_runtime::RuntimeApi;
+use setheum_runtime::RuntimeApi;
 use finality_setbft::{
 	build_network, get_setbft_block_import, run_validator_node, BlockImporter, BuildNetworkOutput, ChannelProvider,
 	FavouriteSelectChainProvider, Justification, JustificationTranslator, MillisecsPerBlock, RateLimiterConfig,
@@ -33,7 +33,7 @@ use finality_setbft::{
 	ValidatorAddressCache,
 };
 use log::warn;
-use primitives::{Block, DEFAULT_BACKUP_FOLDER, MAX_BLOCK_SIZE};
+use primitives::{Block, SetBFTSessionApi, DEFAULT_BACKUP_FOLDER, MAX_BLOCK_SIZE};
 use sc_basic_authorship::ProposerFactory;
 use sc_client_api::HeaderBackend;
 use sc_consensus::{ImportQueue, Link};
@@ -137,22 +137,23 @@ pub fn new_partial(config: &Configuration) -> Result<ServiceComponents, ServiceE
 
 	let select_chain_provider = FavouriteSelectChainProvider::default();
 
-	let transaction_pool = sc_transaction_pool::BasicPool::new_full(
-		config.transaction_pool.clone(),
+	let transaction_pool = Arc::new(sc_transaction_pool::BasicPool::new_full(
+		Default::default(),
 		config.role.is_authority().into(),
 		config.prometheus_registry(),
 		task_manager.spawn_essential_handle(),
 		client.clone(),
-	);
+	));
 	let justification_translator = JustificationTranslator::new(
 		SubstrateChainStatus::new(backend.clone())
 			.map_err(|e| ServiceError::Other(format!("failed to set up chain status: {e}")))?,
 	);
 	let justification_channel_provider = ChannelProvider::new();
-	let (setheum_block_import, redirecting_block_import) = get_setbft_block_import(
+	let setheum_block_import = get_setbft_block_import(
 		client.clone(),
-		client.clone(),
-		select_chain_provider.clone(),
+		justification_channel_provider.get_sender(),
+		justification_translator.clone(),
+		select_chain_provider.select_chain(),
 	);
 
 	let slot_duration = sc_consensus_aura::slot_duration(&*client)?;
@@ -321,11 +322,10 @@ pub fn new_authority(config: Configuration, setheum_config: SetheumCli) -> Resul
 		let import_justification_tx = service_components.justification_channel_provider.get_sender();
 		let chain_status = chain_status.clone();
 
-		Box::new(move |deny_unsafe, _| {
+		Box::new(move |_subscription_executor| {
 			let deps = RpcFullDeps {
 				client: client.clone(),
 				pool: pool.clone(),
-				deny_unsafe,
 				import_justification_tx: import_justification_tx.clone(),
 				justification_translator: JustificationTranslator::new(chain_status.clone()),
 				sync_oracle: sync_oracle.clone(),
