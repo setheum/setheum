@@ -5,7 +5,7 @@ version = "0.1.0"
 
 [features]
 default = [ "std",]
-std = [ "parity-scale-codec/std", "scale-info/std", "log/std", "frame-support/std", "frame-system/std", "pallet-session/std", "pallet-balances/std", "pallet-staking/std", "pallet-contracts/std", "pallet-timestamp/std", "frame-election-provider-support/std", "sp-runtime/std", "sp-core/std", "sp-staking/std", "sp-std/std",]
+std = [ "parity-scale-codec/std", "scale-info/std", "log/std", "frame-support/std", "frame-system/std", "pallet-session/std", "pallet-balances/std", "pallet-staking/std", "pallet-contracts/std", "pallet-timestamp/std", "frame-election-provider-support/std", "sp-runtime/std", "sp-core/std", "sp-staking/std", "sp-std/std", "module-traits/std",]
 try-runtime = [ "frame-support/try-runtime",]
 
 [package.authors]
@@ -58,6 +58,10 @@ workspace = true
 
 [dependencies.sp-staking]
 workspace = true
+
+[dependencies.module-traits]
+workspace = true
+default-features = false
 
 [dependencies.sp-std]
 workspace = true

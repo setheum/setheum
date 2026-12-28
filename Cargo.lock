@@ -8596,6 +8596,7 @@ dependencies = [
  "frame-support 41.0.2",
  "frame-system 41.0.2",
  "log",
+ "module-traits",
  "pallet-balances 42.0.0",
  "pallet-contracts 41.0.0",
  "pallet-session 41.0.0",
