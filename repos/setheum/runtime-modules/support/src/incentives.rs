@@ -36,7 +36,7 @@
 // SOFTWARE.
 
 use crate::Rate;
-use parity_scale_codec::{Decode, Encode};
+use parity_scale_codec::{Decode, DecodeWithMemTracking, Encode};
 use primitives::CurrencyId;
 use scale_info::TypeInfo;
 use sp_runtime::{DispatchResult, RuntimeDebug};
@@ -46,7 +46,7 @@ use sp_std::prelude::*;
 // Pool types:
 // 2. UssdLiquidityRewards: record the shares and rewards for Setheum USD (SEUSD) users who are staking LP tokens.
 // 3. LiquidityRewards: record the shares and rewards for  makers who are staking LP token.
-#[derive(Encode, Decode, Clone, Copy, PartialEq, Eq, RuntimeDebug, TypeInfo)]
+#[derive(Encode, Decode, DecodeWithMemTracking, Clone, Copy, PartialEq, Eq, RuntimeDebug, TypeInfo)]
 pub enum PoolId {
 	SetrLiquidityRewards(CurrencyId),
 

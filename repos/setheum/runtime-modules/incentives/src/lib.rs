@@ -43,9 +43,10 @@
 #![allow(clippy::unused_unit)]
 #![allow(clippy::upper_case_acronyms)]
 
-use frame_support::{pallet_prelude::*, transactional, PalletId};
+use frame_support::{
+	traits::ExistenceRequirement,pallet_prelude::*, transactional, PalletId};
 use frame_system::pallet_prelude::*;
-use module_support::{EmergencyShutdown, FractionalRate, Incentives, IncentivesManager, PoolId, Rate};
+use module_support::{FractionalRate, Incentives, IncentivesManager, PoolId, Rate};
 use module_traits::{Happened, MultiCurrency, RewardHandler};
 use primitives::{Amount, Balance, CurrencyId};
 use sp_runtime::{
@@ -93,7 +94,6 @@ pub mod module {
 		type Currency: MultiCurrency<Self::AccountId, CurrencyId = CurrencyId, Balance = Balance>;
 
 		/// Emergency shutdown.
-		type EmergencyShutdown: EmergencyShutdown;
 
 		/// The module id, keep DexShare LP.
 		#[pallet::constant]
@@ -221,7 +221,7 @@ pub mod module {
 			#[pallet::compact] amount: Balance,
 		) -> DispatchResult {
 			let who = ensure_signed(origin)?;
-			Self::do_deposit_dex_share(&who, lp_currency_id, amount)?;
+			Self::do_deposit_share(&who, lp_currency_id, amount)?;
 			Ok(())
 		}
 
@@ -239,7 +239,7 @@ pub mod module {
 			#[pallet::compact] amount: Balance,
 		) -> DispatchResult {
 			let who = ensure_signed(origin)?;
-			Self::do_withdraw_dex_share(&who, lp_currency_id, amount)?;
+			Self::do_withdraw_share(&who, lp_currency_id, amount)?;
 			Ok(())
 		}
 
@@ -385,7 +385,7 @@ impl<T: Config> Pallet<T> {
 		reward_currency_id: CurrencyId,
 		reward_amount: Balance,
 	) -> DispatchResult {
-		T::Currency::transfer(reward_currency_id, &T::RewardsSource::get(), &Self::account_id(), reward_amount)?;
+		T::Currency::transfer(reward_currency_id, &T::RewardsSource::get(), &Self::account_id(), reward_amount, ExistenceRequirement::AllowDeath)?;
 		<module_rewards::Pallet<T>>::accumulate_reward(&pool_id, reward_currency_id, reward_amount)?;
 		Ok(())
 	}
@@ -476,16 +476,16 @@ impl<T: Config> Pallet<T> {
 		if !reaccumulate_amount.is_zero() {
 			<module_rewards::Pallet<T>>::accumulate_reward(&pool_id, reward_currency_id, reaccumulate_amount)?;
 		}
-		T::Currency::transfer(reward_currency_id, &Self::account_id(), who, payout_amount)?;
+		T::Currency::transfer(reward_currency_id, &Self::account_id(), who, payout_amount, ExistenceRequirement::AllowDeath)?;
 		Ok(())
 	}
 }
 
 impl<T: Config> Incentives<T::AccountId, CurrencyId, Balance> for Pallet<T> {
-	fn do_deposit_dex_share(who: &T::AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult {
+	fn do_deposit_share(who: &T::AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult {
 		ensure!(lp_currency_id.is_dex_share_currency_id(), Error::<T>::InvalidCurrencyId);
 
-		T::Currency::transfer(lp_currency_id, who, &Self::account_id(), amount)?;
+		T::Currency::transfer(lp_currency_id, who, &Self::account_id(), amount, ExistenceRequirement::AllowDeath)?;
 		<module_rewards::Pallet<T>>::add_share(
 			who,
 			&PoolId::LiquidityRewards(lp_currency_id),
@@ -500,7 +500,7 @@ impl<T: Config> Incentives<T::AccountId, CurrencyId, Balance> for Pallet<T> {
 		Ok(())
 	}
 
-	fn do_withdraw_dex_share(who: &T::AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult {
+	fn do_withdraw_share(who: &T::AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult {
 		ensure!(lp_currency_id.is_dex_share_currency_id(), Error::<T>::InvalidCurrencyId);
 		ensure!(
 			<module_rewards::Pallet<T>>::shares_and_withdrawn_rewards(&PoolId::LiquidityRewards(lp_currency_id), &who)
@@ -508,7 +508,7 @@ impl<T: Config> Incentives<T::AccountId, CurrencyId, Balance> for Pallet<T> {
 			Error::<T>::NotEnough,
 		);
 
-		T::Currency::transfer(lp_currency_id, &Self::account_id(), who, amount)?;
+		T::Currency::transfer(lp_currency_id, &Self::account_id(), who, amount, ExistenceRequirement::AllowDeath)?;
 		<module_rewards::Pallet<T>>::remove_share(
 			who,
 			&PoolId::LiquidityRewards(lp_currency_id),
@@ -529,12 +529,12 @@ impl<T: Config> IncentivesManager<T::AccountId, Balance, CurrencyId, PoolId> for
 		IncentiveRewardAmounts::<T>::get(pool_id, currency_id)
 	}
 
-	fn deposit_dex_share(who: &T::AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult {
-		Self::do_deposit_dex_share(who, lp_currency_id, amount)
+	fn deposit_share(who: &T::AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult {
+		Self::do_deposit_share(who, lp_currency_id, amount)
 	}
 
-	fn withdraw_dex_share(who: &T::AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult {
-		Self::do_withdraw_dex_share(who, lp_currency_id, amount)
+	fn withdraw_share(who: &T::AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult {
+		Self::do_withdraw_share(who, lp_currency_id, amount)
 	}
 
 	fn claim_rewards(who: T::AccountId, pool_id: PoolId) -> DispatchResult {
