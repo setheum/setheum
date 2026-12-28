@@ -25,6 +25,8 @@
 
 #![warn(missing_docs)]
 
+use core::convert::TryInto;
+
 use std::{collections::HashMap, sync::Arc};
 
 use finality_setbft::{

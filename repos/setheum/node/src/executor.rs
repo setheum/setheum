@@ -34,7 +34,7 @@ pub mod executor {
 	pub type Executor = WasmExecutor<ExtendHostFunctions>;
 
 	pub fn get_executor(config: &Configuration) -> Executor {
-		sc_service::new_wasm_executor(config)
+		sc_service::new_wasm_executor(&config.executor)
 	}
 }
 

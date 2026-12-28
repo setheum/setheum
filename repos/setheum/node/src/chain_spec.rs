@@ -18,6 +18,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use core::convert::{TryFrom, TryInto};
 use sp_core::{Pair, Public, sr25519, H160, Bytes};
 use setheum_runtime::{
 //
@@ -120,13 +121,14 @@ pub fn get_authority_keys_from_seed(seed: &str)
 
 pub fn development_config() -> Result<ChainSpec, String> {
 	let wasm_binary = setheum_runtime::WASM_BINARY.ok_or_else(|| "WASM binary not available".to_string())?;
-	Ok(ChainSpec::from_genesis(
+	build_chain_spec(
+		wasm_binary,
 // Name
 		"Development",
 // ID
 		"dev",
 		ChainType::Development,
-		move || dev_genesis(
+		dev_genesis(
 			wasm_binary,
 // Initial PoA authorities
 	vec![
@@ -143,7 +145,6 @@ pub fn development_config() -> Result<ChainSpec, String> {
 			]
 		),
 // Bootnodes
-		vec![],
 // Telemetry
 		None,
 // Protocol ID
@@ -151,19 +152,19 @@ pub fn development_config() -> Result<ChainSpec, String> {
 // Properties
 		Some(setheum_properties()),
 // Extensions
-		Default::default(),
-	))
+	)
 }
 
 pub fn local_testnet_config() -> Result<ChainSpec, String> {
 	let wasm_binary = setheum_runtime::WASM_BINARY.ok_or_else(|| "WASM binary not available".to_string())?;
-	Ok(ChainSpec::from_genesis(
+	build_chain_spec(
+		wasm_binary,
 // Name
 		"Local Testnet",
 // ID
 		"local_testnet",
 		ChainType::Local,
-		move || dev_genesis(
+		dev_genesis(
 			wasm_binary,
 // Initial PoA authorities
 			vec![
@@ -189,7 +190,6 @@ pub fn local_testnet_config() -> Result<ChainSpec, String> {
 			]
 		),
 // Bootnodes
-		vec![],
 // Telemetry
 // TelemetryEndpoints::new(vec![(TELEMETRY_URL.into(), 0)]).ok(),
 		None,
@@ -198,19 +198,19 @@ pub fn local_testnet_config() -> Result<ChainSpec, String> {
 // Properties
 		Some(setheum_properties()),
 // Extensions
-		Default::default(),
-	))
+	)
 }
 
 pub fn public_testnet_config() -> Result<ChainSpec, String> {
 	let wasm_binary = setheum_runtime::WASM_BINARY.ok_or_else(|| "WASM binary not available".to_string())?;
-	Ok(ChainSpec::from_genesis(
+	build_chain_spec(
+		wasm_binary,
 // Name
 		"Setheum Testnet",
 // ID
 		"setheum_testnet",
 		ChainType::Live,
-		move || testnet_genesis(
+		testnet_genesis(
 			wasm_binary,
 // Initial authorities keys:
 // stash
@@ -287,7 +287,6 @@ pub fn public_testnet_config() -> Result<ChainSpec, String> {
 			hex!["22b565e2303579c0d50884a3524c32ed12c8b91a8621dd72270b8fd17d20d009"].into(),
 		),
 // Bootnodes - TODO: Update!
-		vec![],
 // Telemetry
 		TelemetryEndpoints::new(vec![(TELEMETRY_URL.into(), 0)]).ok(),
 // Protocol ID
@@ -295,8 +294,7 @@ pub fn public_testnet_config() -> Result<ChainSpec, String> {
 // Properties
 		Some(setheum_properties()),
 // Extensions
-		Default::default(),
-	))
+	)
 }
 
 
@@ -310,13 +308,14 @@ pub fn live_testnet_config() -> Result<ChainSpec, String> {
 
 pub fn mainnet_config() -> Result<ChainSpec, String> {
 	let wasm_binary = setheum_runtime::WASM_BINARY.ok_or_else(|| "WASM binary not available".to_string())?;
-	Ok(ChainSpec::from_genesis(
+	build_chain_spec(
+		wasm_binary,
 // Name
 		"Setheum Mainnet",
 // ID
 		"setheum_mainnet",
 		ChainType::Live,
-		move || mainnet_genesis(
+		mainnet_genesis(
 			wasm_binary,
 // Initial authorities keys:
 // stash
@@ -401,7 +400,6 @@ pub fn mainnet_config() -> Result<ChainSpec, String> {
 			hex!["2e70349d7140ec49b7cf1ae03b6ae3405103dab86c5a463ceef77ffb4a769868"].into(),
 		),
 // Bootnodes - TODO: Update!
-		vec![],
 // Telemetry
 		TelemetryEndpoints::new(vec![(TELEMETRY_URL.into(), 0)]).ok(),
 // Protocol ID
@@ -409,8 +407,34 @@ pub fn mainnet_config() -> Result<ChainSpec, String> {
 // Properties
 		Some(setheum_properties()),
 // Extensions
-		Default::default(),
-	))
+	)
+}
+
+fn build_chain_spec(
+	wasm_binary: &[u8],
+	name: &str,
+	id: &str,
+	chain_type: ChainType,
+	genesis: RuntimeGenesisConfig,
+	telemetry: Option<TelemetryEndpoints>,
+	protocol_id: Option<&str>,
+	properties: Option<Properties>,
+) -> Result<ChainSpec, String> {
+	let mut builder = ChainSpec::builder(wasm_binary, Default::default())
+		.with_name(name)
+		.with_id(id)
+		.with_chain_type(chain_type)
+		.with_genesis_config_patch(serde_json::to_value(genesis).map_err(|e| e.to_string())?);
+	if let Some(t) = telemetry {
+		builder = builder.with_telemetry_endpoints(t);
+	}
+	if let Some(p) = protocol_id {
+		builder = builder.with_protocol_id(p);
+	}
+	if let Some(p) = properties {
+		builder = builder.with_properties(p);
+	}
+	Ok(builder.build())
 }
 
 fn dev_genesis(
@@ -452,39 +476,29 @@ fn dev_genesis(
 		.collect::<Vec<(AccountId, Balance)>>();
 
 	RuntimeGenesisConfig {
-		system: SystemConfig {
-// Add Wasm runtime to storage.
-			code: wasm_binary.to_vec(),
-			changes_trie_config: Default::default(),
-		},
+		dex: Default::default(),
+		set_bft: Default::default(),
+		system: Default::default(),
 		indices: IndicesConfig { indices: vec![] },
-		balances: BalancesConfig { balances },
-		sudo: SudoConfig { key: root_key.clone() },
+		balances: BalancesConfig { balances, dev_accounts: None },
+		sudo: SudoConfig { key: Some(root_key.clone()) },
 		shura_council: Default::default(),
 		shura_council_membership: ShuraCouncilMembershipConfig {
-			members: vec![
-				(root_key.clone()), 		// Setheum Foundation
-			],
+			members: sp_runtime::BoundedVec::try_from(vec![root_key.clone()]).expect("members fit"),
 			phantom: Default::default(),
 		},
 		financial_council: Default::default(),
 		financial_council_membership: FinancialCouncilMembershipConfig {
-			members: vec![
-				(root_key.clone()), 		// Setheum Foundation
-			],
+			members: sp_runtime::BoundedVec::try_from(vec![root_key.clone()]).expect("members fit"),
 			phantom: Default::default(),
 		},
 		technical_committee: Default::default(),
 		technical_committee_membership: TechnicalCommitteeMembershipConfig {
-			members: vec![
-				(root_key.clone()), 		// Setheum Foundation
-			],
+			members: sp_runtime::BoundedVec::try_from(vec![root_key.clone()]).expect("members fit"),
 			phantom: Default::default(),
 		},
 		operator_membership_setheum: OperatorMembershipSetheumConfig {
-			members: vec![
-				(root_key.clone()), 		// Setheum Foundation
-			],
+			members: sp_runtime::BoundedVec::try_from(vec![root_key.clone()]).expect("members fit"),
 			phantom: Default::default(),
 		},
 		session: SessionConfig {
@@ -496,11 +510,11 @@ fn dev_genesis(
 						get_session_keys(
 							x.2.clone(), // aura
 							x.3.clone(), // setbft
-							x.3.clone(), // setbft
 							x.4.clone(), // im-online
 							x.5.clone(), // authority-discovery
 						)))
 				.collect::<Vec<_>>(),
+			non_authority_keys: vec![],
 		},
 		staking: StakingConfig {
 			validator_count: initial_authorities.len() as u32 + 2,
@@ -514,7 +528,7 @@ fn dev_genesis(
 			..Default::default()
 		},
 		aura: AuraConfig { authorities: vec![] },
-		authority_discovery: AuthorityDiscoveryConfig { keys: vec![] },
+		authority_discovery: AuthorityDiscoveryConfig { keys: vec![], _config: Default::default() },
 		im_online: Default::default(),
 		treasury: Default::default(), // Main Treasury (Setheum Treasury)
 // No SEUSD or other tokens on genesis as they are collateralized or removed.
@@ -644,39 +658,29 @@ fn testnet_genesis(
 		.collect::<Vec<(AccountId, Balance)>>();
 
 	RuntimeGenesisConfig {
-		system: SystemConfig {
-// Add Wasm runtime to storage.
-			code: wasm_binary.to_vec(),
-			changes_trie_config: Default::default(),
-		},
+		dex: Default::default(),
+		set_bft: Default::default(),
+		system: Default::default(),
 		indices: IndicesConfig { indices: vec![] },
-		balances: BalancesConfig { balances },
-		sudo: SudoConfig { key: root_key.clone() },
+		balances: BalancesConfig { balances, dev_accounts: None },
+		sudo: SudoConfig { key: Some(root_key.clone()) },
 		shura_council: Default::default(),
 		shura_council_membership: ShuraCouncilMembershipConfig {
-			members: vec![
-				(root_key.clone()), 		// Setheum Foundation
-			],
+			members: sp_runtime::BoundedVec::try_from(vec![root_key.clone()]).expect("members fit"),
 			phantom: Default::default(),
 		},
 		financial_council: Default::default(),
 		financial_council_membership: FinancialCouncilMembershipConfig {
-			members: vec![
-				(root_key.clone()), 		// Setheum Foundation
-			],
+			members: sp_runtime::BoundedVec::try_from(vec![root_key.clone()]).expect("members fit"),
 			phantom: Default::default(),
 		},
 		technical_committee: Default::default(),
 		technical_committee_membership: TechnicalCommitteeMembershipConfig {
-			members: vec![
-				(root_key.clone()), 		// Setheum Foundation
-			],
+			members: sp_runtime::BoundedVec::try_from(vec![root_key.clone()]).expect("members fit"),
 			phantom: Default::default(),
 		},
 		operator_membership_setheum: OperatorMembershipSetheumConfig {
-			members: vec![
-				(root_key.clone()), 		// Setheum Foundation
-			],
+			members: sp_runtime::BoundedVec::try_from(vec![root_key.clone()]).expect("members fit"),
 			phantom: Default::default(),
 		},
 		session: SessionConfig {
@@ -688,11 +692,11 @@ fn testnet_genesis(
 						get_session_keys(
 							x.2.clone(), // aura
 							x.3.clone(), // setbft
-							x.3.clone(), // setbft
 							x.4.clone(), // im-online
 							x.5.clone(), // authority-discovery
 						)))
 				.collect::<Vec<_>>(),
+			non_authority_keys: vec![],
 		},
 		staking: StakingConfig {
 			validator_count: initial_authorities.len() as u32 + 2,
@@ -706,7 +710,7 @@ fn testnet_genesis(
 			..Default::default()
 		},
 		aura: AuraConfig { authorities: vec![] },
-		authority_discovery: AuthorityDiscoveryConfig { keys: vec![] },
+		authority_discovery: AuthorityDiscoveryConfig { keys: vec![], _config: Default::default() },
 		im_online: Default::default(),
 		treasury: Default::default(), // Main Treasury (Setheum Treasury)
 // No SEUSD or other tokens on genesis.
@@ -863,39 +867,29 @@ fn mainnet_genesis(
 		.collect::<Vec<(AccountId, Balance)>>();
 
 	RuntimeGenesisConfig {
-		system: SystemConfig {
-// Add Wasm runtime to storage.
-			code: wasm_binary.to_vec(),
-			changes_trie_config: Default::default(),
-		},
+		dex: Default::default(),
+		set_bft: Default::default(),
+		system: Default::default(),
 		indices: IndicesConfig { indices: vec![] },
-		balances: BalancesConfig { balances },
-		sudo: SudoConfig { key: root_key.clone() },
+		balances: BalancesConfig { balances, dev_accounts: None },
+		sudo: SudoConfig { key: Some(root_key.clone()) },
 		shura_council: Default::default(),
 		shura_council_membership: ShuraCouncilMembershipConfig {
-			members: vec![
-				(root_key.clone()),
-			],
+			members: sp_runtime::BoundedVec::try_from(vec![root_key.clone()]).expect("members fit"),
 			phantom: Default::default(),
 		},
 		financial_council: Default::default(),
 		financial_council_membership: FinancialCouncilMembershipConfig {
-			members: vec![
-				(root_key.clone()),
-			],
+			members: sp_runtime::BoundedVec::try_from(vec![root_key.clone()]).expect("members fit"),
 			phantom: Default::default(),
 		},
 		technical_committee: Default::default(),
 		technical_committee_membership: TechnicalCommitteeMembershipConfig {
-			members: vec![
-				(root_key.clone()),
-			],
+			members: sp_runtime::BoundedVec::try_from(vec![root_key.clone()]).expect("members fit"),
 			phantom: Default::default(),
 		},
 		operator_membership_setheum: OperatorMembershipSetheumConfig {
-			members: vec![
-				(root_key.clone()),
-			],
+			members: sp_runtime::BoundedVec::try_from(vec![root_key.clone()]).expect("members fit"),
 			phantom: Default::default(),
 		},
 		session: SessionConfig {
@@ -907,11 +901,11 @@ fn mainnet_genesis(
 						get_session_keys(
 							x.2.clone(), // aura
 							x.3.clone(), // setbft
-							x.3.clone(), // setbft
 							x.4.clone(), // im-online
 							x.5.clone(), // authority-discovery
 						)))
 				.collect::<Vec<_>>(),
+			non_authority_keys: vec![],
 		},
 		staking: StakingConfig {
 			validator_count: initial_authorities.len() as u32 + 2,
@@ -926,7 +920,7 @@ fn mainnet_genesis(
 		},
 		aura: AuraConfig { authorities: Default::default() },
 		// aura: removed, using SetBFT finality
-		authority_discovery: AuthorityDiscoveryConfig { keys: vec![] },
+		authority_discovery: AuthorityDiscoveryConfig { keys: vec![], _config: Default::default() },
 		im_online: Default::default(),
 		treasury: Default::default(), // Setheum Treasury
 // No SEUSD or other tokens on genesis.

@@ -132,7 +132,7 @@ impl PruningConfigValidator {
 
 	fn process_state_pruning(&mut self, cli: &mut Cli) {
 		let database_engine = cli.run.import_params.database_params.database.unwrap_or(Database::Auto);
-		let might_be_rocksdb = matches!(database_engine, Database::RocksDb | Database::Auto);
+		let might_be_rocksdb = matches!(database_engine, Database::Auto);
 
 		match cli
 			.run

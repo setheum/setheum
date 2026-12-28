@@ -50,7 +50,7 @@ use futures::StreamExt;
 use crate::{
 	executor::executor,
 	rpc::{create_full as create_full_rpc, FullDeps as RpcFullDeps},
-	cli::Cli as SetheumCli,
+	cli::SetheumCli,
 };
 
 type Executor = executor::Executor;
@@ -340,7 +340,7 @@ pub fn new_authority(config: Configuration, setheum_config: SetheumCli) -> Resul
 	service_components.task_manager.spawn_handle().spawn(
 		"import-queue",
 		None,
-		service_components.import_queue.run(Box::new(NoopLink)),
+		service_components.import_queue.run(&NoopLink),
 	);
 
 	sc_service::spawn_tasks(sc_service::SpawnTasksParams {
