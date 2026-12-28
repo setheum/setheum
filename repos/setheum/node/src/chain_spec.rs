@@ -23,10 +23,10 @@ use setheum_runtime::{
 //
 	AccountId,
 //
-	AuraConfig, BalancesConfig, GenesisConfig, SystemConfig,
+	AuraConfig, BalancesConfig, RuntimeGenesisConfig, SystemConfig,
 	SS58Prefix, opaque::SessionKeys, get_all_module_accounts,
 	ImOnlineId, IndicesConfig, SessionConfig, StakingConfig,
-	AuthorityDiscoveryId, EVMConfig, AuthorityDiscoveryConfig,
+	AuthorityDiscoveryId, AuthorityDiscoveryConfig,
 	StakerStatus,  VestingConfig,
 //
 	SudoConfig,
@@ -34,9 +34,6 @@ use setheum_runtime::{
 	FinancialCouncilMembershipConfig,
 	TechnicalCommitteeMembershipConfig,
 	OperatorMembershipSetheumConfig,
-	SerpTreasuryConfig,
-	CdpTreasuryConfig,
-	CdpEngineConfig,
 
 //
 	DexConfig, EnabledTradingPairs,
@@ -46,7 +43,7 @@ use setheum_runtime::{
 	SEU, SEUSD,
 };
 use sp_consensus_aura::sr25519::AuthorityId as AuraId;
-use primitives::SetBftId;
+use primitives::AuthorityId as SetBftId;
 use sp_runtime::traits::{IdentifyAccount};
 use sp_runtime::{traits::Zero, FixedPointNumber, FixedU128};
 use sc_service::{ChainType, Properties};
@@ -61,7 +58,7 @@ use serde::{Deserialize, Serialize};
 use hex_literal::hex;
 use sp_core::{crypto::UncheckedInto, bytes::from_hex};
 
-use setheum_primitives::{AccountPublic, Balance, Nonce, currency::TokenInfo, TradingPair};
+use primitives::{AccountPublic, Balance, Nonce, currency::TokenInfo, TradingPair};
 // BABE_GENESIS_EPOCH_CONFIG no longer used
 use module_nft::GenesisConfig as NFTConfig;
 
@@ -76,13 +73,13 @@ const TELEMETRY_URL: &str = "wss://telemetry.polkadot.io/submit/";
 #[serde(rename_all = "camelCase")]
 pub struct Extensions {
 /// Block numbers with known hashes.
-	pub fork_blocks: sc_client_api::ForkBlocks<setheum_primitives::Block>,
+	pub fork_blocks: sc_client_api::ForkBlocks<primitives::Block>,
 /// Known bad block hashes.
-	pub bad_blocks: sc_client_api::BadBlocks<setheum_primitives::Block>,
+	pub bad_blocks: sc_client_api::BadBlocks<primitives::Block>,
 }
 
 /// Specialized `ChainSpec`. This is a specialization of the general Substrate ChainSpec type.
-pub type ChainSpec = sc_service::GenericChainSpec<GenesisConfig, Extensions>;
+pub type ChainSpec = sc_service::GenericChainSpec<RuntimeGenesisConfig, Extensions>;
 
 fn get_session_keys(
 	aura: AuraId,
@@ -231,7 +228,7 @@ pub fn public_testnet_config() -> Result<ChainSpec, String> {
 // for i in 1; do for j in authority_discovery; do subkey --sr25519 inspect "$SECRET/$i/$j"; done; done
 //
 			vec![
-				(	/ v1 stash: VQgV4scizieRZ6s3qbDCM1RMcG4TfKuGPiwWNGR2Bk71gvUrq
+				(	// v1 stash: VQgV4scizieRZ6s3qbDCM1RMcG4TfKuGPiwWNGR2Bk71gvUrq
 					hex!["2699d78960802127b10ebbd092039bbbe11383c66ab10c7413bb5f712f695c3c"].into(),
 // v1 controller: VQjfJyGz5FtxenPuG9XYtdfKZhJAtUAwRz34CGGDbSfBotsis
 					hex!["b31e73f9a4366fe1c2a34c1ec7362c217f9047ff77455772c640098da4323eaa"].into(),
@@ -244,7 +241,7 @@ pub fn public_testnet_config() -> Result<ChainSpec, String> {
 // v1 authority_discovery: VQk3yaX8GMezXveu8cAu4o7DzSnQsan22ZLmqdoWokDjcedhJ
 					hex!["c467d11e1bbed656e85d3ca6ba48ccdb7473963c28594318306d10033955300d"].unchecked_into(),
 				),
-				(	/ v2 stash: VQhXeeVvmWA9XMfQSPYyEjitn71Pmrqm5B3zTVLXNaDwTy5VZ
+				(	// v2 stash: VQhXeeVvmWA9XMfQSPYyEjitn71Pmrqm5B3zTVLXNaDwTy5VZ
 					hex!["54ce4253869a4b3e0490ef8c815049ca3fa519586e2d94012a5e95d283e9de5e"].into(),
 // v2 controller: VQhy8nbbdsrCLQLmJA9kbGQacXXRAxM9GbM2zEWRREJHYwm3C
 					hex!["683e1edef2dacd5996521a26617049cc5e7a8f10ebec2e664e2220329f986372"].into(),
@@ -257,7 +254,7 @@ pub fn public_testnet_config() -> Result<ChainSpec, String> {
 // v2 authority_discovery: VQgr5YmfAR4Bj2hkNU7z4KQDFPe9Gswsyp2G3RgTuYAyJY9vj
 					hex!["36a04496492bbfbf6d559618c0f30d69cbc5f7c6f3b87e6271e0ea1af027f209"].unchecked_into(),
 				),
-				(	/ v3 stash: VQkF7GzpAdvdzeXr6ktF9QdyHgG4pZFLQtnjjByawkxWygNze
+				(	// v3 stash: VQkF7GzpAdvdzeXr6ktF9QdyHgG4pZFLQtnjjByawkxWygNze
 					hex!["cce56e014c7be762154826d13888546d3e16a22197f932950107bda8b58cd06e"].into(),
 // v3 controller: VQkUHcac6h8kYXU9Yc78v1d9rP9QqFMAPPq7b6ejGHzLJQYnn
 					hex!["d6f26b6688766de94dec42a25cc3a3b97c275732d5e03de8fd7afa2c3897990e"].into(),
@@ -337,7 +334,7 @@ pub fn mainnet_config() -> Result<ChainSpec, String> {
 // for i in 1; do for j in authority_discovery; do subkey --sr25519 inspect "$SECRET/$i/$j"; done; done
 //
 			vec![
-				(	/ v1 stash: VQgV4scizieRZ6s3qbDCM1RMcG4TfKuGPiwWNGR2Bk71gvUrq
+				(	// v1 stash: VQgV4scizieRZ6s3qbDCM1RMcG4TfKuGPiwWNGR2Bk71gvUrq
 					hex!["2699d78960802127b10ebbd092039bbbe11383c66ab10c7413bb5f712f695c3c"].into(),
 // v1 controller: VQjfJyGz5FtxenPuG9XYtdfKZhJAtUAwRz34CGGDbSfBotsis
 					hex!["b31e73f9a4366fe1c2a34c1ec7362c217f9047ff77455772c640098da4323eaa"].into(),
@@ -350,7 +347,7 @@ pub fn mainnet_config() -> Result<ChainSpec, String> {
 // v1 authority_discovery: VQk3yaX8GMezXveu8cAu4o7DzSnQsan22ZLmqdoWokDjcedhJ
 					hex!["c467d11e1bbed656e85d3ca6ba48ccdb7473963c28594318306d10033955300d"].unchecked_into(),
 				),
-				(	/ v2 stash: VQhXeeVvmWA9XMfQSPYyEjitn71Pmrqm5B3zTVLXNaDwTy5VZ
+				(	// v2 stash: VQhXeeVvmWA9XMfQSPYyEjitn71Pmrqm5B3zTVLXNaDwTy5VZ
 					hex!["54ce4253869a4b3e0490ef8c815049ca3fa519586e2d94012a5e95d283e9de5e"].into(),
 // v2 controller: VQhy8nbbdsrCLQLmJA9kbGQacXXRAxM9GbM2zEWRREJHYwm3C
 					hex!["683e1edef2dacd5996521a26617049cc5e7a8f10ebec2e664e2220329f986372"].into(),
@@ -363,7 +360,7 @@ pub fn mainnet_config() -> Result<ChainSpec, String> {
 // v2 authority_discovery: VQgr5YmfAR4Bj2hkNU7z4KQDFPe9Gswsyp2G3RgTuYAyJY9vj
 					hex!["36a04496492bbfbf6d559618c0f30d69cbc5f7c6f3b87e6271e0ea1af027f209"].unchecked_into(),
 				),
-				(	/ v3 stash: VQkF7GzpAdvdzeXr6ktF9QdyHgG4pZFLQtnjjByawkxWygNze
+				(	// v3 stash: VQkF7GzpAdvdzeXr6ktF9QdyHgG4pZFLQtnjjByawkxWygNze
 					hex!["cce56e014c7be762154826d13888546d3e16a22197f932950107bda8b58cd06e"].into(),
 // v3 controller: VQkUHcac6h8kYXU9Yc78v1d9rP9QqFMAPPq7b6ejGHzLJQYnn
 					hex!["d6f26b6688766de94dec42a25cc3a3b97c275732d5e03de8fd7afa2c3897990e"].into(),
@@ -421,14 +418,13 @@ fn dev_genesis(
 	initial_authorities: Vec<(AccountId, AccountId, AuraId, SetBftId, ImOnlineId, AuthorityDiscoveryId)>,
 	root_key: AccountId,
 	endowed_accounts: Vec<AccountId>,
-) -> GenesisConfig {
+) -> RuntimeGenesisConfig {
 
 	let existential_deposit = NativeTokenExistentialDeposit::get();
 
-	let evm_genesis_accounts = evm_genesis();
 
-	let initial_balance: u128 = 10_000 * 1_000_000_000_000_000_000;	/ 1,000,000 SEU
-	let initial_staking: u128 = 2_000 * 1_000_000_000_000_000_000; 	/ 258,000 SEU
+	let initial_balance: u128 = 10_000 * 1_000_000_000_000_000_000;	// 1,000,000 SEU
+	let initial_staking: u128 = 2_000 * 1_000_000_000_000_000_000; 	// 258,000 SEU
 
 	let balances = initial_authorities
 		.iter()
@@ -455,7 +451,7 @@ fn dev_genesis(
 		.into_iter()
 		.collect::<Vec<(AccountId, Balance)>>();
 
-	GenesisConfig {
+	RuntimeGenesisConfig {
 		system: SystemConfig {
 // Add Wasm runtime to storage.
 			code: wasm_binary.to_vec(),
@@ -467,27 +463,27 @@ fn dev_genesis(
 		shura_council: Default::default(),
 		shura_council_membership: ShuraCouncilMembershipConfig {
 			members: vec![
-				(root_key.clone()), 		/ Setheum Foundation
+				(root_key.clone()), 		// Setheum Foundation
 			],
 			phantom: Default::default(),
 		},
 		financial_council: Default::default(),
 		financial_council_membership: FinancialCouncilMembershipConfig {
 			members: vec![
-				(root_key.clone()), 		/ Setheum Foundation
+				(root_key.clone()), 		// Setheum Foundation
 			],
 			phantom: Default::default(),
 		},
 		technical_committee: Default::default(),
 		technical_committee_membership: TechnicalCommitteeMembershipConfig {
 			members: vec![
-				(root_key.clone()), 		/ Setheum Foundation
+				(root_key.clone()), 		// Setheum Foundation
 			],
 			phantom: Default::default(),
 		},
 		operator_membership_setheum: OperatorMembershipSetheumConfig {
 			members: vec![
-				(root_key.clone()), 		/ Setheum Foundation
+				(root_key.clone()), 		// Setheum Foundation
 			],
 			phantom: Default::default(),
 		},
@@ -525,10 +521,6 @@ fn dev_genesis(
 		tokens: TokensConfig {
 			balances: vec![]
 		},
-		evm: EVMConfig {
-			accounts: evm_genesis_accounts,
-			treasury: root_key,
-		},
 		vesting: VestingConfig {
 			vesting: endowed_accounts
 			.iter()
@@ -539,7 +531,7 @@ fn dev_genesis(
 		},
 // serp_treasury: SerpTreasuryConfig {
 // 	stable_currency_inflation_rate: vec![
-// 		(SEUSD, 10_000_000_000_000_000_000),	/ (currency_id, inflation rate of a setcurrency)
+// 		(SEUSD, 10_000_000_000_000_000_000),	// (currency_id, inflation rate of a setcurrency)
 // 	],
 // 	stable_currency_cashdrop: vec![
 // 		(SEUSD,  initial_balance),  // (currency_id, cashdrop pool balance of a setcurrency)
@@ -547,7 +539,7 @@ fn dev_genesis(
 // },
 // cdp_treasury: CdpTreasuryConfig {
 // 	expected_collateral_auction_size: vec![
-// 		(SEU, 500 * 1_000_000_000_000_000_000), 		/ (currency_id, max size of a collateral auction)
+// 		(SEU, 500 * 1_000_000_000_000_000_000), 		// (currency_id, max size of a collateral auction)
 // 	],
 // },
 // cdp_engine: CdpEngineConfig {
@@ -566,7 +558,7 @@ fn dev_genesis(
 // 	initial_enabled_trading_pairs: EnabledTradingPairs::get(),
 // 	initial_added_liquidity_pools: vec![],
 // },
-		module_nft: ModuleNFTConfig { tokens: vec![] }
+		nft: NFTConfig { tokens: vec![] }
 	}
 }
 
@@ -577,7 +569,7 @@ fn testnet_genesis(
 	endowed_accounts: Vec<(AccountId, Balance)>,
 	foundation: AccountId,
 	team: AccountId,
-) -> GenesisConfig {
+) -> RuntimeGenesisConfig {
 
 // Allocations Endowment
 	let  serp_foundation_alloc: u128 = 51_600_000 * 1_000_000_000_000_000_000;
@@ -623,7 +615,6 @@ fn testnet_genesis(
 
 	let existential_deposit = NativeTokenExistentialDeposit::get();
 
-	let evm_genesis_accounts = evm_genesis();
 
 	let  initial_staking: u128 = 100_000 * 1_000_000_000_000_000_000;
 
@@ -652,7 +643,7 @@ fn testnet_genesis(
 		.into_iter()
 		.collect::<Vec<(AccountId, Balance)>>();
 
-	GenesisConfig {
+	RuntimeGenesisConfig {
 		system: SystemConfig {
 // Add Wasm runtime to storage.
 			code: wasm_binary.to_vec(),
@@ -664,27 +655,27 @@ fn testnet_genesis(
 		shura_council: Default::default(),
 		shura_council_membership: ShuraCouncilMembershipConfig {
 			members: vec![
-				(root_key.clone()), 		/ Setheum Foundation
+				(root_key.clone()), 		// Setheum Foundation
 			],
 			phantom: Default::default(),
 		},
 		financial_council: Default::default(),
 		financial_council_membership: FinancialCouncilMembershipConfig {
 			members: vec![
-				(root_key.clone()), 		/ Setheum Foundation
+				(root_key.clone()), 		// Setheum Foundation
 			],
 			phantom: Default::default(),
 		},
 		technical_committee: Default::default(),
 		technical_committee_membership: TechnicalCommitteeMembershipConfig {
 			members: vec![
-				(root_key.clone()), 		/ Setheum Foundation
+				(root_key.clone()), 		// Setheum Foundation
 			],
 			phantom: Default::default(),
 		},
 		operator_membership_setheum: OperatorMembershipSetheumConfig {
 			members: vec![
-				(root_key.clone()), 		/ Setheum Foundation
+				(root_key.clone()), 		// Setheum Foundation
 			],
 			phantom: Default::default(),
 		},
@@ -722,10 +713,6 @@ fn testnet_genesis(
 		tokens: TokensConfig {
 			balances: vec![]
 		},
-		evm: EVMConfig {
-			accounts: evm_genesis_accounts,
-			treasury: root_key,
-		},
 		vesting: VestingConfig {
 			vesting: vec![
 // All schedules here last 1 lunar year.
@@ -735,7 +722,7 @@ fn testnet_genesis(
 		},
 // serp_treasury: SerpTreasuryConfig {
 // 	stable_currency_inflation_rate: vec![
-// 		(SEUSD, 0),	/ (currency_id, inflation rate of a setcurrency) to be set on-chain;
+// 		(SEUSD, 0),	// (currency_id, inflation rate of a setcurrency) to be set on-chain;
 // 	],
 // 	stable_currency_cashdrop: vec![
 // 		(SEUSD,  setusd_cashdrop_alloc),  // (currency_id, cashdrop pool balance of a setcurrency)
@@ -743,7 +730,7 @@ fn testnet_genesis(
 // },
 // cdp_treasury: CdpTreasuryConfig {
 // 	expected_collateral_auction_size: vec![
-// 		(SEU, 500 * 1_000_000_000_000_000_000), 		/ (currency_id, max size of a collateral auction)
+// 		(SEU, 500 * 1_000_000_000_000_000_000), 		// (currency_id, max size of a collateral auction)
 // 	],
 // },
 // cdp_engine: CdpEngineConfig {
@@ -768,7 +755,7 @@ fn testnet_genesis(
 // 	initial_enabled_trading_pairs: EnabledTradingPairs::get(),
 // 	initial_added_liquidity_pools: vec![],
 // },
-		module_nft: ModuleNFTConfig { tokens: vec![] },
+		nft: NFTConfig { tokens: vec![] },
 	}
 }
 
@@ -781,7 +768,7 @@ fn mainnet_genesis(
 	spf: AccountId,
 	team: AccountId,
 	advisors_n_partners: AccountId,
-) -> GenesisConfig {
+) -> RuntimeGenesisConfig {
 // Allocations Endowment
 	let  serp_foundation_alloc: u128 = 51_600_000 * 1_000_000_000_000_000_000;
 	let  serp_spf_alloc: u128 = 25_800_000 * 1_000_000_000_000_000_000;
@@ -846,7 +833,6 @@ fn mainnet_genesis(
 	let  setusd_team_vesting: u128 = 2_298_268_779_342_723_000; // 2.298_268_779_342_723_000
 	let  setusd_advisors_n_partners_vesting: u128 = 766_089_593_114_241_000; // 0.766_089_593_114_241_000
 
-	let evm_genesis_accounts = evm_genesis();
 
 	let  initial_staking: u128 = 100_000 * 1_000_000_000_000_000_000;
 	let existential_deposit = NativeTokenExistentialDeposit::get();
@@ -876,7 +862,7 @@ fn mainnet_genesis(
 		.into_iter()
 		.collect::<Vec<(AccountId, Balance)>>();
 
-	GenesisConfig {
+	RuntimeGenesisConfig {
 		system: SystemConfig {
 // Add Wasm runtime to storage.
 			code: wasm_binary.to_vec(),
@@ -947,10 +933,6 @@ fn mainnet_genesis(
 		tokens: TokensConfig {
 			balances: vec![]
 		},
-		evm: EVMConfig {
-			accounts: evm_genesis_accounts,
-			treasury: root_key,
-		},
 		vesting: VestingConfig {
 			vesting: vec![
 				(foundation.clone(), SEU, 313, 1, 117_576_000, setm_foundation_vesting),
@@ -961,7 +943,7 @@ fn mainnet_genesis(
 		},
 // serp_treasury: SerpTreasuryConfig {
 // 	stable_currency_inflation_rate: vec![
-// 		(SEUSD, 0),	/ (currency_id, inflation rate of a setcurrency) to be set on-chain;
+// 		(SEUSD, 0),	// (currency_id, inflation rate of a setcurrency) to be set on-chain;
 // 	],
 // 	stable_currency_cashdrop: vec![
 // 		(SEUSD,  setusd_cashdrop_alloc),  // (currency_id, cashdrop pool balance of a setcurrency)
@@ -969,7 +951,7 @@ fn mainnet_genesis(
 // },
 // cdp_treasury: CdpTreasuryConfig {
 // 	expected_collateral_auction_size: vec![
-// 		(SEU, 500 * 1_000_000_000_000_000_000), 		/ (currency_id, max size of a collateral auction)
+// 		(SEU, 500 * 1_000_000_000_000_000_000), 		// (currency_id, max size of a collateral auction)
 // 	],
 // },
 // cdp_engine: CdpEngineConfig {
@@ -988,7 +970,7 @@ fn mainnet_genesis(
 // 	initial_enabled_trading_pairs: EnabledTradingPairs::get(),
 // 	initial_added_liquidity_pools: vec![],
 // },
-		module_nft: ModuleNFTConfig { tokens: vec![] },
+		nft: NFTConfig { tokens: vec![] },
 	}
 }
 
@@ -1010,30 +992,3 @@ pub fn setheum_properties() -> Properties {
 }
 
 
-/// Predeployed contract addresses
-pub fn evm_genesis() -> BTreeMap<H160, module_evm::GenesisAccount<Balance, Nonce>> {
-	let existential_deposit = MaxNativeTokenExistentialDeposit::get();
-	
-	let contracts_json = &include_bytes!("../../predeploy-contracts/resources/bytecodes.json")[..];
-	let contracts: Vec<(String, String, String)> = serde_json::from_slice(contracts_json).unwrap();
-	let mut accounts = BTreeMap::new();
-	for (_, address, code_string) in contracts {
-		let account = module_evm::GenesisAccount {
-			nonce: 0,
-			balance: existential_deposit,
-			storage: Default::default(),
-			code: if code_string.len().is_zero() {
-				vec![]
-			} else {
-				Bytes::from_str(&code_string).unwrap().0
-			},
-		};
-		let addr = H160::from_slice(
-			from_hex(address.as_str())
-				.expect("predeploy-contracts must specify address")
-				.as_slice(),
-		);
-		accounts.insert(addr, account);
-	}
-	accounts
-}

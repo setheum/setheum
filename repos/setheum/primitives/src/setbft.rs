@@ -105,6 +105,9 @@ impl OpaqueKeys for SetBFTNodeSessionKeys {
 pub const HEAP_PAGES: u64 = 4096;
 
 pub const MILLISECS_PER_BLOCK: u64 = 1000;
+
+/// Default folder (under the base path) used to store SetBFT backups.
+pub const DEFAULT_BACKUP_FOLDER: &str = "sbft_backup";
 // We agreed to 5MB as the block size limit.
 pub const MAX_BLOCK_SIZE: u32 = 5 * 1024 * 1024;
 

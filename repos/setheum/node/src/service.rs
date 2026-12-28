@@ -152,7 +152,7 @@ pub fn new_partial(config: &Configuration) -> Result<ServiceComponents, ServiceE
 	let (setheum_block_import, redirecting_block_import) = get_setbft_block_import(
 		client.clone(),
 		client.clone(),
-		select_chain.clone(),
+		select_chain_provider.clone(),
 	);
 
 	let slot_duration = sc_consensus_aura::slot_duration(&*client)?;

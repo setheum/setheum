@@ -184,7 +184,7 @@ const UNKNOWN_HASH_ERROR: i32 = BASE_ERROR + 9;
 /// Network info caching is not enabled.
 const NETWORK_INFO_CACHING_NOT_ENABLED_ERROR: i32 = BASE_ERROR + 10;
 
-impl From<Error> for JsonRpseeError {
+impl From<Error> for jsonrpsee::core::Error {
 	fn from(e: Error) -> Self {
 		match e {
 			Error::FailedJustificationSend(e) => {
