@@ -1854,6 +1854,7 @@ dependencies = [
  "sp-application-crypto 41.0.0",
  "sp-core 37.0.0",
  "sp-runtime 42.0.0",
+ "substrate-build-script-utils",
 ]
 
 [[package]]

@@ -32,7 +32,7 @@ pub const CHAINTYPE_LIVE: &str = "live";
 pub const DEFAULT_CHAIN_ID: &str = "setheum-testnet";
 pub const DEFAULT_SUDO_ACCOUNT_ALICE: &str = "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY";
 
-pub type SetheumChainSpec = sc_service::GenericChainSpec<()>;
+pub type SetheumChainSpec = sc_service::GenericChainSpec;
 
 use primitives::AccountId;
 use sc_chain_spec::ChainType;

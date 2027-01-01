@@ -6,13 +6,14 @@ authors.workspace = true
 edition.workspace = true
 homepage.workspace = true
 repository.workspace = true
+build = "build.rs"
 
 [dependencies]
-primitives = { workspace = true }
-setheum-runtime = { workspace = true }
-pallet-staking = { workspace = true }
-libp2p = { workspace = true }
-hex = { workspace = true }
+primitives = { workspace = true, features = ["std"] }
+setheum-runtime = { workspace = true, features = ["std"] }
+pallet-staking = { workspace = true, features = ["std"] }
+libp2p = { workspace = true, features = ["ed25519"] }
+hex = { workspace = true, features = ["std"] }
 
 sc-cli = { workspace = true, default-features = false }
 sc-chain-spec = { workspace = true }
@@ -20,17 +21,18 @@ sc-service = { workspace = true, default-features = false }
 sc-client-db = { workspace = true, default-features = false }
 sc-keystore = { workspace = true }
 
-sp-application-crypto = { workspace = true }
-sp-runtime = { workspace = true }
-sp-core = { workspace = true }
+sp-application-crypto = { workspace = true, features = ["std"] }
+sp-runtime = { workspace = true, features = ["std"] }
+sp-core = { workspace = true, features = ["std"] }
 
-serde_json = { workspace = true }
-serde = { workspace = true }
+serde_json = { workspace = true, features = ["std"] }
+serde = { workspace = true, features = ["derive", "std"] }
+
+[build-dependencies]
+substrate-build-script-utils = { workspace = true }
 
 [features]
 default = []
 short_session = [
     "primitives/short_session",
 ]
-
-

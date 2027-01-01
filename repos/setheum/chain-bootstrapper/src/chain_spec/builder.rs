@@ -23,13 +23,16 @@ use std::string::ToString;
 use pallet_staking::{Forcing, StakerStatus};
 use primitives::{
 	staking::{MIN_NOMINATOR_BOND, MIN_VALIDATOR_BOND},
-	AccountId, SetheumNodeSessionKeys, Version as FinalityVersion, ADDRESSES_ENCODING, TOKEN_DECIMALS,
+	AccountId, Version as FinalityVersion, ADDRESSES_ENCODING,
 };
 use serde_json::{Number, Value};
-use setheum_runtime::WASM_BINARY;
+use setheum_runtime::{opaque::SessionKeys, WASM_BINARY};
 use sp_runtime::Perbill;
 
 use crate::chain_spec::{cli::ChainSpecParams, keystore::AccountSessionKeys, SetheumChainSpec};
+
+/// Number of decimals of the native token (1 SEU = 10^18 planck).
+const TOKEN_DECIMALS: u32 = 18;
 
 fn to_account_ids(authorities: &[AccountSessionKeys]) -> impl Iterator<Item = AccountId> + '_ {
 	authorities.iter().map(|auth| auth.account_id.clone())
@@ -100,9 +103,6 @@ fn generate_genesis_config(
 		"sudo": {
 			"key": Some(sudo_account),
 		},
-		"elections": {
-			"reservedValidators": to_account_ids(&account_session_keys).collect::<Vec<_>>(),
-		},
 		"session": {
 		   "keys": account_session_keys
 					.iter()
@@ -110,9 +110,11 @@ fn generate_genesis_config(
 						(
 							auth.account_id.clone(),
 							auth.account_id.clone(),
-							SetheumNodeSessionKeys {
+							SessionKeys {
 								aura: auth.aura_key.clone(),
 								setbft: auth.setbft_key.clone(),
+								im_online: auth.im_online_key.clone(),
+								authority_discovery: auth.authority_discovery_key.clone(),
 							},
 						)
 					})
@@ -138,13 +140,8 @@ fn generate_genesis_config(
 			"minValidatorBond": MIN_VALIDATOR_BOND,
 			"minNominatorBond": MIN_NOMINATOR_BOND,
 		},
-		"setbft": {
+		"setBft": {
 			"finalityVersion": finality_version,
-		},
-		"committeeManagement": {
-			"sessionValidators": {
-				"committee": to_account_ids(&account_session_keys).collect::<Vec<_>>(),
-			},
 		},
 	})
 }
