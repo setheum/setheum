@@ -8543,28 +8543,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "module-loans"
-version = "0.9.81-dev"
-dependencies = [
- "frame-support 41.0.2",
- "frame-system 41.0.2",
- "log",
- "module-currencies",
- "module-seusd-treasury",
- "module-support",
- "module-tokens",
- "module-traits",
- "pallet-balances 42.0.0",
- "parity-scale-codec",
- "scale-info",
- "setheum-primitives",
- "sp-core 37.0.0",
- "sp-io 41.0.1",
- "sp-runtime 42.0.0",
- "sp-std 14.0.0 (git+https://github.com/paritytech/polkadot-sdk?branch=stable2506)",
-]
-
-[[package]]
 name = "module-nft"
 version = "0.9.81-dev"
 dependencies = [
@@ -8767,58 +8745,6 @@ dependencies = [
  "setheum-primitives",
  "sp-api 37.0.0",
  "sp-consensus-aura",
- "sp-std 14.0.0 (git+https://github.com/paritytech/polkadot-sdk?branch=stable2506)",
-]
-
-[[package]]
-name = "module-seusd-engine"
-version = "0.9.81-dev"
-dependencies = [
- "frame-support 41.0.2",
- "frame-system 41.0.2",
- "log",
- "module-currencies",
- "module-loans",
- "module-seusd-treasury",
- "module-support",
- "module-swap-legacy",
- "module-tokens",
- "module-traits",
- "module-utilities",
- "pallet-balances 42.0.0",
- "pallet-sheyth-vm",
- "pallet-timestamp 40.0.0",
- "parity-scale-codec",
- "rand_chacha 0.2.2",
- "scale-info",
- "setheum-primitives",
- "sp-application-crypto 41.0.0",
- "sp-core 37.0.0",
- "sp-io 41.0.1",
- "sp-runtime 42.0.0",
- "sp-std 14.0.0 (git+https://github.com/paritytech/polkadot-sdk?branch=stable2506)",
-]
-
-[[package]]
-name = "module-seusd-treasury"
-version = "0.9.81-dev"
-dependencies = [
- "frame-support 41.0.2",
- "frame-system 41.0.2",
- "log",
- "module-auction",
- "module-currencies",
- "module-support",
- "module-swap-legacy",
- "module-tokens",
- "module-traits",
- "pallet-balances 42.0.0",
- "parity-scale-codec",
- "scale-info",
- "setheum-primitives",
- "sp-core 37.0.0",
- "sp-io 41.0.1",
- "sp-runtime 42.0.0",
  "sp-std 14.0.0 (git+https://github.com/paritytech/polkadot-sdk?branch=stable2506)",
 ]
 
@@ -12747,16 +12673,6 @@ checksum = "bc266eb313df6c5c09c1c7b1fbe2510961e5bcd3add930c1e31f7ed9da0feff8"
 dependencies = [
  "getrandom 0.4.2",
  "rand_core 0.10.0",
-]
-
-[[package]]
-name = "rand_chacha"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f4c8ed856279c9737206bf725bf36935d8666ead7aa69b52be55af369d193402"
-dependencies = [
- "ppv-lite86",
- "rand_core 0.5.1",
 ]
 
 [[package]]
