@@ -139,7 +139,7 @@ pub mod pallet {
 		fn create_instructions(&self) -> Result<Xcm<T::RuntimeCall>, DispatchError> {
 			let asset_reserved_location =
 				Pallet::<T>::reserved_location(&self.asset.clone()).ok_or(Error::<T>::AssetReservedLocationNotFound)?;
-			let kind = Self::transfer_kind(self, asset_reserved_location).ok_or(Error::<T>::UnknownTransferType)?;
+			let kind = Self::transfer_kind(self, asset_reserved_location.clone()).ok_or(Error::<T>::UnknownTransferType)?;
 
 			let mut assets = Assets::new();
 			assets.push(self.asset.clone());
@@ -148,23 +148,23 @@ pub mod pallet {
 				TransferKind::SelfReserveAsset => Pallet::<T>::transfer_self_reserve_asset(
 					assets,
 					self.fee.clone(),
-					self.dest,
-					self.recipient,
+					self.dest.clone(),
+					self.recipient.clone(),
 					WeightLimit::Limited(self.weight),
 				)?,
 				TransferKind::ToReserve => Pallet::<T>::transfer_to_reserve_asset(
 					assets,
 					self.fee.clone(),
-					self.dest,
-					self.recipient,
+					self.dest.clone(),
+					self.recipient.clone(),
 					WeightLimit::Limited(self.weight),
 				)?,
 				TransferKind::ToNonReserve => Pallet::<T>::transfer_to_non_reserve_asset(
 					assets,
 					self.fee.clone(),
-					asset_reserved_location,
-					self.dest,
-					self.recipient,
+					asset_reserved_location.clone(),
+					self.dest.clone(),
+					self.recipient.clone(),
 					WeightLimit::Limited(self.weight),
 				)?,
 			};
@@ -173,14 +173,15 @@ pub mod pallet {
 		}
 
 		fn execute_instructions(&self, xcm_instructions: &mut Xcm<T::RuntimeCall>) -> DispatchResult {
-			let message_weight = T::Weigher::weight(xcm_instructions).map_err(|()| Error::<T>::FailToWeightMessage)?;
+			let message_weight = T::Weigher::weight(xcm_instructions, self.weight)
+				.map_err(|_| Error::<T>::FailToWeightMessage)?;
 
-			let hash = xcm_instructions.using_encoded(sp_io::hashing::blake2_256);
+			let mut hash = xcm_instructions.using_encoded(sp_io::hashing::blake2_256);
 
-			T::XcmExecutor::execute_xcm_in_credit(
-				self.origin,
+			T::XcmExecutor::prepare_and_execute(
+				self.origin.clone(),
 				xcm_instructions.clone(),
-				hash,
+				&mut hash,
 				self.weight,
 				message_weight,
 			)
@@ -193,19 +194,19 @@ pub mod pallet {
 
 	impl<T: Config> AssetReserveLocationParser for Pallet<T> {
 		fn reserved_location(asset: &Asset) -> Option<Location> {
-			let location = match (&asset.id, &asset.fun) {
-				(Concrete(id), Fungible(_)) => Some(*id),
+			let location = match &asset.fun {
+				Fungible(_) => Some(asset.id.0.clone()),
 				_ => None,
 			};
 
 			location.and_then(|id| {
 				match (id.parents, id.first_interior()) {
 					// Sibling parachain
-					(1, Some(Parachain(id))) => Some(Location::new(1, X1(Parachain(*id)))),
+					(1, Some(Parachain(para_id))) => Some(Location::new(1, [Parachain(*para_id)])),
 					// Parent
 					(1, _) => Some(Location::parent()),
 					// Children parachain
-					(0, Some(Parachain(id))) => Some(Location::new(0, X1(Parachain(*id)))),
+					(0, Some(Parachain(para_id))) => Some(Location::new(0, [Parachain(*para_id)])),
 					// Local: (0, Here)
 					(0, None) => Some(id),
 					_ => None,
@@ -235,12 +236,12 @@ pub mod pallet {
 				.position(|a| a.0 == asset.id)
 				.map(|idx| T::MinXcmFee::get()[idx].1)
 				.unwrap();
-			let min_fee_to_dest: Asset = (asset.id, fee_per_asset).into();
+			let min_fee_to_dest: Asset = (asset.id.clone(), fee_per_asset).into();
 
 			let xcm = XcmObject::<T> {
 				asset: asset.clone(),
 				fee: min_fee_to_dest,
-				origin: origin_location,
+				origin: origin_location.clone(),
 				dest: dest_location,
 				recipient,
 				weight: max_weight.unwrap_or(XCMWeight::from_parts(6_000_000_000u64, 2_000_000u64)),
@@ -265,10 +266,10 @@ pub mod pallet {
 		pub fn extract_dest(dest: &Location) -> Option<(Location, Location)> {
 			match (dest.parents, dest.first_interior()) {
 				(1, Some(Parachain(id))) => {
-					Some((Location::new(1, X1(Parachain(*id))), Location::new(0, dest.interior().split_first().0)))
+					Some((Location::new(1, [Parachain(*id)]), Location::new(0, [Parachain(*id)])))
 				},
 				// parent: relay chain
-				(1, _) => Some((Location::parent(), Location::new(0, *dest.interior()))),
+				(1, _) => Some((Location::parent(), Location::new(0, dest.interior().clone()))),
 				// local and children parachain have been filtered out in the TransactAsset
 				_ => None,
 			}
@@ -282,7 +283,7 @@ pub mod pallet {
 		) -> Result<Xcm<T::RuntimeCall>, DispatchError> {
 			Ok(Xcm(vec![TransferReserveAsset {
 				assets: assets.clone(),
-				dest,
+				dest: dest.clone(),
 				xcm: Xcm(vec![
 					Self::buy_execution(fee, &dest, dest_weight_limit)?,
 					Self::deposit_asset(recipient, assets.len() as u32),
@@ -301,7 +302,7 @@ pub mod pallet {
 				WithdrawAsset(assets.clone()),
 				InitiateReserveWithdraw {
 					assets: All.into(),
-					reserve,
+					reserve: reserve.clone(),
 					xcm: Xcm(vec![
 						Self::buy_execution(fee, &reserve, dest_weight_limit)?,
 						Self::deposit_asset(recipient, assets.len() as u32),
@@ -318,10 +319,10 @@ pub mod pallet {
 			recipient: Location,
 			dest_weight_limit: WeightLimit,
 		) -> Result<Xcm<T::RuntimeCall>, DispatchError> {
-			let mut reanchored_dest = dest;
+			let mut reanchored_dest = dest.clone();
 			if reserve == Location::parent() {
-				if let Location { parents: 1, interior: X1(Parachain(id)) } = dest {
-					reanchored_dest = Parachain(id).into();
+				if let (1, Some(Parachain(id))) = (dest.parents, dest.first_interior()) {
+					reanchored_dest = Parachain(*id).into();
 				}
 			}
 
@@ -331,7 +332,7 @@ pub mod pallet {
 				WithdrawAsset(assets),
 				InitiateReserveWithdraw {
 					assets: All.into(),
-					reserve,
+					reserve: reserve.clone(),
 					xcm: Xcm(vec![
 						Self::buy_execution(Self::half(&fee), &reserve, dest_weight_limit.clone())?,
 						DepositReserveAsset {
@@ -358,7 +359,7 @@ pub mod pallet {
 		) -> Result<Instruction<()>, DispatchError> {
 			let ancestry = T::SelfLocation::get();
 
-			let fees = asset.reanchored(at, ancestry.interior).map_err(|_| Error::<T>::CannotReanchor)?;
+			let fees = asset.reanchored(at, &ancestry.interior).map_err(|_| Error::<T>::CannotReanchor)?;
 
 			Ok(BuyExecution { fees, weight_limit })
 		}
@@ -374,7 +375,7 @@ pub mod pallet {
 
 		fn half(asset: &Asset) -> Asset {
 			let half_amount = Self::fungible_amount(asset).checked_div(2).expect("div 2 can't overflow; qed");
-			Asset { fun: Fungible(half_amount), id: asset.id }
+			Asset { fun: Fungible(half_amount), id: asset.id.clone() }
 		}
 	}
 

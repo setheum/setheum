@@ -97,7 +97,7 @@ pub mod pallet {
 	const LOG_TARGET: &str = "runtime::sygmabridge";
 	const STORAGE_VERSION: StorageVersion = StorageVersion::new(1);
 
-	#[derive(PartialEq, Eq, Clone, Encode, Decode, TypeInfo, RuntimeDebug)]
+	#[derive(PartialEq, Eq, Clone, Encode, Decode, DecodeWithMemTracking, TypeInfo, RuntimeDebug)]
 	pub struct Proposal {
 		pub origin_domain_id: DomainID,
 		pub deposit_nonce: DepositNonce,
@@ -488,10 +488,10 @@ pub mod pallet {
 
 			// Deposit `fee` of asset to treasury account
 			T::AssetTransactor::deposit_asset(
-				&(asset.id, Fungible(fee)).into(),
+				&(asset.id.clone(), Fungible(fee)).into(),
 				&Junction::AccountId32 { network: None, id: T::FeeReserveAccount::get().into() }.into(),
 				// Put empty message hash here because we are not sending XCM message
-				&XcmContext::with_message_id([0; 32]),
+				Some(&XcmContext::with_message_id([0; 32])),
 			)
 			.map_err(|_| Error::<T>::TransactFailed)?;
 
@@ -504,10 +504,10 @@ pub mod pallet {
 			// chain.
 			if T::IsReserve::contains(&asset, &Location::here()) {
 				T::AssetTransactor::deposit_asset(
-					&(asset.id, Fungible(bridge_amount)).into(),
+					&(asset.id.clone(), Fungible(bridge_amount)).into(),
 					&Junction::AccountId32 { network: None, id: token_reserved_account }.into(),
 					// Put empty message hash here because we are not sending XCM message
-					&XcmContext::with_message_id([0; 32]),
+					Some(&XcmContext::with_message_id([0; 32])),
 				)
 				.map_err(|_| Error::<T>::TransactFailed)?;
 			}
@@ -520,7 +520,7 @@ pub mod pallet {
 			);
 
 			// convert the asset decimal
-			let decimal_converted_amount = T::DecimalConverter::convert_to(&(asset.id, bridge_amount).into())
+			let decimal_converted_amount = T::DecimalConverter::convert_to(&(asset.id.clone(), bridge_amount).into())
 				.ok_or(Error::<T>::DecimalConversionFail)?;
 
 			// Emit Deposit event
@@ -540,7 +540,7 @@ pub mod pallet {
 				dest_domain_id,
 				resource_id,
 				fee_amount: fee,
-				fee_asset_id: asset.id,
+				fee_asset_id: asset.id.clone(),
 			});
 
 			Ok(())
@@ -777,7 +777,7 @@ pub mod pallet {
 			let eip712_domain = eip712::EIP712Domain {
 				name: b"Bridge".to_vec(),
 				version: b"3.1.0".to_vec(),
-				chain_id: T::EIP712ChainID::get(),
+				chain_id: T::EIP712ChainID::get().0,
 				verifying_contract: T::DestVerifyingContractAddress::get(),
 				salt: default_eip712_domain.salt,
 			};
@@ -843,7 +843,7 @@ pub mod pallet {
 		}
 
 		fn rid_to_assetid(rid: &ResourceId) -> Option<AssetId> {
-			T::ResourcePairs::get().iter().position(|a| &a.1 == rid).map(|idx| T::ResourcePairs::get()[idx].0)
+			T::ResourcePairs::get().iter().position(|a| &a.1 == rid).map(|idx| T::ResourcePairs::get()[idx].0.clone())
 		}
 
 		fn hex_zero_padding_32(i: u128) -> [u8; 32] {
@@ -881,7 +881,7 @@ pub mod pallet {
 			let (amount, location) = Self::extract_deposit_data(&proposal.data)?;
 
 			// convert the asset decimal
-			let decimal_converted_asset = T::DecimalConverter::convert_from(&(asset_id, amount).into())
+			let decimal_converted_asset = T::DecimalConverter::convert_from(&(asset_id.clone(), amount).into())
 				.ok_or(Error::<T>::DecimalConversionFail)?;
 
 			let token_reserved_account =
@@ -902,7 +902,7 @@ pub mod pallet {
 				&decimal_converted_asset,
 				&location,
 				// Put empty message hash here because we are not sending XCM message
-				&XcmContext::with_message_id([0; 32]),
+				Some(&XcmContext::with_message_id([0; 32])),
 			)
 			.map_err(|_| Error::<T>::TransactFailed)?;
 
