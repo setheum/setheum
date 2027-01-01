@@ -8412,6 +8412,7 @@ dependencies = [
  "log",
  "module-elections",
  "module-setbft",
+ "module-traits",
  "pallet-authorship 41.0.0",
  "pallet-balances 42.0.0",
  "pallet-session 41.0.0",

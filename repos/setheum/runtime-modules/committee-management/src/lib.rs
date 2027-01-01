@@ -46,7 +46,6 @@ extern crate core;
 
 mod impls;
 mod manager;
-mod manager;
 pub mod migration;
 #[cfg(test)]
 mod mock;
@@ -56,7 +55,7 @@ mod tests;
 use frame_support::{pallet_prelude::Get, traits::StorageVersion};
 pub use manager::SessionAndEraManager;
 pub use pallet::*;
-use parity_scale_codec::{Decode, Encode};
+use parity_scale_codec::{Decode, DecodeWithMemTracking, Encode};
 use primitives::{
 	BanInfo, FinalityBanConfig as FinalityBanConfigStruct, ProductionBanConfig as ProductionBanConfigStruct,
 	SessionValidators, LENIENT_THRESHOLD,
@@ -64,13 +63,12 @@ use primitives::{
 use scale_info::TypeInfo;
 use sp_runtime::Perquintill;
 use sp_std::{collections::btree_map::BTreeMap, default::Default};
-use sp_std::{collections::btree_map::BTreeMap, default::Default};
 
 pub type TotalReward = u32;
-#[derive(Decode, Encode, TypeInfo, PartialEq, Eq)]
+#[derive(Decode, DecodeWithMemTracking, Encode, TypeInfo, PartialEq, Eq)]
 pub struct ValidatorTotalRewards<T>(pub BTreeMap<T, TotalReward>);
 
-#[derive(Decode, Encode, TypeInfo)]
+#[derive(Decode, DecodeWithMemTracking, Encode, TypeInfo)]
 pub struct CurrentAndNextSessionValidators<T> {
 	pub next: SessionValidators<T>,
 	pub current: SessionValidators<T>,

@@ -47,9 +47,9 @@ use sp_std::{marker::PhantomData, vec::Vec};
 
 use crate::{
 	pallet::{Config, Pallet, SessionValidatorBlockCount},
-	traits::EraInfoProvider,
 	LOG_TARGET,
 };
+use module_traits::EraInfoProvider;
 
 /// We assume that block `B` ends session nr `S`, and current era index is `E`.
 ///
@@ -160,7 +160,7 @@ where
 			Pallet::<C>::emit_fresh_bans_event();
 		}
 
-		let SessionCommittee { producers, finalizers } = Pallet::<C>::rotate_committee(new_index)?;
+		let SessionCommittee { block_producers: producers, finality_committee: finalizers } = Pallet::<C>::rotate_committee(new_index)?;
 		// Notify about elected next session finality committee
 		C::FinalityCommitteeManager::on_next_session_finality_committee(finalizers);
 

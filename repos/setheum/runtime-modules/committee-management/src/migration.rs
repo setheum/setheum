@@ -104,13 +104,13 @@ pub mod v2 {
 
 				let finalizers = module_setbft::NextFinalityCommittee::<T>::get();
 				let current_validators = SessionValidators {
-					producers: current_validators_legacy.current.committee,
-					finalizers: finalizers.clone(), // we use next finalizers as it's hard to get current but we won't need them in current session.
+					committee: current_validators_legacy.current.committee,
+					finality_committee: finalizers.clone(), // we use next finalizers as it's hard to get current but we won't need them in current session.
 					non_committee: current_validators_legacy.current.non_committee,
 				};
 				let next_validators = SessionValidators {
-					producers: current_validators_legacy.next.committee,
-					finalizers,
+					committee: current_validators_legacy.next.committee,
+					finality_committee: finalizers,
 					non_committee: current_validators_legacy.next.non_committee,
 				};
 

@@ -209,7 +209,7 @@ pub trait SbftScoresProvider {
 }
 
 /// Configurable parameters for ban validator mechanism
-#[derive(Decode, Encode, TypeInfo, Debug, Clone, PartialEq, Eq)]
+#[derive(Decode, Encode, TypeInfo, Debug, Clone, PartialEq, Eq, DecodeWithMemTracking)]
 #[cfg_attr(feature = "std", derive(Serialize, Deserialize))]
 pub struct FinalityBanConfig {
     /// Number representing how many rounds a parent of a head of an sbft round is allowed to be behind the head.
@@ -238,7 +238,7 @@ impl Default for FinalityBanConfig {
 }
 
 /// Configurable parameters for ban validator mechanism related to block production
-#[derive(Decode, Encode, TypeInfo, Debug, Clone, PartialEq, Eq)]
+#[derive(Decode, Encode, TypeInfo, Debug, Clone, PartialEq, Eq, DecodeWithMemTracking)]
 #[cfg_attr(feature = "std", derive(Serialize, Deserialize))]
 pub struct ProductionBanConfig {
     /// performance ratio threshold in a session
@@ -264,7 +264,7 @@ impl Default for ProductionBanConfig {
 }
 
 /// Represent any possible reason a validator can be removed from the committee due to
-#[derive(PartialEq, Eq, Clone, Encode, Decode, TypeInfo, Debug)]
+#[derive(PartialEq, Eq, Clone, Encode, Decode, TypeInfo, Debug, DecodeWithMemTracking)]
 pub enum BanReason {
     /// Validator has been removed from the committee due to insufficient production in a given number of sessions
     InsufficientProduction(u32),
@@ -277,7 +277,7 @@ pub enum BanReason {
 }
 
 /// Details of why and for how long a validator is removed from the committee
-#[derive(PartialEq, Eq, Clone, Encode, Decode, TypeInfo, Debug)]
+#[derive(PartialEq, Eq, Clone, Encode, Decode, TypeInfo, Debug, DecodeWithMemTracking)]
 pub struct BanInfo {
 /// reason for banning a validator
     pub reason: BanReason,
@@ -395,10 +395,11 @@ pub trait ValidatorProvider {
     fn elected_validators(era: sp_staking::EraIndex) -> Vec<Self::AccountId>;
 }
 
-#[derive(Decode, Encode, TypeInfo, Clone)]
+#[derive(Decode, DecodeWithMemTracking, Encode, TypeInfo, Clone)]
 #[cfg_attr(feature = "std", derive(Serialize, Deserialize))]
 pub struct SessionValidators<T> {
     pub committee: Vec<T>,
+    pub finality_committee: Vec<T>,
     pub non_committee: Vec<T>,
 }
 
@@ -406,6 +407,7 @@ impl<T> Default for SessionValidators<T> {
     fn default() -> Self {
         Self {
             committee: Vec::new(),
+            finality_committee: Vec::new(),
             non_committee: Vec::new(),
         }
     }

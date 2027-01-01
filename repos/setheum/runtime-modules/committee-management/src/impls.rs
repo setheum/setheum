@@ -54,10 +54,10 @@ use crate::{
 		Banned, Config, CurrentAndNextSessionValidatorsStorage, Event, Pallet, SessionValidatorBlockCount,
 		UnderperformedFinalizerSessionCount, UnderperformedValidatorSessionCount, ValidatorEraTotalReward,
 	},
-	traits::{EraInfoProvider, ValidatorRewardsHandler},
-	CurrentAndNextSessionValidators, LenientThreshold, ProductionBanConfigStruct, ValidatorExtractor,
+	CurrentAndNextSessionValidators, LenientThreshold, ProductionBanConfigStruct,
 	ValidatorTotalRewards, LOG_TARGET,
 };
+use module_traits::{EraInfoProvider, ValidatorExtractor, ValidatorRewardsHandler};
 
 const MAX_REWARD: u32 = 1_000_000_000;
 
@@ -141,7 +141,7 @@ fn select_committee_inner<AccountId: Clone + PartialEq>(
 		_ => None,
 	}?;
 
-	Some(SessionCommittee { producers, finalizers })
+	Some(SessionCommittee { block_producers: producers, finality_committee: finalizers })
 }
 
 fn calculate_adjusted_session_points(
@@ -244,7 +244,7 @@ impl<T: Config> Pallet<T> {
 	}
 
 	pub fn adjust_rewards_for_session(underperf_finalizers: Vec<T::AccountId>) {
-		let CurrentAndNextSessionValidators { current: SessionValidators { producers, non_committee, .. }, .. } =
+		let CurrentAndNextSessionValidators { current: SessionValidators { committee: producers, non_committee, .. }, .. } =
 			CurrentAndNextSessionValidatorsStorage::<T>::get();
 		let nr_of_sessions = T::EraInfoProvider::sessions_per_era();
 		let blocks_per_session = Self::blocks_to_produce_per_session();
@@ -287,7 +287,7 @@ impl<T: Config> Pallet<T> {
 
 		session_validators.current = session_validators.next;
 		session_validators.next =
-			SessionValidators { producers: producers.to_vec(), finalizers: finalizers.to_vec(), non_committee };
+			SessionValidators { committee: producers.to_vec(), finality_committee: finalizers.to_vec(), non_committee };
 
 		CurrentAndNextSessionValidatorsStorage::<T>::put(session_validators);
 	}
@@ -322,8 +322,8 @@ impl<T: Config> Pallet<T> {
 
 		if let Some(c) = &committee {
 			Self::store_session_validators(
-				&c.producers,
-				&c.finalizers,
+				&c.block_producers,
+				&c.finality_committee,
 				era_validators.reserved,
 				era_validators.non_reserved,
 			);
@@ -333,7 +333,7 @@ impl<T: Config> Pallet<T> {
 	}
 
 	pub(crate) fn calculate_underperforming_finalizers(session_id: SessionIndex) -> Vec<T::AccountId> {
-		let CurrentAndNextSessionValidators { current: SessionValidators { finalizers, .. }, .. } =
+		let CurrentAndNextSessionValidators { current: SessionValidators { finality_committee: finalizers, .. }, .. } =
 			CurrentAndNextSessionValidatorsStorage::<T>::get();
 
 		let finality_ban_config = Self::finality_ban_config();
@@ -369,7 +369,7 @@ impl<T: Config> Pallet<T> {
 
 	pub(crate) fn calculate_underperforming_validators() {
 		let thresholds = Self::production_ban_config();
-		let CurrentAndNextSessionValidators { current: SessionValidators { producers, .. }, .. } =
+		let CurrentAndNextSessionValidators { current: SessionValidators { committee: producers, .. }, .. } =
 			CurrentAndNextSessionValidatorsStorage::<T>::get();
 		let expected_blocks_per_validator = Self::blocks_to_produce_per_session();
 		for validator in producers {
@@ -582,7 +582,7 @@ mod tests {
 					&non_reserved,
 				)
 				.expect("Expected non-empty rotated committee!")
-				.producers,
+				.block_producers,
 			);
 
 			assert_eq!(expected_committee, committee,);
