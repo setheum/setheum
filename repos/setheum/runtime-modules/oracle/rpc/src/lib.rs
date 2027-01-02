@@ -78,7 +78,7 @@ where
 		let api = self.client.runtime_api();
 		let at = at.unwrap_or_else(|| self.client.info().best_hash);
 		api.get_value(at, provider_id, key)
-			.map_err(|e| ErrorObject::owned(1, "Runtime error", Some(format!("{:?}", e))))
+			.map_err(|e| ErrorObject::owned(1, "Runtime error", Some(format!("{e:?}"))))
 	}
 
 	fn get_all_values(
@@ -89,6 +89,6 @@ where
 		let api = self.client.runtime_api();
 		let at = at.unwrap_or_else(|| self.client.info().best_hash);
 		api.get_all_values(at, provider_id)
-			.map_err(|e| ErrorObject::owned(1, "Runtime error", Some(format!("{:?}", e))))
+			.map_err(|e| ErrorObject::owned(1, "Runtime error", Some(format!("{e:?}"))))
 	}
 }
