@@ -111,6 +111,7 @@ default-features = false
 
 [dev-dependencies.module-tokens]
 workspace = true
+features = [ "std",]
 default-features = false
 
 [dev-dependencies.module-xcm]

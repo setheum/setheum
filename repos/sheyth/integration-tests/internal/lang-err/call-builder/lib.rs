@@ -37,10 +37,10 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod call_builder {
     use constructors_return_value::ConstructorsReturnValueRef;
-    use ink::env::{
+    use sheyth::env::{
         call::{
             build_call,
             ExecutionInput,
@@ -49,12 +49,12 @@ mod call_builder {
         DefaultEnvironment,
     };
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct CallBuilderTest {}
 
     impl CallBuilderTest {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Default::default()
         }
@@ -67,12 +67,12 @@ mod call_builder {
         ///
         /// We also wrap the output in an `Option` since we can't return a `Result`
         /// directly from a contract message without erroring out ourselves.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn call(
             &mut self,
             address: AccountId,
             selector: [u8; 4],
-        ) -> Option<ink::LangError> {
+        ) -> Option<sheyth::LangError> {
             let result = build_call::<DefaultEnvironment>()
                 .call(address)
                 .exec_input(ExecutionInput::new(Selector::new(selector)))
@@ -82,7 +82,7 @@ mod call_builder {
 
             match result {
                 Ok(_) => None,
-                Err(e @ ink::LangError::CouldNotReadInput) => Some(e),
+                Err(e @ sheyth::LangError::CouldNotReadInput) => Some(e),
                 Err(_) => {
                     unimplemented!("No other `LangError` variants exist at the moment.")
                 }
@@ -97,9 +97,9 @@ mod call_builder {
         ///
         /// This message does not allow the caller to handle any `LangErrors`, for that
         /// use the `call` message instead.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn invoke(&mut self, address: AccountId, selector: [u8; 4]) {
-            use ink::env::call::build_call;
+            use sheyth::env::call::build_call;
 
             build_call::<DefaultEnvironment>()
                 .call(address)
@@ -116,13 +116,13 @@ mod call_builder {
         ///
         /// We also wrap the output in an `Option` since we can't return a `Result`
         /// directly from a contract message without erroring out ourselves.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn call_instantiate(
             &mut self,
             code_hash: Hash,
             selector: [u8; 4],
             init_value: bool,
-        ) -> Option<ink::LangError> {
+        ) -> Option<sheyth::LangError> {
             let mut params = ConstructorsReturnValueRef::new(init_value)
                 .code_hash(code_hash)
                 .endowment(0)
@@ -137,7 +137,7 @@ mod call_builder {
 
             match result {
                 Ok(_) => None,
-                Err(e @ ink::LangError::CouldNotReadInput) => Some(e),
+                Err(e @ sheyth::LangError::CouldNotReadInput) => Some(e),
                 Err(_) => {
                     unimplemented!("No other `LangError` variants exist at the moment.")
                 }
@@ -152,7 +152,7 @@ mod call_builder {
         ///
         /// We also wrap the output in an `Option` since we can't return a `Result`
         /// directly from a contract message without erroring out ourselves.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn call_instantiate_fallible(
             &mut self,
             code_hash: Hash,
@@ -161,7 +161,7 @@ mod call_builder {
         ) -> Option<
             Result<
                 Result<AccountId, constructors_return_value::ConstructorError>,
-                ink::LangError,
+                sheyth::LangError,
             >,
         > {
             let mut params = ConstructorsReturnValueRef::try_new(init_value)
@@ -177,7 +177,7 @@ mod call_builder {
                 .expect("Error from the Contracts pallet.");
 
             Some(lang_result.map(|contract_result| {
-                contract_result.map(|inner| ink::ToAccountId::to_account_id(&inner))
+                contract_result.map(|inner| sheyth::ToAccountId::to_account_id(&inner))
             }))
         }
     }
@@ -185,7 +185,7 @@ mod call_builder {
     #[cfg(all(test, feature = "e2e-tests"))]
     mod e2e_tests {
         use super::*;
-        use ink_e2e::{
+        use sheyth_e2e::{
             ChainBackend,
             ContractsBackend,
         };
@@ -196,12 +196,12 @@ mod call_builder {
 
         type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_invalid_message_selector_can_be_handled<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::alice(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::alice(), 10_000_000_000_000)
                 .await;
 
             let mut constructor = CallBuilderTestRef::new();
@@ -224,7 +224,7 @@ mod call_builder {
             let get_call_result = client.call(&origin, &flipper_get).dry_run().await?;
             let initial_value = get_call_result.return_value();
 
-            let selector = ink::selector_bytes!("invalid_selector");
+            let selector = sheyth::selector_bytes!("invalid_selector");
             let call = call_builder.call(flipper.account_id, selector);
             let call_result = client
                 .call(&origin, &call)
@@ -236,7 +236,7 @@ mod call_builder {
 
             assert!(matches!(
                 flipper_result,
-                Some(ink::LangError::CouldNotReadInput)
+                Some(sheyth::LangError::CouldNotReadInput)
             ));
 
             let flipper_get = flipper_call.get();
@@ -247,12 +247,12 @@ mod call_builder {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_invalid_message_selector_panics_on_invoke<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::bob(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::bob(), 10_000_000_000_000)
                 .await;
 
             let mut constructor = CallBuilderTestRef::new();
@@ -276,7 +276,7 @@ mod call_builder {
             let call = call_builder.invoke(flipper.account_id, invalid_selector);
             let call_result = client.call(&origin, &call).dry_run().await;
 
-            if let Err(ink_e2e::Error::CallDryRun(dry_run)) = call_result {
+            if let Err(sheyth_e2e::Error::CallDryRun(dry_run)) = call_result {
                 assert!(
                     dry_run
                         .debug_message
@@ -290,12 +290,12 @@ mod call_builder {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_create_builder_works_with_valid_selector<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::bob(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::bob(), 10_000_000_000_000)
                 .await;
 
             let mut constructor = CallBuilderTestRef::new();
@@ -313,7 +313,7 @@ mod call_builder {
                 .expect("upload `constructors_return_value` failed")
                 .code_hash;
 
-            let selector = ink::selector_bytes!("new");
+            let selector = sheyth::selector_bytes!("new");
             let init_value = true;
             let call = call_builder.call_instantiate(code_hash, selector, init_value);
             let call_result = client
@@ -331,12 +331,12 @@ mod call_builder {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_create_builder_fails_with_invalid_selector<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::bob(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::bob(), 10_000_000_000_000)
                 .await;
 
             let mut constructor = CallBuilderTestRef::new();
@@ -354,7 +354,7 @@ mod call_builder {
                 .expect("upload `constructors_return_value` failed")
                 .code_hash;
 
-            let selector = ink::selector_bytes!("invalid_selector");
+            let selector = sheyth::selector_bytes!("invalid_selector");
             let init_value = true;
             let call = call_builder.call_instantiate(code_hash, selector, init_value);
             let call_result = client
@@ -365,21 +365,21 @@ mod call_builder {
                 .return_value();
 
             assert!(
-                matches!(call_result, Some(ink::LangError::CouldNotReadInput)),
+                matches!(call_result, Some(sheyth::LangError::CouldNotReadInput)),
                 "Call using invalid selector succeeded, when it should've failed."
             );
 
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_create_builder_with_infallible_revert_constructor_encodes_ok<
             Client: E2EBackend,
         >(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::bob(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::bob(), 10_000_000_000_000)
                 .await;
 
             let mut constructor = CallBuilderTestRef::new();
@@ -397,13 +397,13 @@ mod call_builder {
                 .expect("upload `constructors_return_value` failed")
                 .code_hash;
 
-            let selector = ink::selector_bytes!("revert_new");
+            let selector = sheyth::selector_bytes!("revert_new");
             let init_value = false;
             let call = call_builder.call_instantiate(code_hash, selector, init_value);
 
             let call_result = client.call(&origin, &call).dry_run().await;
 
-            if let Err(ink_e2e::Error::CallDryRun(dry_run)) = call_result {
+            if let Err(sheyth_e2e::Error::CallDryRun(dry_run)) = call_result {
                 assert!(dry_run
                             .debug_message
                             .contains("The callee reverted, but did not encode an error in the output buffer."),
@@ -415,14 +415,14 @@ mod call_builder {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_create_builder_can_handle_fallible_constructor_success<
             Client: E2EBackend,
         >(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::bob(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::bob(), 10_000_000_000_000)
                 .await;
 
             let mut constructor = CallBuilderTestRef::new();
@@ -440,7 +440,7 @@ mod call_builder {
                 .expect("upload `constructors_return_value` failed")
                 .code_hash;
 
-            let selector = ink::selector_bytes!("try_new");
+            let selector = sheyth::selector_bytes!("try_new");
             let init_value = true;
             let call =
                 call_builder.call_instantiate_fallible(code_hash, selector, init_value);
@@ -459,14 +459,14 @@ mod call_builder {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_create_builder_can_handle_fallible_constructor_error<
             Client: E2EBackend,
         >(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::bob(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::bob(), 10_000_000_000_000)
                 .await;
 
             let mut constructor = CallBuilderTestRef::new();
@@ -484,7 +484,7 @@ mod call_builder {
                 .expect("upload `constructors_return_value` failed")
                 .code_hash;
 
-            let selector = ink::selector_bytes!("try_new");
+            let selector = sheyth::selector_bytes!("try_new");
             let init_value = false;
             let call =
                 call_builder.call_instantiate_fallible(code_hash, selector, init_value);
@@ -510,14 +510,14 @@ mod call_builder {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_create_builder_with_fallible_revert_constructor_encodes_ok<
             Client: E2EBackend,
         >(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::bob(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::bob(), 10_000_000_000_000)
                 .await;
 
             let mut constructor = CallBuilderTestRef::new();
@@ -535,13 +535,13 @@ mod call_builder {
                 .expect("upload `constructors_return_value` failed")
                 .code_hash;
 
-            let selector = ink::selector_bytes!("try_revert_new");
+            let selector = sheyth::selector_bytes!("try_revert_new");
             let init_value = true;
             let call =
                 call_builder.call_instantiate_fallible(code_hash, selector, init_value);
             let call_result = client.call(&origin, &call).dry_run().await;
 
-            if let Err(ink_e2e::Error::CallDryRun(dry_run)) = call_result {
+            if let Err(sheyth_e2e::Error::CallDryRun(dry_run)) = call_result {
                 assert!(dry_run
                     .debug_message
                     .contains("The callee reverted, but did not encode an error in the output buffer."),
@@ -553,14 +553,14 @@ mod call_builder {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_create_builder_with_fallible_revert_constructor_encodes_err<
             Client: E2EBackend,
         >(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::bob(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::bob(), 10_000_000_000_000)
                 .await;
 
             let mut constructor = CallBuilderTestRef::new();
@@ -578,7 +578,7 @@ mod call_builder {
                 .expect("upload `constructors_return_value` failed")
                 .code_hash;
 
-            let selector = ink::selector_bytes!("try_revert_new");
+            let selector = sheyth::selector_bytes!("try_revert_new");
             let init_value = false;
             let call =
                 call_builder.call_instantiate_fallible(code_hash, selector, init_value);
@@ -592,7 +592,7 @@ mod call_builder {
                 .return_value();
 
             assert!(
-                matches!(call_result, Some(Err(ink::LangError::CouldNotReadInput))),
+                matches!(call_result, Some(Err(sheyth::LangError::CouldNotReadInput))),
                 "The callee manually encoded `CouldNotReadInput` to the output buffer, we should've
                  gotten that back."
             );

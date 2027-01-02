@@ -36,6 +36,10 @@
 // SOFTWARE.
 
 #![cfg_attr(not(feature = "std"), no_std)]
+#![allow(warnings)]
+#![allow(deprecated)]
+#![allow(unused_imports)]
+#![allow(unused_variables)]
 
 pub use self::pallet::*;
 
@@ -156,8 +160,8 @@ pub mod pallet {
 
 	impl<T: Config> FeeHandler for Pallet<T> {
 		fn get_fee(domain: DomainID, asset: Asset) -> Option<u128> {
-			match (asset.fun, asset.id) {
-				(Fungible(amount), _) => {
+			match asset.fun {
+				Fungible(amount) => {
 					let (fee_rate_basis_point, fee_lower_bound, fee_upper_bound) =
 						AssetFeeRate::<T>::get((domain, asset.id))?;
 					let fee_amount = amount.saturating_mul(fee_rate_basis_point as u128).saturating_div(10000);
@@ -192,20 +196,20 @@ pub mod pallet {
 			new_test_ext().execute_with(|| {
 				let dest_domain_id: DomainID = 0;
 				let another_dest_domain_id: DomainID = 1;
-				let asset_id_a = Concrete(Location::new(1, Here));
-				let asset_id_b = Concrete(Location::new(2, Here));
-				let asset_a_deposit: Asset = (asset_id_a, 100u128).into();
-				let asset_b_deposit: Asset = (asset_id_b, 200u128).into();
+				let asset_id_a = AssetId(Location::new(1, Here));
+				let asset_id_b = AssetId(Location::new(2, Here));
+				let asset_a_deposit: Asset = (asset_id_a.clone(), 100u128).into();
+				let asset_b_deposit: Asset = (asset_id_b.clone(), 200u128).into();
 
 				// if not set fee rate, return None
-				assert_eq!(AssetFeeRate::<Test>::get((dest_domain_id, asset_id_a)), None);
+				assert_eq!(AssetFeeRate::<Test>::get((dest_domain_id, asset_id_a.clone())), None);
 
 				// test the min fee rate case: 0u32 => 0%, should work
-				// set fee rate as 0 basis point aka 0% with assetId asset_id_a for one domain
+				// set fee rate as 0 basis point aka 0% with assetId asset_id_a.clone() for one domain
 				assert_ok!(PercentageFeeHandler::set_fee_rate(
 					Origin::root(),
 					dest_domain_id,
-					Box::new(asset_id_a),
+					Box::new(asset_id_a.clone()),
 					0u32,
 					0u128,
 					100u128
@@ -216,7 +220,7 @@ pub mod pallet {
 					PercentageFeeHandler::set_fee_rate(
 						Origin::root(),
 						dest_domain_id,
-						Box::new(asset_id_a),
+						Box::new(asset_id_a.clone()),
 						10_000u32,
 						0u128,
 						100u128
@@ -224,27 +228,27 @@ pub mod pallet {
 					percentage_fee_handler::Error::<Test>::FeeRateOutOfRange
 				);
 
-				// set fee rate as 50 basis point aka 0.5% with assetId asset_id_a for one domain
+				// set fee rate as 50 basis point aka 0.5% with assetId asset_id_a.clone() for one domain
 				assert_ok!(PercentageFeeHandler::set_fee_rate(
 					Origin::root(),
 					dest_domain_id,
-					Box::new(asset_id_a),
+					Box::new(asset_id_a.clone()),
 					50u32,
 					0u128,
 					100u128
 				));
-				// set fee rate as 200 basis point aka 2% with assetId asset_id_a for another domain
+				// set fee rate as 200 basis point aka 2% with assetId asset_id_a.clone() for another domain
 				assert_ok!(PercentageFeeHandler::set_fee_rate(
 					Origin::root(),
 					another_dest_domain_id,
-					Box::new(asset_id_b),
+					Box::new(asset_id_b.clone()),
 					200u32,
 					0u128,
 					100u128
 				));
 
-				assert_eq!(AssetFeeRate::<Test>::get((dest_domain_id, asset_id_a)).unwrap(), (50, 0, 100));
-				assert_eq!(AssetFeeRate::<Test>::get((another_dest_domain_id, asset_id_b)).unwrap(), (200, 0, 100));
+				assert_eq!(AssetFeeRate::<Test>::get((dest_domain_id, asset_id_a.clone())).unwrap(), (50, 0, 100));
+				assert_eq!(AssetFeeRate::<Test>::get((another_dest_domain_id, asset_id_b.clone())).unwrap(), (200, 0, 100));
 
 				// permission test: unauthorized account should not be able to set fee
 				let unauthorized_account = Origin::from(Some(ALICE));
@@ -252,7 +256,7 @@ pub mod pallet {
 					PercentageFeeHandler::set_fee_rate(
 						unauthorized_account,
 						dest_domain_id,
-						Box::new(asset_id_a),
+						Box::new(asset_id_a.clone()),
 						100u32,
 						0u128,
 						100u128
@@ -263,14 +267,14 @@ pub mod pallet {
 				assert_events(vec![
 					Event::PercentageFeeHandler(PercentageFeeHandlerEvent::FeeRateSet {
 						domain: dest_domain_id,
-						asset: asset_id_a,
+						asset: asset_id_a.clone(),
 						rate_basis_point: 50u32,
 						fee_lower_bound: 0u128,
 						fee_upper_bound: 100u128,
 					}),
 					Event::PercentageFeeHandler(PercentageFeeHandlerEvent::FeeRateSet {
 						domain: another_dest_domain_id,
-						asset: asset_id_b,
+						asset: asset_id_b.clone(),
 						rate_basis_point: 200u32,
 						fee_lower_bound: 0u128,
 						fee_upper_bound: 100u128,
@@ -283,12 +287,12 @@ pub mod pallet {
 		fn access_control() {
 			new_test_ext().execute_with(|| {
 				let dest_domain_id: DomainID = 0;
-				let asset_id = Concrete(Location::new(0, Here));
+				let asset_id = AssetId(Location::new(0, Here));
 
 				assert_ok!(PercentageFeeHandler::set_fee_rate(
 					Origin::root(),
 					dest_domain_id,
-					Box::new(asset_id),
+					Box::new(asset_id.clone()),
 					100u32,
 					0u128,
 					100u128
@@ -297,7 +301,7 @@ pub mod pallet {
 					PercentageFeeHandler::set_fee_rate(
 						Some(ALICE).into(),
 						dest_domain_id,
-						Box::new(asset_id),
+						Box::new(asset_id.clone()),
 						200u32,
 						0u128,
 						100u128
@@ -323,12 +327,12 @@ pub mod pallet {
 				assert_ok!(PercentageFeeHandler::set_fee_rate(
 					Some(ALICE).into(),
 					dest_domain_id,
-					Box::new(asset_id),
+					Box::new(asset_id.clone()),
 					200u32,
 					0u128,
 					100u128
 				),);
-				assert_eq!(AssetFeeRate::<Test>::get((dest_domain_id, asset_id)).unwrap(), (200u32, 0u128, 100u128));
+				assert_eq!(AssetFeeRate::<Test>::get((dest_domain_id, asset_id.clone())).unwrap(), (200u32, 0u128, 100u128));
 			})
 		}
 	}

@@ -1,16 +1,16 @@
 [package]
-name = "ink_storage"
+name = "sheyth_storage"
 authors = [ "Use Ink <ink@use.ink>",]
 license = "Apache-2.0 OR MIT"
 readme = "README.md"
 documentation = "https://docs.rs/ink_storage/"
-description = "[ink!] Data structures to organize and manipulate ink! contract storage."
+description = "[sheyth!] Data structures to organize and manipulate sheyth! contract storage."
 include = [ "Cargo.toml", "src/**/*.rs", "README.md", "LICENSE",]
 
 [features]
 default = [ "std",]
-std = [ "ink_env/std", "ink_metadata/std", "ink_prelude/std", "ink_primitives/std", "ink_storage_traits/std", "scale-info/std", "scale/std", "derive_more/std",]
-ink-fuzz-tests = [ "std",]
+std = [ "sheyth_env/std", "sheyth_metadata/std", "sheyth_prelude/std", "sheyth_primitives/std", "sheyth_storage_traits/std", "scale-info/std", "scale/std", "derive_more/std",]
+sheyth-fuzz-tests = [ "std",]
 
 [package.version]
 workspace = true
@@ -30,20 +30,20 @@ workspace = true
 [package.categories]
 workspace = true
 
-[dependencies.ink_env]
+[dependencies.sheyth_env]
 workspace = true
 
-[dependencies.ink_metadata]
+[dependencies.sheyth_metadata]
 workspace = true
 optional = true
 
-[dependencies.ink_primitives]
+[dependencies.sheyth_primitives]
 workspace = true
 
-[dependencies.ink_storage_traits]
+[dependencies.sheyth_storage_traits]
 workspace = true
 
-[dependencies.ink_prelude]
+[dependencies.sheyth_prelude]
 workspace = true
 
 [dependencies.sheyth-vm-uapi]
@@ -77,5 +77,5 @@ workspace = true
 workspace = true
 default-features = true
 
-[dev-dependencies.ink]
+[dev-dependencies.sheyth]
 workspace = true

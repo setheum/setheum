@@ -89,7 +89,7 @@ pub mod pallet {
             let who = ensure_signed(origin)?;
 
             let executor =
-                executor::PalletContractsExecutor::<ink::env::DefaultEnvironment, T> {
+                executor::PalletContractsExecutor::<sheyth::env::DefaultEnvironment, T> {
                     origin: who.clone(),
                     contract: contract.clone(),
                     value: 0.into(),
@@ -98,7 +98,7 @@ pub mod pallet {
                     marker: Default::default(),
                 };
 
-            let mut flipper = ink::message_builder!(Flip);
+            let mut flipper = sheyth::message_builder!(Flip);
             let result = flipper.flip().exec(&executor)?;
 
             assert!(result.is_ok());

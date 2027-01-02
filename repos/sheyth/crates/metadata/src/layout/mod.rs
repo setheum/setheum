@@ -50,8 +50,8 @@ use crate::{
     },
 };
 use derive_more::From;
-use ink_prelude::collections::btree_map::BTreeMap;
-use ink_primitives::Key;
+use sheyth_prelude::collections::btree_map::BTreeMap;
+use sheyth_primitives::Key;
 use scale::{
     Decode,
     Encode,
@@ -77,7 +77,7 @@ use serde::{
     Serialize,
 };
 
-/// Represents the static storage layout of an ink! smart contract.
+/// Represents the static storage layout of an sheyth! smart contract.
 #[derive(
     Debug, PartialEq, Eq, PartialOrd, Ord, From, Serialize, Deserialize, JsonSchema,
 )]
@@ -96,7 +96,7 @@ pub enum Layout<F: Form = MetaForm> {
     Root(RootLayout<F>),
     /// A layout that hashes values into the entire storage key space.
     ///
-    /// This is commonly used by ink! hashmaps and similar data structures.
+    /// This is commonly used by sheyth! hashmaps and similar data structures.
     Hash(HashLayout<F>),
     /// An array of type associated with storage cell.
     Array(ArrayLayout<F>),
@@ -709,7 +709,7 @@ impl IntoPortable for EnumLayout {
     }
 }
 
-/// An error that can occur during ink! metadata generation.
+/// An error that can occur during sheyth! metadata generation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MetadataError {
     /// Storage keys of two types intersect

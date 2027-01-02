@@ -35,12 +35,12 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use ink::codegen::ContractCallBuilder;
-use ink_env::{
+use sheyth::codegen::ContractCallBuilder;
+use sheyth_env::{
     call::FromAccountId,
     Environment,
 };
-use ink_primitives::{
+use sheyth_primitives::{
     ConstructorResult,
     MessageResult,
 };
@@ -251,7 +251,7 @@ impl<E: Environment, V: scale::Decode> CallDryRunResult<E, V> {
         let data = &self.exec_return_value().data;
         scale::Decode::decode(&mut data.as_ref()).unwrap_or_else(|env_err| {
             panic!(
-                "Decoding dry run result to ink! message return type failed: {env_err}"
+                "Decoding dry run result to sheyth! message return type failed: {env_err}"
             )
         })
     }
@@ -264,7 +264,7 @@ impl<E: Environment, V: scale::Decode> CallDryRunResult<E, V> {
         self.message_result()
             .unwrap_or_else(|lang_err| {
                 panic!(
-                    "Encountered a `LangError` while decoding dry run result to ink! message: {lang_err:?}"
+                    "Encountered a `LangError` while decoding dry run result to sheyth! message: {lang_err:?}"
                 )
             })
     }

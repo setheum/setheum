@@ -41,21 +41,21 @@
 //! several foreign traits and implement those for the contract.
 
 /// Allows to increment and get the current value.
-#[ink::trait_definition]
+#[sheyth::trait_definition]
 pub trait Increment {
     /// Increments the current value of the implementer by one (1).
-    #[ink(message)]
+    #[sheyth(message)]
     fn inc(&mut self);
 
     /// Returns the current value of the implementer.
-    #[ink(message)]
+    #[sheyth(message)]
     fn get(&self) -> u64;
 }
 
 /// Allows to reset the current value.
-#[ink::trait_definition]
+#[sheyth::trait_definition]
 pub trait Reset {
     /// Resets the current value to zero.
-    #[ink(message)]
+    #[sheyth(message)]
     fn reset(&mut self);
 }

@@ -63,7 +63,7 @@ use contract_extrinsics::{
     UploadCommandBuilder,
     UploadExec,
 };
-use ink_env::Environment;
+use sheyth_env::Environment;
 use serde::Serialize;
 use subxt::{
     config::{
@@ -130,7 +130,7 @@ impl UploadCommand {
             .map(|b| parse_balance(&b, &token_metadata))
             .transpose()
             .map_err(|e| {
-                anyhow::anyhow!("Failed to parse storage_deposit_limit option: {}", e)
+                anyhow::anyhow!("Failed to parse storage_deposit_limit option: {e}")
             })?;
         let extrinsic_opts = ExtrinsicOptsBuilder::new(signer)
             .file(self.extrinsic_cli_opts.file.clone())
@@ -198,7 +198,7 @@ impl UploadCommand {
                     });
                     println!("{}", serde_json::to_string_pretty(&json_object)?);
                 } else {
-                    println!("{}", output_events);
+                    println!("{output_events}");
                     name_value_println!("Code hash", format!("{:?}", code_hash));
                 }
             } else {

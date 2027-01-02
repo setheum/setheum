@@ -37,17 +37,17 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod storage_types {
-    use ink::prelude::{
+    use sheyth::prelude::{
         string::String,
         vec,
         vec::Vec,
     };
 
     #[derive(Debug)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     #[allow(clippy::enum_variant_names)]
     pub enum CustomError {
         EmptyError,
@@ -57,8 +57,8 @@ mod storage_types {
     }
 
     #[derive(Debug, PartialEq, Eq, Clone, Default)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum EnumWithoutValues {
         #[default]
         A,
@@ -67,8 +67,8 @@ mod storage_types {
     }
 
     #[derive(Debug, Clone)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum EnumWithValues {
         OneValue(u32),
         TwoValues(u32, u32),
@@ -76,8 +76,8 @@ mod storage_types {
     }
 
     #[derive(Debug, Clone)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub struct PrimitiveTypes {
         bool_value: bool,
         enum_without_values: EnumWithoutValues,
@@ -88,8 +88,8 @@ mod storage_types {
     }
 
     #[derive(Debug, Clone)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub struct SignedIntegers {
         i128_value_max: i128,
         i128_value_min: i128,
@@ -104,8 +104,8 @@ mod storage_types {
     }
 
     #[derive(Debug, Clone)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub struct SubstrateTypes {
         account_id_value: AccountId,
         balance_value_max: Balance,
@@ -114,17 +114,17 @@ mod storage_types {
     }
 
     #[derive(Debug, Clone)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
-    pub struct InkPreludeTypes {
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
+    pub struct SheythPreludeTypes {
         string_value: String,
         vec_string_value: Vec<String>,
         vec_vec_string_value: Vec<Vec<String>>,
     }
 
     #[derive(Debug, Clone)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub struct UnsignedIntegers {
         u128_value_max: u128,
         u128_value_min: u128,
@@ -138,9 +138,9 @@ mod storage_types {
         u8_value_min: u8,
     }
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct StorageTypes {
-        ink_prelude_types: InkPreludeTypes,
+        sheyth_prelude_types: SheythPreludeTypes,
         primitive_types: PrimitiveTypes,
         signed_integers: SignedIntegers,
         substrate_types: SubstrateTypes,
@@ -154,7 +154,7 @@ mod storage_types {
     }
 
     impl StorageTypes {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             let vec_string_value = vec![
                 String::from("This is a String"),
@@ -187,7 +187,7 @@ mod storage_types {
                     i8_value_max: i8::MAX,
                     i8_value_min: i8::MIN,
                 },
-                ink_prelude_types: InkPreludeTypes {
+                sheyth_prelude_types: SheythPreludeTypes {
                     string_value: String::from("This is a string"),
                     vec_string_value,
                     vec_vec_string_value,
@@ -209,59 +209,59 @@ mod storage_types {
             }
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_unsigned_integers(&self) -> UnsignedIntegers {
             self.unsigned_integers.clone()
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_signed_integers(&self) -> SignedIntegers {
             self.signed_integers.clone()
         }
 
-        #[ink(message)]
-        pub fn get_ink_prelude_types(&self) -> InkPreludeTypes {
-            self.ink_prelude_types.clone()
+        #[sheyth(message)]
+        pub fn get_sheyth_prelude_types(&self) -> SheythPreludeTypes {
+            self.sheyth_prelude_types.clone()
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_substrate_types(&self) -> SubstrateTypes {
             self.substrate_types.clone()
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_primitive_types(&self) -> PrimitiveTypes {
             self.primitive_types.clone()
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_option_some(&self) -> Option<bool> {
             Some(true)
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_option_none(&self) -> Option<bool> {
             None
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_result_ok(&self) -> Result<bool, CustomError> {
             Ok(true)
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_result_error(&self) -> Result<bool, CustomError> {
             Err(CustomError::EmptyError)
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_result_error_with_string(&self) -> Result<bool, CustomError> {
             Err(CustomError::StringError(String::from(
                 "This is the Error Message.",
             )))
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_result_error_with_string_string(&self) -> Result<bool, CustomError> {
             Err(CustomError::StringStringError(
                 String::from("This is the Error Message."),
@@ -269,7 +269,7 @@ mod storage_types {
             ))
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_result_error_with_string_unsigned(&self) -> Result<bool, CustomError> {
             Err(CustomError::StringUnsignedError(
                 String::from("This is the Error Message."),
@@ -277,12 +277,12 @@ mod storage_types {
             ))
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_panic(&self) -> Result<(), ()> {
             panic!("This is the Panic message.")
         }
 
-        #[ink(message, payable)]
+        #[sheyth(message, payable)]
         pub fn payable(&self) -> Result<Balance, ()> {
             Ok(self.env().transferred_value())
         }

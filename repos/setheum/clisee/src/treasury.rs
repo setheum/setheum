@@ -21,23 +21,23 @@
 use primitives::{Balance, TOKEN};
 use setheum_client::{
 	pallets::treasury::{TreasurySudoApi, TreasuryUserApi},
-	AccountId, RootConnection, SignedConnection, Ss58Codec, TxStatus,
+	AccountId, RootConnection, SignedConnection, TxStatus,
 };
 
-/// Delegates to `setheum_client::make_treasury_proposal`.
+/// Delegates to `setheum_client::TreasuryUserApi::spend_local`.
 pub async fn propose(connection: SignedConnection, amount_in_tokens: u64, beneficiary: String) {
-	let beneficiary = AccountId::from_ss58check(&beneficiary).expect("Address should be valid");
+	let beneficiary = beneficiary.parse::<AccountId>().expect("Address should be valid");
 	let endowment = amount_in_tokens as Balance * TOKEN;
 
 	connection.propose_spend(endowment, beneficiary, TxStatus::Finalized).await.unwrap();
 }
 
-/// Delegates to `setheum_client::approve_treasury_proposal`.
-pub async fn approve(connection: RootConnection, proposal_id: u32) {
-	TreasurySudoApi::approve(&connection, proposal_id, TxStatus::Finalized).await.unwrap();
+/// Claims an approved treasury spend.
+pub async fn payout(connection: SignedConnection, index: u32) {
+	connection.payout(index, TxStatus::Finalized).await.unwrap();
 }
 
-/// Delegates to `setheum_client::reject_treasury_proposal`.
-pub async fn reject(connection: RootConnection, proposal_id: u32) {
-	TreasurySudoApi::reject(&connection, proposal_id, TxStatus::Finalized).await.unwrap();
+/// Voids an approved treasury spend. Requires sudo.
+pub async fn void_spend(connection: RootConnection, index: u32) {
+	TreasurySudoApi::void_spend(&connection, index, TxStatus::Finalized).await.unwrap();
 }

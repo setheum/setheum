@@ -37,9 +37,9 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod call_builder {
-    use ink::{
+    use sheyth::{
         env::{
             call::{
                 ExecutionInput,
@@ -56,7 +56,7 @@ mod call_builder {
         },
     };
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct CallBuilderReturnValue {
         /// Since we're going to `DelegateCall` into the `incrementer` contract, we need
@@ -65,15 +65,15 @@ mod call_builder {
     }
 
     impl CallBuilderReturnValue {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(value: i32) -> Self {
             Self { value }
         }
 
         /// Delegate a call to the given contract/selector and return the result.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn delegate_call(&mut self, code_hash: Hash, selector: [u8; 4]) -> i32 {
-            use ink::env::call::build_call;
+            use sheyth::env::call::build_call;
 
             build_call::<DefaultEnvironment>()
                 .delegate(code_hash)
@@ -84,13 +84,13 @@ mod call_builder {
 
         /// Delegate call to the given contract/selector and attempt to decode the return
         /// value into an `i8`.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn delegate_call_short_return_type(
             &mut self,
             code_hash: Hash,
             selector: [u8; 4],
         ) -> Result<i8, String> {
-            use ink::env::call::build_call;
+            use sheyth::env::call::build_call;
 
             let result = build_call::<DefaultEnvironment>()
                 .delegate(code_hash)
@@ -101,15 +101,15 @@ mod call_builder {
             match result {
                 Ok(Ok(value)) => Ok(value),
                 Ok(Err(err)) => Err(format!("LangError: {:?}", err)),
-                Err(ink::env::Error::Decode(_)) => Err("Decode Error".to_string()),
+                Err(sheyth::env::Error::Decode(_)) => Err("Decode Error".to_string()),
                 Err(err) => Err(format!("Env Error: {:?}", err)),
             }
         }
 
         /// Forward a call to the given contract/selector and return the result.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn forward_call(&mut self, address: AccountId, selector: [u8; 4]) -> i32 {
-            use ink::env::call::build_call;
+            use sheyth::env::call::build_call;
 
             build_call::<DefaultEnvironment>()
                 .call(address)
@@ -120,13 +120,13 @@ mod call_builder {
 
         /// Forward call to the given contract/selector and attempt to decode the return
         /// value into an `i8`.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn forward_call_short_return_type(
             &mut self,
             address: AccountId,
             selector: [u8; 4],
         ) -> Result<i8, String> {
-            use ink::env::call::build_call;
+            use sheyth::env::call::build_call;
 
             let result = build_call::<DefaultEnvironment>()
                 .call(address)
@@ -137,7 +137,7 @@ mod call_builder {
             match result {
                 Ok(Ok(value)) => Ok(value),
                 Ok(Err(err)) => Err(format!("LangError: {:?}", err)),
-                Err(ink::env::Error::Decode(_)) => Err("Decode Error".to_string()),
+                Err(sheyth::env::Error::Decode(_)) => Err("Decode Error".to_string()),
                 Err(err) => Err(format!("Env Error: {:?}", err)),
             }
         }
@@ -147,21 +147,21 @@ mod call_builder {
     mod e2e_tests {
         use super::*;
         use incrementer::IncrementerRef;
-        use ink_e2e::{
+        use sheyth_e2e::{
             ChainBackend,
             ContractsBackend,
         };
 
         type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_delegate_call_return_value_returns_correct_value<
             Client: E2EBackend,
         >(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::alice(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::alice(), 10_000_000_000_000)
                 .await;
 
             let expected_value = 42;
@@ -180,7 +180,7 @@ mod call_builder {
                 .expect("upload `incrementer` failed")
                 .code_hash;
 
-            let selector = ink::selector_bytes!("get");
+            let selector = sheyth::selector_bytes!("get");
             let call = call_builder.delegate_call(code_hash, selector);
             let call_result = client
                 .call(&origin, &call)
@@ -197,14 +197,14 @@ mod call_builder {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_delegate_call_return_value_errors_if_return_data_too_long<
             Client: E2EBackend,
         >(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::alice(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::alice(), 10_000_000_000_000)
                 .await;
 
             let mut constructor = CallBuilderReturnValueRef::new(42);
@@ -222,7 +222,7 @@ mod call_builder {
                 .expect("upload `incrementer` failed")
                 .code_hash;
 
-            let selector = ink::selector_bytes!("get");
+            let selector = sheyth::selector_bytes!("get");
             let call = call_builder.delegate_call_short_return_type(code_hash, selector);
             let call_result: Result<i8, String> =
                 client.call(&origin, &call).dry_run().await?.return_value();
@@ -240,14 +240,14 @@ mod call_builder {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_forward_call_return_value_returns_correct_value<
             Client: E2EBackend,
         >(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::alice(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::alice(), 10_000_000_000_000)
                 .await;
 
             let mut constructor = CallBuilderReturnValueRef::new(0);
@@ -266,7 +266,7 @@ mod call_builder {
                 .await
                 .expect("instantiate failed");
 
-            let selector = ink::selector_bytes!("get");
+            let selector = sheyth::selector_bytes!("get");
             let call = call_builder.forward_call(incrementer.account_id, selector);
             let call_result = client
                 .call(&origin, &call)
@@ -283,14 +283,14 @@ mod call_builder {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_forward_call_return_value_errors_if_return_data_too_long<
             Client: E2EBackend,
         >(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::alice(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::alice(), 10_000_000_000_000)
                 .await;
 
             let mut constructor = CallBuilderReturnValueRef::new(0);
@@ -309,7 +309,7 @@ mod call_builder {
                 .await
                 .expect("instantiate failed");
 
-            let selector = ink::selector_bytes!("get");
+            let selector = sheyth::selector_bytes!("get");
             let call = call_builder
                 .forward_call_short_return_type(incrementer.account_id, selector);
             let call_result: Result<i8, String> =

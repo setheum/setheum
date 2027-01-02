@@ -36,9 +36,9 @@
 // SOFTWARE.
 
 use codec::Decode;
-use subxt::{ext::sp_core::Bytes, rpc_params};
+use subxt::{backend::legacy::LegacyRpcMethods, ext::sp_core::Bytes, rpc_params};
 
-use crate::{connections::AsConnection, setheum_runtime::SessionKeys};
+use crate::{connections::AsConnection, setheum_runtime::opaque::SessionKeys, SetBFTConfig};
 
 /// Implements RPC calls for  [`author`](https://paritytech.github.io/substrate/master/sc_rpc/author/struct.Author.html) pallet
 #[async_trait::async_trait]
@@ -53,15 +53,15 @@ pub trait AuthorRpc {
 #[async_trait::async_trait]
 impl<C: AsConnection + Sync> AuthorRpc for C {
     async fn author_rotate_keys(&self) -> anyhow::Result<SessionKeys> {
-        let bytes = self.as_connection().as_client().rpc().rotate_keys().await?;
-        SessionKeys::decode(&mut bytes.0.as_slice()).map_err(|e| e.into())
+        let rpc = LegacyRpcMethods::<SetBFTConfig>::new(self.as_connection().rpc.clone());
+        let bytes = rpc.author_rotate_keys().await?;
+        SessionKeys::decode(&mut bytes.as_slice()).map_err(|e| e.into())
     }
 
     async fn pending_extrinsics_len(&self) -> anyhow::Result<u64> {
         Ok(self
             .as_connection()
-            .as_client()
-            .rpc()
+            .rpc
             .request::<Vec<Bytes>>("author_pendingExtrinsics", rpc_params![])
             .await?
             .len()

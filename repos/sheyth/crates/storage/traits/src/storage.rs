@@ -35,7 +35,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use ink_primitives::Key;
+use sheyth_primitives::Key;
 
 /// Trait for representing types which can be read and written to storage.
 ///

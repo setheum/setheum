@@ -1,0 +1,83 @@
+[package]
+name = "sheyth_macro"
+authors = [ "Use Ink <ink@use.ink>",]
+license = "Apache-2.0 OR MIT"
+readme = "README.md"
+documentation = "https://docs.rs/ink_macro/"
+description = "[sheyth!] Rust based eDSL for writing smart contracts for Substrate"
+include = [ "Cargo.toml", "src/**/*.rs", "README.md", "LICENSE",]
+
+[lib]
+name = "sheyth_macro"
+proc-macro = true
+
+[features]
+default = [ "std",]
+std = [ "sheyth_codegen/std", "sheyth_ir/std", "sheyth_primitives/std", "scale/std", "scale-info/std",]
+
+[package.version]
+workspace = true
+
+[package.edition]
+workspace = true
+
+[package.repository]
+workspace = true
+
+[package.homepage]
+workspace = true
+
+[package.keywords]
+workspace = true
+
+[package.categories]
+workspace = true
+
+[dependencies.sheyth_ir]
+workspace = true
+
+[dependencies.sheyth_codegen]
+workspace = true
+
+[dependencies.sheyth_primitives]
+workspace = true
+
+[dependencies.scale]
+workspace = true
+
+[dependencies.syn]
+version = "2"
+features = [ "full", "extra-traits",]
+
+[dependencies.synstructure]
+workspace = true
+
+[dependencies.proc-macro2]
+workspace = true
+
+[dependencies.quote]
+workspace = true
+
+[dev-dependencies.sheyth_env]
+workspace = true
+default-features = true
+
+[dev-dependencies.sheyth]
+workspace = true
+default-features = true
+
+[dev-dependencies.sheyth_metadata]
+workspace = true
+default-features = true
+
+[dev-dependencies.sheyth_prelude]
+workspace = true
+default-features = true
+
+[dev-dependencies.sheyth_storage]
+workspace = true
+default-features = true
+
+[dev-dependencies.scale-info]
+workspace = true
+features = [ "derive",]

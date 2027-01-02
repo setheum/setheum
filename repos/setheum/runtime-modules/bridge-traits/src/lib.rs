@@ -36,8 +36,12 @@
 // SOFTWARE.
 
 #![cfg_attr(not(feature = "std"), no_std)]
+#![allow(warnings)]
+#![allow(deprecated)]
+#![allow(unused_imports)]
+#![allow(unused_variables)]
 
-use codec::{Decode, Encode, MaxEncodedLen};
+use codec::{Decode, DecodeWithMemTracking, Encode, MaxEncodedLen};
 use frame_support::dispatch::DispatchResult;
 use primitive_types::{H160, U256};
 use scale_info::TypeInfo;
@@ -47,17 +51,46 @@ use xcm::latest::prelude::*;
 pub type DomainID = u8;
 pub type DepositNonce = u64;
 pub type ResourceId = [u8; 32];
-pub type ChainID = U256;
+/// Chain ID wrapper over U256 that implements DecodeWithMemTracking for pallet use.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Encode, Decode, TypeInfo, MaxEncodedLen)]
+pub struct ChainID(pub U256);
+
+impl DecodeWithMemTracking for ChainID {}
+
+impl From<U256> for ChainID {
+	fn from(v: U256) -> Self {
+		ChainID(v)
+	}
+}
+
+impl From<ChainID> for U256 {
+	fn from(v: ChainID) -> Self {
+		v.0
+	}
+}
+
+impl core::ops::Deref for ChainID {
+	type Target = U256;
+	fn deref(&self) -> &Self::Target {
+		&self.0
+	}
+}
+
+impl PartialEq<U256> for ChainID {
+	fn eq(&self, other: &U256) -> bool {
+		&self.0 == other
+	}
+}
 pub type VerifyingContractAddress = H160;
 
-#[derive(Clone, Debug, Eq, PartialEq, Encode, Decode, TypeInfo)]
+#[derive(Clone, Debug, Eq, PartialEq, Encode, Decode, DecodeWithMemTracking, TypeInfo)]
 pub enum TransferType {
 	FungibleTransfer,
 	NonFungibleTransfer,
 	GenericTransfer,
 }
 
-#[derive(Clone, Eq, PartialEq, Ord, PartialOrd, Debug, Encode, Decode, TypeInfo, Copy, Default, MaxEncodedLen)]
+#[derive(Clone, Eq, PartialEq, Ord, PartialOrd, Debug, Encode, Decode, DecodeWithMemTracking, TypeInfo, Copy, Default, MaxEncodedLen)]
 pub struct MpcAddress(pub [u8; 20]);
 
 pub trait ExtractDestinationData {

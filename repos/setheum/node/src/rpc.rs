@@ -25,23 +25,24 @@
 
 #![warn(missing_docs)]
 
+use core::convert::TryInto;
+
 use std::{collections::HashMap, sync::Arc};
 
 use finality_setbft::{
-	BlockId, Justification, JustificationTranslator, SetheumJustification, ValidatorAddressCache,
-	ValidatorAddressingInfo,
+	BlockId, Justification, JustificationTranslator, SetBFTJustification as SetheumJustification,
+	ValidatorAddressCache, ValidatorAddressingInfo,
 };
 use futures::channel::mpsc;
 use jsonrpsee::{
-	core::{error::Error as JsonRpseeError, RpcResult},
+	core::RpcResult,
 	proc_macros::rpc,
-	types::error::{CallError, ErrorObject},
+	types::{ErrorObject, ErrorObjectOwned},
 	RpcModule,
 };
 use parity_scale_codec::Decode;
 use primitives::{AccountId, Balance, Block, BlockHash, BlockNumber, Nonce, Signature};
 use sc_client_api::StorageProvider;
-pub use sc_rpc_api::DenyUnsafe;
 use sc_transaction_pool_api::TransactionPool;
 use setheum_runtime::{CurrencyId, DataProviderId, TimeStampedPrice};
 use sp_api::ProvideRuntimeApi;
@@ -62,20 +63,14 @@ pub struct FullDeps<C, P, SO> {
 	pub client: Arc<C>,
 	/// Transaction pool instance.
 	pub pool: Arc<P>,
-	/// Whether to deny unsafe calls
-	pub deny_unsafe: DenyUnsafe,
 	pub import_justification_tx: mpsc::UnboundedSender<Justification>,
 	pub justification_translator: JustificationTranslator,
 	pub sync_oracle: SO,
 	pub validator_address_cache: Option<ValidatorAddressCache>,
-	/// Graph pool.
-	pub graph: Arc<P::Analyzer>,
-	/// Maximum number of logs in a filter.
-	pub max_past_logs: u32,
 }
 
 /// Instantiate all full RPC extensions.
-pub fn create_full<C, P, SO>(
+pub fn create_full<C, P, SO, BE>(
 	deps: FullDeps<C, P, SO>,
 ) -> Result<RpcModule<()>, Box<dyn std::error::Error + Send + Sync>>
 where
@@ -85,6 +80,8 @@ where
 		+ Send
 		+ Sync
 		+ 'static,
+	C: StorageProvider<Block, BE>,
+	BE: sc_client_api::Backend<Block> + 'static,
 	C::Api: substrate_frame_rpc_system::AccountNonceApi<Block, AccountId, Nonce>
 		+ pallet_transaction_payment_rpc::TransactionPaymentRuntimeApi<Block, Balance>
 		+ module_oracle_rpc::OracleRuntimeApi<Block, DataProviderId, CurrencyId, TimeStampedPrice>
@@ -100,16 +97,13 @@ where
 	let FullDeps {
 		client,
 		pool,
-		deny_unsafe,
 		import_justification_tx,
 		justification_translator,
 		sync_oracle,
 		validator_address_cache,
-		graph,
-		max_past_logs,
 	} = deps;
 
-	module.merge(System::new(client.clone(), pool, deny_unsafe).into_rpc())?;
+	module.merge(System::new(client.clone(), pool).into_rpc())?;
 
 	module.merge(TransactionPayment::new(client.clone()).into_rpc())?;
 
@@ -187,55 +181,54 @@ const UNKNOWN_HASH_ERROR: i32 = BASE_ERROR + 9;
 /// Network info caching is not enabled.
 const NETWORK_INFO_CACHING_NOT_ENABLED_ERROR: i32 = BASE_ERROR + 10;
 
-impl From<Error> for JsonRpseeError {
+impl From<Error> for ErrorObjectOwned {
 	fn from(e: Error) -> Self {
 		match e {
 			Error::FailedJustificationSend(e) => {
-				CallError::Custom(ErrorObject::owned(FAILED_JUSTIFICATION_SEND_ERROR, e, None::<()>))
+				ErrorObject::owned(FAILED_JUSTIFICATION_SEND_ERROR, e, None::<()>)
 			},
 			Error::MalformedJustificationArg(e) => {
-				CallError::Custom(ErrorObject::owned(MALFORMATTED_JUSTIFICATION_ARG_ERROR, e, None::<()>))
+				ErrorObject::owned(MALFORMATTED_JUSTIFICATION_ARG_ERROR, e, None::<()>)
 			},
 			Error::FailedJustificationTranslation(e) => {
-				CallError::Custom(ErrorObject::owned(FAILED_JUSTIFICATION_TRANSLATION_ERROR, e, None::<()>))
+				ErrorObject::owned(FAILED_JUSTIFICATION_TRANSLATION_ERROR, e, None::<()>)
 			},
-			Error::BlockWithoutDigest => CallError::Custom(ErrorObject::owned(
+			Error::BlockWithoutDigest => ErrorObject::owned(
 				BLOCK_WITHOUT_DIGEST_ERROR,
 				"Block doesn't have any Aura pre-runtime digest item.",
 				None::<()>,
-			)),
-			Error::StorageItemNotAvailable(pallet, key, hash) => CallError::Custom(ErrorObject::owned(
+			),
+			Error::StorageItemNotAvailable(pallet, key, hash) => ErrorObject::owned(
 				STORAGE_ITEM_NOT_AVAILABLE_ERROR,
 				format!("Failed to get storage item {pallet}/{key} at the block {hash}."),
 				None::<()>,
-			)),
-			Error::FailedStorageRead(pallet, key, hash, err) => CallError::Custom(ErrorObject::owned(
+			),
+			Error::FailedStorageRead(pallet, key, hash, err) => ErrorObject::owned(
 				FAILED_STORAGE_READ_ERROR,
 				format!("Failed to read {pallet}/{key} at the block {hash}: {err:?}."),
 				None::<()>,
-			)),
-			Error::FailedStorageDecoding(pallet, key, hash, err) => CallError::Custom(ErrorObject::owned(
+			),
+			Error::FailedStorageDecoding(pallet, key, hash, err) => ErrorObject::owned(
 				FAILED_STORAGE_DECODING_ERROR,
 				format!("Failed to decode {pallet}/{key} at the block {hash}: {err:?}.",),
 				None::<()>,
-			)),
-			Error::FailedHeaderDecoding(hash, err) => CallError::Custom(ErrorObject::owned(
+			),
+			Error::FailedHeaderDecoding(hash, err) => ErrorObject::owned(
 				FAILED_HEADER_DECODING_ERROR,
 				format!("Failed to decode header of a block {hash}: {err:?}.",),
 				None::<()>,
-			)),
-			Error::UnknownHash(hash) => CallError::Custom(ErrorObject::owned(
+			),
+			Error::UnknownHash(hash) => ErrorObject::owned(
 				UNKNOWN_HASH_ERROR,
 				format!("Failed to find a block with hash {hash}.",),
 				None::<()>,
-			)),
-			Error::NetworkInfoCachingNotEnabled => CallError::Custom(ErrorObject::owned(
+			),
+			Error::NetworkInfoCachingNotEnabled => ErrorObject::owned(
 				NETWORK_INFO_CACHING_NOT_ENABLED_ERROR,
 				"Unable to get any data, because network info caching is not enabled.",
 				None::<()>,
-			)),
+			),
 		}
-		.into()
 	}
 }
 

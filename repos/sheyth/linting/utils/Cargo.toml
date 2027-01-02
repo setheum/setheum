@@ -1,5 +1,5 @@
 [package]
-name = "ink_linting_utils"
+name = "sheyth_linting_utils"
 version.workspace = true
 authors.workspace = true
 edition.workspace = true
@@ -9,7 +9,7 @@ readme = "README.md"
 repository.workspace = true
 documentation = "https://docs.rs/ink_linting_utils"
 homepage.workspace = true
-description = "Utilities used internally in ink_linting"
+description = "Utilities used internally in sheyth_linting"
 keywords.workspace = true
 include = ["Cargo.toml", "*.rs", "LICENSE"]
 

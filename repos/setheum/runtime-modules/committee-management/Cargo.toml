@@ -30,6 +30,7 @@ sp-std = { workspace = true }
 module-setbft = { workspace = true , default-features = false }
 module-elections = { workspace = true , default-features = false }
 primitives = { workspace = true , default-features = false }
+module-traits = { workspace = true , default-features = false }
 
 [features]
 default = ["std"]
@@ -51,6 +52,7 @@ std = [
     "sp-runtime/std",
     "sp-staking/std",
     "sp-std/std",
+    "module-traits/std",
     "primitives/std",
     "module-setbft/std",
     "module-elections/std",

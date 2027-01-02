@@ -42,8 +42,8 @@ use crate::traits::{
     StorageKey,
 };
 use core::marker::PhantomData;
-use ink_primitives::Key;
-use ink_storage_traits::Storable;
+use sheyth_primitives::Key;
+use sheyth_storage_traits::Storable;
 use scale::{
     Encode,
     Error,
@@ -64,27 +64,27 @@ use scale::{
 ///
 /// This is an example of how you can do this:
 /// ```rust
-/// # use ink::env::{
+/// # use sheyth::env::{
 /// #     Environment,
 /// #     DefaultEnvironment,
 /// # };
 /// # type AccountId = <DefaultEnvironment as Environment>::AccountId;
 ///
-/// # #[ink::contract]
+/// # #[sheyth::contract]
 /// # mod my_module {
-/// use ink::storage::{
+/// use sheyth::storage::{
 ///     traits::ManualKey,
 ///     Mapping,
 /// };
 ///
-/// #[ink(storage)]
+/// #[sheyth(storage)]
 /// #[derive(Default)]
 /// pub struct MyContract {
 ///     balances: Mapping<AccountId, Balance, ManualKey<123>>,
 /// }
 ///
 /// impl MyContract {
-///     #[ink(constructor)]
+///     #[sheyth(constructor)]
 ///     pub fn new() -> Self {
 ///         let mut instance = Self::default();
 ///         let caller = Self::env().caller();
@@ -93,13 +93,13 @@ use scale::{
 ///         instance
 ///     }
 ///
-/// #   #[ink(message)]
+/// #   #[sheyth(message)]
 /// #   pub fn my_message(&self) { }
 /// }
 /// # }
 /// ```
 ///
-/// More usage examples can be found [in the ink! examples](https://github.com/use-ink/ink-examples).
+/// More usage examples can be found [in the sheyth! examples](https://github.com/use-ink/ink-examples).
 #[cfg_attr(feature = "std", derive(scale_info::TypeInfo))]
 pub struct Mapping<K, V: Packed, KeyType: StorageKey = AutoKey> {
     #[allow(clippy::type_complexity)]
@@ -162,7 +162,7 @@ where
         Q: scale::EncodeLike<K>,
         R: Storable + scale::EncodeLike<V>,
     {
-        ink_env::set_contract_storage(&(&KeyType::KEY, key), value)
+        sheyth_env::set_contract_storage(&(&KeyType::KEY, key), value)
     }
 
     /// Try to insert the given `value` into the mapping under given `key`.
@@ -176,21 +176,21 @@ where
     /// - `Err(_)` if encoding the `key` together with the `value` exceeds the static
     ///   buffer size.
     #[inline]
-    pub fn try_insert<Q, R>(&mut self, key: Q, value: &R) -> ink_env::Result<Option<u32>>
+    pub fn try_insert<Q, R>(&mut self, key: Q, value: &R) -> sheyth_env::Result<Option<u32>>
     where
         Q: scale::EncodeLike<K>,
         R: Storable + scale::EncodeLike<V>,
     {
         let key_size = <Q as Encode>::encoded_size(&key);
 
-        if key_size > ink_env::BUFFER_SIZE {
-            return Err(ink_env::Error::BufferTooSmall)
+        if key_size > sheyth_env::BUFFER_SIZE {
+            return Err(sheyth_env::Error::BufferTooSmall)
         }
 
         let value_size = <R as Storable>::encoded_size(value);
 
-        if key_size.saturating_add(value_size) > ink_env::BUFFER_SIZE {
-            return Err(ink_env::Error::BufferTooSmall)
+        if key_size.saturating_add(value_size) > sheyth_env::BUFFER_SIZE {
+            return Err(sheyth_env::Error::BufferTooSmall)
         }
 
         Ok(self.insert(key, value))
@@ -208,7 +208,7 @@ where
     where
         Q: scale::EncodeLike<K>,
     {
-        ink_env::get_contract_storage(&(&KeyType::KEY, key))
+        sheyth_env::get_contract_storage(&(&KeyType::KEY, key))
             .unwrap_or_else(|error| panic!("Failed to get value in Mapping: {error:?}"))
     }
 
@@ -220,23 +220,23 @@ where
     ///   or (b) the value existed but its length exceeds the static buffer size.
     /// - `None` if there was no value under this mapping key.
     #[inline]
-    pub fn try_get<Q>(&self, key: Q) -> Option<ink_env::Result<V>>
+    pub fn try_get<Q>(&self, key: Q) -> Option<sheyth_env::Result<V>>
     where
         Q: scale::EncodeLike<K>,
     {
         let key_size = <Q as Encode>::encoded_size(&key);
 
-        if key_size > ink_env::BUFFER_SIZE {
-            return Some(Err(ink_env::Error::BufferTooSmall))
+        if key_size > sheyth_env::BUFFER_SIZE {
+            return Some(Err(sheyth_env::Error::BufferTooSmall))
         }
 
         let value_size: usize =
-            ink_env::contains_contract_storage(&(&KeyType::KEY, &key))?
+            sheyth_env::contains_contract_storage(&(&KeyType::KEY, &key))?
                 .try_into()
                 .expect("targets of less than 32bit pointer size are not supported; qed");
 
-        if key_size.saturating_add(value_size) > ink_env::BUFFER_SIZE {
-            return Some(Err(ink_env::Error::BufferTooSmall))
+        if key_size.saturating_add(value_size) > sheyth_env::BUFFER_SIZE {
+            return Some(Err(sheyth_env::Error::BufferTooSmall))
         }
 
         self.get(key).map(Ok)
@@ -261,7 +261,7 @@ where
     where
         Q: scale::EncodeLike<K>,
     {
-        ink_env::take_contract_storage(&(&KeyType::KEY, key))
+        sheyth_env::take_contract_storage(&(&KeyType::KEY, key))
             .unwrap_or_else(|error| panic!("Failed to take value in Mapping: {error:?}"))
     }
 
@@ -280,23 +280,23 @@ where
     /// [unstable interface](https://github.com/paritytech/substrate/tree/master/frame/contracts#unstable-interfaces),
     /// which is unsafe and normally is not available on production chains.
     #[inline]
-    pub fn try_take<Q>(&self, key: Q) -> Option<ink_env::Result<V>>
+    pub fn try_take<Q>(&self, key: Q) -> Option<sheyth_env::Result<V>>
     where
         Q: scale::EncodeLike<K>,
     {
         let key_size = <Q as Encode>::encoded_size(&key);
 
-        if key_size > ink_env::BUFFER_SIZE {
-            return Some(Err(ink_env::Error::BufferTooSmall))
+        if key_size > sheyth_env::BUFFER_SIZE {
+            return Some(Err(sheyth_env::Error::BufferTooSmall))
         }
 
         let value_size: usize =
-            ink_env::contains_contract_storage(&(&KeyType::KEY, &key))?
+            sheyth_env::contains_contract_storage(&(&KeyType::KEY, &key))?
                 .try_into()
                 .expect("targets of less than 32bit pointer size are not supported; qed");
 
-        if key_size.saturating_add(value_size) > ink_env::BUFFER_SIZE {
-            return Some(Err(ink_env::Error::BufferTooSmall))
+        if key_size.saturating_add(value_size) > sheyth_env::BUFFER_SIZE {
+            return Some(Err(sheyth_env::Error::BufferTooSmall))
         }
 
         self.take(key).map(Ok)
@@ -310,7 +310,7 @@ where
     where
         Q: scale::EncodeLike<K>,
     {
-        ink_env::contains_contract_storage(&(&KeyType::KEY, key))
+        sheyth_env::contains_contract_storage(&(&KeyType::KEY, key))
     }
 
     /// Checks if a value is stored at the given `key` in the contract storage.
@@ -321,7 +321,7 @@ where
     where
         Q: scale::EncodeLike<K>,
     {
-        ink_env::contains_contract_storage(&(&KeyType::KEY, key)).is_some()
+        sheyth_env::contains_contract_storage(&(&KeyType::KEY, key)).is_some()
     }
 
     /// Clears the value at `key` from storage.
@@ -330,7 +330,7 @@ where
     where
         Q: scale::EncodeLike<K>,
     {
-        ink_env::clear_contract_storage(&(&KeyType::KEY, key));
+        sheyth_env::clear_contract_storage(&(&KeyType::KEY, key));
     }
 }
 
@@ -374,7 +374,7 @@ where
 #[cfg(feature = "std")]
 const _: () = {
     use crate::traits::StorageLayout;
-    use ink_metadata::layout::{
+    use sheyth_metadata::layout::{
         Layout,
         LayoutKey,
         RootLayout,
@@ -403,7 +403,7 @@ mod tests {
 
     #[test]
     fn insert_and_get_work() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mut mapping: Mapping<u8, _> = Mapping::new();
             mapping.insert(1, &2);
             assert_eq!(mapping.get(1), Some(2));
@@ -415,7 +415,7 @@ mod tests {
 
     #[test]
     fn insert_and_get_work_for_two_mapping_with_same_manual_key() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mut mapping: Mapping<u8, u8, ManualKey<123>> = Mapping::new();
             mapping.insert(1, &2);
 
@@ -429,7 +429,7 @@ mod tests {
 
     #[test]
     fn gets_default_if_no_key_set() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mapping: Mapping<u8, u8> = Mapping::new();
             assert_eq!(mapping.get(1), None);
 
@@ -440,7 +440,7 @@ mod tests {
 
     #[test]
     fn insert_and_take_work() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mut mapping: Mapping<u8, _> = Mapping::new();
             mapping.insert(1, &2);
             assert_eq!(mapping.take(1), Some(2));
@@ -453,7 +453,7 @@ mod tests {
 
     #[test]
     fn take_empty_value_work() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mapping: Mapping<u8, u8> = Mapping::new();
             assert_eq!(mapping.take(1), None);
 
@@ -464,7 +464,7 @@ mod tests {
 
     #[test]
     fn can_clear_entries() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             // Given
             let mut mapping: Mapping<u8, u8> = Mapping::new();
 
@@ -484,7 +484,7 @@ mod tests {
 
     #[test]
     fn can_clear_unexistent_entries() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             // Given
             let mapping: Mapping<u8, u8> = Mapping::new();
 
@@ -501,11 +501,11 @@ mod tests {
 
     #[test]
     fn fallible_storage_works_for_fitting_data() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
-            let mut mapping: Mapping<u8, [u8; ink_env::BUFFER_SIZE - 1]> = Mapping::new();
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
+            let mut mapping: Mapping<u8, [u8; sheyth_env::BUFFER_SIZE - 1]> = Mapping::new();
 
             let key = 0;
-            let value = [0u8; ink_env::BUFFER_SIZE - 1];
+            let value = [0u8; sheyth_env::BUFFER_SIZE - 1];
 
             assert_eq!(mapping.try_insert(key, &value), Ok(None));
             assert_eq!(mapping.try_get(key), Some(Ok(value)));
@@ -519,28 +519,28 @@ mod tests {
 
     #[test]
     fn fallible_storage_fails_gracefully_for_overgrown_data() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
-            let mut mapping: Mapping<u8, [u8; ink_env::BUFFER_SIZE]> = Mapping::new();
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
+            let mut mapping: Mapping<u8, [u8; sheyth_env::BUFFER_SIZE]> = Mapping::new();
 
             let key = 0;
-            let value = [0u8; ink_env::BUFFER_SIZE];
+            let value = [0u8; sheyth_env::BUFFER_SIZE];
 
             assert_eq!(mapping.try_get(0), None);
             assert_eq!(
                 mapping.try_insert(key, &value),
-                Err(ink_env::Error::BufferTooSmall)
+                Err(sheyth_env::Error::BufferTooSmall)
             );
 
             // The off-chain impl conveniently uses a Vec for encoding,
             // allowing writing values exceeding the static buffer size.
-            ink_env::set_contract_storage(&(&mapping.key(), key), &value);
+            sheyth_env::set_contract_storage(&(&mapping.key(), key), &value);
             assert_eq!(
                 mapping.try_get(key),
-                Some(Err(ink_env::Error::BufferTooSmall))
+                Some(Err(sheyth_env::Error::BufferTooSmall))
             );
             assert_eq!(
                 mapping.try_take(key),
-                Some(Err(ink_env::Error::BufferTooSmall))
+                Some(Err(sheyth_env::Error::BufferTooSmall))
             );
 
             Ok(())
@@ -550,28 +550,28 @@ mod tests {
 
     #[test]
     fn fallible_storage_considers_key_size() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
-            let mut mapping: Mapping<[u8; ink_env::BUFFER_SIZE + 1], u8> = Mapping::new();
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
+            let mut mapping: Mapping<[u8; sheyth_env::BUFFER_SIZE + 1], u8> = Mapping::new();
 
-            let key = [0u8; ink_env::BUFFER_SIZE + 1];
+            let key = [0u8; sheyth_env::BUFFER_SIZE + 1];
             let value = 0;
 
             // Key is already too large, so this should fail anyways.
             assert_eq!(
                 mapping.try_insert(key, &value),
-                Err(ink_env::Error::BufferTooSmall)
+                Err(sheyth_env::Error::BufferTooSmall)
             );
 
             // The off-chain impl conveniently uses a Vec for encoding,
             // allowing writing values exceeding the static buffer size.
-            ink_env::set_contract_storage(&(&mapping.key(), key), &value);
+            sheyth_env::set_contract_storage(&(&mapping.key(), key), &value);
             assert_eq!(
                 mapping.try_get(key),
-                Some(Err(ink_env::Error::BufferTooSmall))
+                Some(Err(sheyth_env::Error::BufferTooSmall))
             );
             assert_eq!(
                 mapping.try_take(key),
-                Some(Err(ink_env::Error::BufferTooSmall))
+                Some(Err(sheyth_env::Error::BufferTooSmall))
             );
 
             Ok(())

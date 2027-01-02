@@ -38,7 +38,7 @@
 use anyhow::Result;
 use contract_build::Verbosity;
 use derivative::Derivative;
-use ink_env::Environment;
+use sheyth_env::Environment;
 use subxt::{
     tx,
     Config,

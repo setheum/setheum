@@ -1,3 +1,4 @@
+#![allow(warnings)]
 // بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
 
@@ -39,7 +40,7 @@
 #![deny(unused_crate_dependencies)]
 
 use contract_metadata::{
-    compatibility::check_contract_ink_compatibility,
+    compatibility::check_contract_sheyth_compatibility,
     ContractMetadata,
 };
 use which as _;
@@ -133,10 +134,10 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 ///
 /// Ensure it is kept up-to-date when updating `cargo-contract`.
 pub(crate) mod linting {
-    /// Toolchain used to build ink_linting:
+    /// Toolchain used to build sheyth_linting:
     /// https://github.com/use-ink/ink/blob/master/linting/rust-toolchain.toml
     pub const TOOLCHAIN_VERSION: &str = "nightly-2024-09-05";
-    /// Git repository with ink_linting libraries
+    /// Git repository with sheyth_linting libraries
     pub const GIT_URL: &str = "https://github.com/use-ink/ink/";
     /// Git revision number of the linting crate
     pub const GIT_REV: &str = "5ec034ca05e1239371e1d1c904d7580b375da9ca";
@@ -325,7 +326,7 @@ fn exec_cargo_for_onchain_target(
 
         let mut features = features.clone();
         if build_mode == &BuildMode::Debug {
-            features.push("ink/ink-debug");
+            features.push("sheyth/sheyth-debug");
         } else {
             args.push("-Zbuild-std-features=panic_immediate_abort".to_owned());
         }
@@ -402,17 +403,17 @@ fn exec_cargo_for_onchain_target(
     Ok(())
 }
 
-/// Check if the `INK_STATIC_BUFFER_SIZE` is set.
+/// Check if the `SHEYTH_STATIC_BUFFER_SIZE` is set.
 /// If so, then checks if the current contract has already been compiled with a new value.
 /// If not, or metadata is not present, we need to clean binaries and rebuild.
 fn check_buffer_size_invoke_cargo_clean(
     crate_metadata: &CrateMetadata,
     verbosity: &Verbosity,
 ) -> Result<()> {
-    if let Ok(buffer_size) = std::env::var("INK_STATIC_BUFFER_SIZE") {
+    if let Ok(buffer_size) = std::env::var("SHEYTH_STATIC_BUFFER_SIZE") {
         let buffer_size_value: u64 = buffer_size
             .parse()
-            .context("`INK_STATIC_BUFFER_SIZE` must have an integer value.")?;
+            .context("`SHEYTH_STATIC_BUFFER_SIZE` must have an integer value.")?;
 
         let extract_buffer_size = |metadata_path: PathBuf| -> Result<u64> {
             let size = ContractMetadata::load(metadata_path)
@@ -511,7 +512,7 @@ fn lint(
             verbosity,
             " {} {}",
             "[==]".bold(),
-            "Checking ink! linting rules".bright_green().bold()
+            "Checking sheyth! linting rules".bright_green().bold()
         );
         exec_cargo_dylint(extra_lints, crate_metadata, target, *verbosity)?;
     }
@@ -573,11 +574,11 @@ fn exec_cargo_dylint(
 
     let mut args = if extra_lints {
         vec![
-            "--lib=ink_linting_mandatory".to_owned(),
-            "--lib=ink_linting".to_owned(),
+            "--lib=sheyth_linting_mandatory".to_owned(),
+            "--lib=sheyth_linting".to_owned(),
         ]
     } else {
-        vec!["--lib=ink_linting_mandatory".to_owned()]
+        vec!["--lib=sheyth_linting_mandatory".to_owned()]
     };
     args.push("--".to_owned());
     // Pass on-chain build options to ensure the linter expands all conditional `cfg_attr`
@@ -708,15 +709,15 @@ fn check_dylint_requirements(_working_dir: Option<&Path>) -> Result<()> {
     Ok(())
 }
 
-/// Checks whether the supplied `ink_version` already contains the debug feature.
+/// Checks whether the supplied `sheyth_version` already contains the debug feature.
 ///
-/// This feature was introduced in `3.0.0-rc4` with `ink_env/ink-debug`.
-pub fn assert_debug_mode_supported(ink_version: &Version) -> Result<()> {
-    tracing::debug!("Contract version: {:?}", ink_version);
+/// This feature was introduced in `3.0.0-rc4` with `sheyth_env/sheyth-debug`.
+pub fn assert_debug_mode_supported(sheyth_version: &Version) -> Result<()> {
+    tracing::debug!("Contract version: {:?}", sheyth_version);
     let minimum_version = Version::parse("3.0.0-rc4").expect("parsing version failed");
-    if ink_version < &minimum_version {
+    if sheyth_version < &minimum_version {
         anyhow::bail!(
-            "Building the contract in debug mode requires an ink! version newer than `3.0.0-rc3`!"
+            "Building the contract in debug mode requires an sheyth! version newer than `3.0.0-rc3`!"
         );
     }
     Ok(())
@@ -762,10 +763,10 @@ pub fn execute(args: ExecuteArgs) -> Result<BuildResult> {
     let crate_metadata = CrateMetadata::collect(manifest_path, *target)?;
 
     if build_mode == &BuildMode::Debug {
-        assert_debug_mode_supported(&crate_metadata.ink_version)?;
+        assert_debug_mode_supported(&crate_metadata.sheyth_version)?;
     }
 
-    if let Err(e) = check_contract_ink_compatibility(&crate_metadata.ink_version, None) {
+    if let Err(e) = check_contract_sheyth_compatibility(&crate_metadata.sheyth_version, None) {
         eprintln!("{} {}", "warning:".yellow().bold(), e.to_string().bold());
     }
 
@@ -1054,7 +1055,7 @@ mod unit_tests {
         .expect_err("assertion must fail");
         assert_eq!(
             res.to_string(),
-            "Building the contract in debug mode requires an ink! version newer than `3.0.0-rc3`!"
+            "Building the contract in debug mode requires an sheyth! version newer than `3.0.0-rc3`!"
         );
     }
 

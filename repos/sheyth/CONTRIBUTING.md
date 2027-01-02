@@ -1,6 +1,6 @@
-# Contributing to ink!
+# Contributing to sheyth!
 
-First of all, thank you for taking your time to contribute to ink!
+First of all, thank you for taking your time to contribute to sheyth!
 
 > [I don't want to contribute, I just have some questions! :S](#I-dont-want-to-contribute-I-just-have-some-questions)
 
@@ -51,7 +51,7 @@ Below is a checklist for you before doing a pull request.
 1. We won't accept a pull request with `FIXME` or `TODO` comments in it.
    Please try to fix them by yourself and resolve all remaining to-do items.
    If that is not possible then write an issue for each of them and link to the source line and commit with a proper description. For more information go [here](#Issues-&-pull-requests).
-1. Document everything properly that you have written, refactored or touched. Especially keeping documentation up-to-date is very important. For larger portions please try to also update the ink! wiki or write a new entry there.
+1. Document everything properly that you have written, refactored or touched. Especially keeping documentation up-to-date is very important. For larger portions please try to also update the sheyth! wiki or write a new entry there.
 1. Write tests for your code. If your code is hard to test, try to find a design that allows for testing.
 1. For performance critical parts we also want additional performance tests.
 1. If you implement a fix for a reported bug also include a regression test alongside the fix if possible.
@@ -83,26 +83,26 @@ Verify the following locally, otherwise the CI will fail:
 
 ### Backwards Compatibility
 
-ink! and `pallet-contracts` are projects under active development. As the Contracts API
-functions evolve to their newer versions we need to introduce them in ink! in a way that
-keeps the current *MAJOR* ink! versions compatible with older Substrate nodes which
+sheyth! and `pallet-contracts` are projects under active development. As the Contracts API
+functions evolve to their newer versions we need to introduce them in sheyth! in a way that
+keeps the current *MAJOR* sheyth! versions compatible with older Substrate nodes which
 may not have these new API function.
 
 In order to achieve this, please stick to the following workflow.
 
 Imagine there is a `[seal0] function()` in the Contracts pallet API and our
-`ink_env::function()` uses its import under the hood. Then some time later we decide
+`sheyth_env::function()` uses its import under the hood. Then some time later we decide
 to add a new `[seal1] function()` version to the pallet. In order to introduce it into
-ink! and still be able to run contracts (which don't use this particular function) on
+sheyth! and still be able to run contracts (which don't use this particular function) on
 older nodes, please do the following:
 
-1. Mark the old `ink_env::function()` (which depends on the imported `[seal0]` function)
-   with the `#[deprecated]` attribute. Please, specify the `since` field with the ink!
+1. Mark the old `sheyth_env::function()` (which depends on the imported `[seal0]` function)
+   with the `#[deprecated]` attribute. Please, specify the `since` field with the sheyth!
    version which will introduce the new API. We will leave this function in for backwards
    compatibility purposes. Specifying some additional helpful info in the `note` field
    could also be a good idea.
 2. Name the new function (which depends on the `[seal1] function()`) in a descriptive
-   way, like `ink_env::function_whats_special()`.
+   way, like `sheyth_env::function_whats_special()`.
 3. Add the `# Compatibility` section to the docs comment of the new function.
 4. Never use the new function with existing language features. Only use it with newly
    added functions.
@@ -121,7 +121,7 @@ You want to write an issue if you have a
 - bug report
 - technical question
 
-about the ink! project.
+about the sheyth! project.
 
 > Please use GitHub's search functionality to see if the question has already been asked,
 the feature has already been proposed or the bug has already been reported.
@@ -163,7 +163,7 @@ ping them for another approval please.
 
 ## I don't want to contribute, I just have some questions
 
-For technical questions about the ink! and all other Polkadot projects, please post your questions to our [Stack Exchange community][Stack-Exchange-Link]. You can also stay tuned by joining our [Element channel][Riot-Smart-Contracts-ink] to be among first ones who gets our announcements.
+For technical questions about the sheyth! and all other Polkadot projects, please post your questions to our [Stack Exchange community][Stack-Exchange-Link]. You can also stay tuned by joining our [Element channel][Riot-Smart-Contracts-ink] to be among first ones who gets our announcements.
 
 [Stack-Exchange-Link]: https://substrate.stackexchange.com
 

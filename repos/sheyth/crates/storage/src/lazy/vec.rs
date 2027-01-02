@@ -36,8 +36,8 @@
 // SOFTWARE.
 
 use core::cell::Cell;
-use ink_primitives::Key;
-use ink_storage_traits::{
+use sheyth_primitives::Key;
+use sheyth_storage_traits::{
     AutoKey,
     Packed,
     Storable,
@@ -63,7 +63,7 @@ use crate::{
 /// upgradeable contracts or you want to be resistant to future changes of storage key
 /// calculation strategy.
 ///
-/// # Differences between `ink::prelude::vec::Vec` and [StorageVec]
+/// # Differences between `sheyth::prelude::vec::Vec` and [StorageVec]
 ///
 /// Any `Vec<T>` will exhibit [Packed] storage layout; where
 /// [StorageVec] stores each value under it's own storage key.
@@ -197,7 +197,7 @@ where
 #[cfg(feature = "std")]
 const _: () = {
     use crate::traits::StorageLayout;
-    use ink_metadata::layout::{
+    use sheyth_metadata::layout::{
         Layout,
         LayoutKey,
         RootLayout,
@@ -283,7 +283,7 @@ where
     ///
     /// * `Ok(())` if the value was inserted successfully
     /// * `Err(_)` if the encoded value exceeds the static buffer size.
-    pub fn try_push<T>(&mut self, value: &T) -> Result<(), ink_env::Error>
+    pub fn try_push<T>(&mut self, value: &T) -> Result<(), sheyth_env::Error>
     where
         T: Storable + scale::EncodeLike<V>,
     {
@@ -325,7 +325,7 @@ where
     /// `Some(Ok(_))` containing the value if it existed and was decoded successfully.
     /// `Some(Err(_))` if the value existed but its length exceeds the static buffer size.
     /// `None` if the vector is empty.
-    pub fn try_pop(&mut self) -> Option<Result<V, ink_env::Error>> {
+    pub fn try_pop(&mut self) -> Option<Result<V, sheyth_env::Error>> {
         if self.is_empty() {
             return None;
         }
@@ -357,7 +357,7 @@ where
     /// `Some(Ok(_))` containing the value if it existed and was decoded successfully.
     /// `Some(Err(_))` if the value existed but its length exceeds the static buffer size.
     /// `None` if the vector is empty.
-    pub fn try_peek(&self) -> Option<Result<V, ink_env::Error>> {
+    pub fn try_peek(&self) -> Option<Result<V, sheyth_env::Error>> {
         if self.is_empty() {
             return None;
         }
@@ -385,7 +385,7 @@ where
     /// * `Some(Err(_))` if the value existed but its length exceeds the static buffer
     ///   size.
     /// * `None` if there was no value at `index`.
-    pub fn try_get(&self, index: u32) -> Option<ink_env::Result<V>> {
+    pub fn try_get(&self, index: u32) -> Option<sheyth_env::Result<V>> {
         self.elements.try_get(index)
     }
 
@@ -411,9 +411,9 @@ where
     /// * `Ok(Some(_))` if the value was inserted successfully, containing the size in
     ///   bytes of the pre-existing value at the specified key if any.
     /// * `Ok(None)` if the insert was successful but there was no pre-existing value.
-    /// * Err([`ink_env::Error::BufferTooSmall`]) if the encoded value exceeds the static
+    /// * Err([`sheyth_env::Error::BufferTooSmall`]) if the encoded value exceeds the static
     ///   buffer size
-    /// * Err([`ink_env::Error::ReturnError`]\([`ink_env::ReturnErrorCode::KeyNotFound`]))
+    /// * Err([`sheyth_env::Error::ReturnError`]\([`sheyth_env::ReturnErrorCode::KeyNotFound`]))
     ///   if the `index` is out of bounds.
     ///
     /// # Panics
@@ -423,7 +423,7 @@ where
         &mut self,
         index: u32,
         value: &T,
-    ) -> Result<Option<u32>, ink_env::Error>
+    ) -> Result<Option<u32>, sheyth_env::Error>
     where
         T: Storable + EncodeLike<V>,
     {
@@ -497,7 +497,7 @@ mod tests {
 
     #[test]
     fn empty_vec_works_as_expected() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mut array: StorageVec<String> = StorageVec::new();
 
             assert_eq!(array.pop(), None);
@@ -512,7 +512,7 @@ mod tests {
 
     #[test]
     fn push_and_pop_work() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mut array: StorageVec<String> = StorageVec::new();
 
             let value = "test".to_string();
@@ -527,17 +527,17 @@ mod tests {
 
     #[test]
     fn storage_keys_are_correct() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             const BASE: u32 = 123;
             let mut array: StorageVec<u8, ManualKey<BASE>> = StorageVec::new();
 
             let expected_value = 127;
             array.push(&expected_value);
 
-            let actual_length = ink_env::get_contract_storage::<_, u32>(&BASE);
+            let actual_length = sheyth_env::get_contract_storage::<_, u32>(&BASE);
             assert_eq!(actual_length, Ok(Some(1)));
 
-            let actual_value = ink_env::get_contract_storage::<_, u8>(&(BASE, 0u32));
+            let actual_value = sheyth_env::get_contract_storage::<_, u8>(&(BASE, 0u32));
             assert_eq!(actual_value, Ok(Some(expected_value)));
 
             Ok(())
@@ -547,7 +547,7 @@ mod tests {
 
     #[test]
     fn push_and_pop_work_for_two_vecs_with_same_manual_key() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let expected_value = 255;
 
             let mut array: StorageVec<u8, ManualKey<{ u32::MIN }>> = StorageVec::new();
@@ -563,7 +563,7 @@ mod tests {
 
     #[test]
     fn set_and_get_work() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mut array: StorageVec<String> = StorageVec::new();
 
             let value = "test".to_string();
@@ -583,7 +583,7 @@ mod tests {
     #[test]
     #[should_panic]
     fn set_panics_on_oob() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             StorageVec::<u8>::new().set(0, &0);
 
             Ok(())
@@ -593,7 +593,7 @@ mod tests {
 
     #[test]
     fn clear_works() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mut array: StorageVec<u128> = (0..1024).collect();
 
             array.clear();
@@ -608,7 +608,7 @@ mod tests {
 
     #[test]
     fn clear_on_empty_works() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mut array: StorageVec<bool> = StorageVec::new();
 
             array.clear();
@@ -623,7 +623,7 @@ mod tests {
 
     #[test]
     fn clear_at_works() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mut array: StorageVec<u64> = (0..1024).collect();
 
             array.clear_at(0);
@@ -643,7 +643,7 @@ mod tests {
     #[test]
     #[should_panic]
     fn clear_at_invalid_index_panics() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             StorageVec::<u32>::new().clear_at(0);
 
             Ok(())
@@ -653,7 +653,7 @@ mod tests {
 
     #[test]
     fn try_get_works() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let array: StorageVec<u32> = (0..10).collect();
 
             assert_eq!(array.try_get(0), Some(Ok(0)));
@@ -666,14 +666,14 @@ mod tests {
 
     #[test]
     fn try_set_works() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mut array: StorageVec<u32> = (0..10).collect();
 
             assert_eq!(array.try_set(0, &1), Ok(Some(4)));
             assert_eq!(
                 array.try_set(10, &1),
-                Err(ink_env::Error::ReturnError(
-                    ink_env::ReturnErrorCode::KeyNotFound
+                Err(sheyth_env::Error::ReturnError(
+                    sheyth_env::ReturnErrorCode::KeyNotFound
                 ))
             );
 
@@ -687,7 +687,7 @@ mod tests {
 
     #[test]
     fn fallible_push_pop_peek_works() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mut array: StorageVec<u32> = (0..10).collect();
 
             assert_eq!(array.try_push(&10), Ok(()));
@@ -705,7 +705,7 @@ mod tests {
 
     #[test]
     fn peek_works() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let mut array = StorageVec::<u32>::new();
             assert_eq!(array.peek(), None);
 
@@ -727,7 +727,7 @@ mod tests {
 
     #[test]
     fn from_iter_works() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let array = StorageVec::<u32>::from_iter([u32::MIN, u32::MAX]);
 
             assert_eq!(array.len(), 2);
@@ -744,7 +744,7 @@ mod tests {
         expected = "assertion failed: cached_len.is_none() || self.len.get() == cached_len"
     )]
     fn cached_len_works() {
-        ink_env::test::run_test::<ink_env::DefaultEnvironment, _>(|_| {
+        sheyth_env::test::run_test::<sheyth_env::DefaultEnvironment, _>(|_| {
             let array = StorageVec::<u32>::from_iter([u32::MIN, u32::MAX]);
 
             assert_eq!(array.len(), 2);

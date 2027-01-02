@@ -22,16 +22,15 @@ use log::info;
 use primitives::Balance;
 use setheum_client::{
 	account_from_keypair,
-	api::treasury::events::Rejected,
 	pallets::{
 		balances::{BalanceApi, BalanceUserApi},
 		staking::StakingApi,
 		system::SystemApi,
-		treasury::{TreasuryApi, TreasuryUserApi},
+		treasury::{TreasuryApi, TreasurySudoApi, TreasuryUserApi},
 	},
 	utility::BlocksApi,
-	waiting::{BlockStatus, SetheumWaiting},
-	AsConnection, ConnectionApi, KeyPair, RootConnection, SignedConnection, TxStatus,
+	waiting::{BlockStatus, SetBFTWaiting},
+	AsConnection, ConnectionApi, KeyPair, SignedConnection, TxStatus,
 };
 
 use crate::{accounts::get_validators_raw_keys, config::setup_test, transfer::setup_for_transfer};
@@ -95,38 +94,15 @@ pub async fn treasury_access() -> anyhow::Result<()> {
 	let beneficiary = account_from_keypair(proposer.signer());
 	let connection = SignedConnection::new(&config.node, proposer).await;
 
-	let proposals_counter_before = connection.proposals_count(None).await.unwrap_or_default();
-	connection.propose_spend(10, beneficiary.clone(), TxStatus::InBlock).await?;
-	connection.propose_spend(100, beneficiary.clone(), TxStatus::InBlock).await?;
-	let proposals_counter_after = connection.proposals_count(None).await.unwrap_or_default();
+	let spend_count_before = connection.spend_count(None).await;
+	connection.spend_local(10, beneficiary.clone(), TxStatus::Finalized).await?;
+	connection.spend_local(100, beneficiary.clone(), TxStatus::Finalized).await?;
+	let spend_count_after = connection.spend_count(None).await;
 
-	assert_eq!(proposals_counter_before + 2, proposals_counter_after, "Proposal has not been created");
+	assert_eq!(spend_count_before + 2, spend_count_after, "Spends have not been created");
 
 	let root_connection = config.create_root_connection().await;
-
-	approve_treasury_proposal(&root_connection, proposals_counter_after - 2).await?;
-	reject_treasury_proposal(&root_connection, proposals_counter_after - 1).await?;
-
-	Ok(())
-}
-
-async fn approve_treasury_proposal(connection: &RootConnection, id: u32) -> anyhow::Result<()> {
-	connection.approve(id, TxStatus::Finalized).await?;
-	let approvals = connection.approvals(None).await;
-	assert!(approvals.contains(&id));
-
-	Ok(())
-}
-
-async fn reject_treasury_proposal(connection: &RootConnection, id: u32) -> anyhow::Result<()> {
-	let handle_connection = connection.clone();
-	let handle = tokio::spawn(async move {
-		handle_connection
-			.wait_for_event(|e: &Rejected| e.proposal_index == id, BlockStatus::Finalized)
-			.await;
-	});
-	connection.reject(id, TxStatus::Finalized).await?;
-	handle.await?;
+	TreasurySudoApi::void_spend(&root_connection, spend_count_after - 1, TxStatus::Finalized).await?;
 
 	Ok(())
 }

@@ -6,8 +6,7 @@ edition = "2021"
 license = "Apache-2.0 OR MIT"
 
 [dependencies]
-jsonrpc-core = { workspace = true }
-jsonrpc-derive = { workspace = true }
+jsonrpsee = { workspace = true, features = [ "server", "client", "macros",] }
 sp-api = { workspace = true }
 sp-blockchain = { workspace = true }
 sp-runtime = { workspace = true }

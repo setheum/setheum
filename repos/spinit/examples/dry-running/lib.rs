@@ -37,26 +37,26 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod counter {
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Counter {
         value: u32,
     }
 
     impl Counter {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(init: u32) -> Self {
             assert!(init < 10);
             Self { value: init }
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn increment(&mut self) {
             self.value = self.value.saturating_add(1);
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get(&self) -> u32 {
             self.value
         }

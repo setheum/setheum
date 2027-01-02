@@ -37,15 +37,15 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod lazyvec {
-    use ink::{
+    use sheyth::{
         prelude::vec::Vec,
         storage::StorageVec,
     };
 
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub struct Proposal {
         data: Vec<u8>,
         until: BlockNumber,
@@ -55,17 +55,17 @@ mod lazyvec {
 
     impl Proposal {
         fn is_finished(&self) -> bool {
-            self.until < ink::env::block_number::<Environment>()
+            self.until < sheyth::env::block_number::<Environment>()
         }
     }
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct LazyVector {
         proposals: StorageVec<Proposal>,
     }
 
     impl LazyVector {
-        #[ink(constructor, payable)]
+        #[sheyth(constructor, payable)]
         pub fn default() -> Self {
             Self {
                 proposals: Default::default(),
@@ -81,7 +81,7 @@ mod lazyvec {
         }
 
         /// Vote to approve the current proposal.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn approve(&mut self) {
             assert!(self.is_eligible(self.env().caller()));
 
@@ -96,7 +96,7 @@ mod lazyvec {
         /// Create a new proposal.
         ///
         /// Returns `None` if the current proposal is not yet finished.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn create_proposal(
             &mut self,
             data: Vec<u8>,
@@ -118,7 +118,7 @@ mod lazyvec {
             Some(proposal_number)
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get(&self, at: u32) -> Option<Proposal> {
             self.proposals.get(at)
         }
@@ -127,18 +127,18 @@ mod lazyvec {
     #[cfg(all(test, feature = "e2e-tests"))]
     mod e2e_tests {
         use super::*;
-        use ink_e2e::ContractsBackend;
+        use sheyth_e2e::ContractsBackend;
 
         type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn create_and_vote<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             // given
             let mut constructor = LazyVectorRef::default();
             let contract = client
-                .instantiate("lazyvec", &ink_e2e::alice(), &mut constructor)
+                .instantiate("lazyvec", &sheyth_e2e::alice(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
@@ -147,26 +147,26 @@ mod lazyvec {
             // when
             let create = call_builder.create_proposal(vec![0x41], 5, 1);
             let _ = client
-                .call(&ink_e2e::alice(), &create)
+                .call(&sheyth_e2e::alice(), &create)
                 .submit()
                 .await
                 .expect("Calling `create_proposal` failed");
 
             let approve = call_builder.approve();
             let _ = client
-                .call(&ink_e2e::alice(), &approve)
+                .call(&sheyth_e2e::alice(), &approve)
                 .submit()
                 .await
                 .expect("Voting failed");
             let _ = client
-                .call(&ink_e2e::bob(), &approve)
+                .call(&sheyth_e2e::bob(), &approve)
                 .submit()
                 .await
                 .expect("Voting failed");
 
             // then
             let value = client
-                .call(&ink_e2e::alice(), &create)
+                .call(&sheyth_e2e::alice(), &create)
                 .dry_run()
                 .await
                 .expect("create trapped when it shouldn't")
@@ -174,7 +174,7 @@ mod lazyvec {
             assert_eq!(value, None);
 
             let value = client
-                .call(&ink_e2e::alice(), &call_builder.get(0))
+                .call(&sheyth_e2e::alice(), &call_builder.get(0))
                 .dry_run()
                 .await
                 .expect("get trapped when it shouldn't")

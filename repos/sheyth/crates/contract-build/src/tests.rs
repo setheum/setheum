@@ -101,7 +101,7 @@ build_tests!(
     build_with_json_output_works,
     building_contract_with_source_file_in_subfolder_must_work,
     building_contract_with_build_rs_must_work,
-    missing_linting_toolchain_installation_must_be_detected,
+    missing_cargo_dylint_installation_must_be_detected,
     generates_metadata,
     unchanged_contract_skips_optimization_and_metadata_steps,
     unchanged_contract_no_metadata_artifacts_generates_metadata
@@ -120,11 +120,11 @@ fn build_code_only(manifest_path: &ManifestPath) -> Result<()> {
 
     // our ci has set `CARGO_TARGET_DIR` to cache artifacts.
     // this dir does not include `/target/` as a path, hence
-    // we can't match for e.g. `foo_project/target/ink`.
+    // we can't match for e.g. `foo_project/target/sheyth`.
     //
     // we also can't match for `/ink` here, since this would match
     // for `/ink` being the root path.
-    assert!(res.target_directory.ends_with("ink"));
+    assert!(res.target_directory.ends_with("sheyth"));
 
     assert!(
         res.metadata_result.is_none(),
@@ -161,11 +161,11 @@ fn check_must_not_output_contract_artifacts_in_project_dir(
 
     // then
     assert!(
-        !project_dir.join("target/ink/new_project.contract").exists(),
+        !project_dir.join("target/sheyth/new_project.contract").exists(),
         "found contract artifact in project directory!"
     );
     assert!(
-        !project_dir.join("target/ink/new_project.wasm").exists(),
+        !project_dir.join("target/sheyth/new_project.wasm").exists(),
         "found wasm artifact in project directory!"
     );
     Ok(())
@@ -332,7 +332,7 @@ fn building_contract_with_build_rs_must_work(manifest_path: &ManifestPath) -> Re
     let path = manifest_path.directory().expect("dir must exist");
     let build_rs_path = path.join(Path::new("build.rs"));
 
-    fs::write(build_rs_path, "#![cfg_attr(dylint_lib = \"ink_linting_mandatory\", allow(no_main))]\n\nfn main() {}")?;
+    fs::write(build_rs_path, "#![cfg_attr(dylint_lib = \"sheyth_linting_mandatory\", allow(no_main))]\n\nfn main() {}")?;
 
     let args = ExecuteArgs {
         manifest_path: manifest_path.clone(),
@@ -519,7 +519,7 @@ fn generates_metadata(manifest_path: &ManifestPath) -> Result<()> {
     let expected_wasm = build_byte_str(&fs_wasm);
 
     let expected_language =
-        SourceLanguage::new(Language::Ink, crate_metadata.ink_version).to_string();
+        SourceLanguage::new(Language::Sheyth, crate_metadata.sheyth_version).to_string();
     let expected_rustc_version =
         semver::Version::parse(&rustc_version::version()?.to_string())?;
     let expected_compiler =

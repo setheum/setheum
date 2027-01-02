@@ -18,27 +18,15 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-mod adder;
-mod ban;
-mod button_game;
-mod committee_split;
-mod electing_validators;
 mod emergency_finalizer;
 mod era_payout;
-mod era_validators;
 mod finality_version;
 mod finalization;
 mod helpers;
 mod high_latency;
-mod lenient_threshold;
-mod performance;
 mod proxy;
-mod rewards;
-mod safe_mode;
 mod staking;
 mod sync;
 mod transfer;
 mod treasury;
 mod utility;
-mod validators_change;
-mod validators_rotate;

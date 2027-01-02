@@ -151,7 +151,7 @@ pub mod test {
     use substrate_prometheus_endpoint::{Histogram, Registry};
     use substrate_test_client::TestClientBuilder;
     use substrate_test_runtime::{Extrinsic, ExtrinsicBuilder, Transfer};
-    use substrate_test_runtime_client::{AccountKeyring, ClientBlockImportExt, ClientExt};
+    use substrate_test_runtime_client::{ClientBlockImportExt, ClientExt, Sr25519Keyring};
 
     use crate::{
         metrics::{
@@ -175,13 +175,13 @@ pub mod test {
     impl TestTransactionPoolSetup {
         pub fn new(client: Arc<TestClient>) -> Self {
             let spawner = sp_core::testing::TaskExecutor::new();
-            let pool = BasicPool::new_full(
+            let pool = Arc::new(BasicPool::new_full(
                 Default::default(),
                 true.into(),
                 None,
                 spawner.clone(),
                 client.clone(),
-            );
+            ));
 
             let proposer_factory =
                 ProposerFactory::new(spawner, client.clone(), pool.clone(), None, None);
@@ -252,8 +252,8 @@ pub mod test {
 
         pub fn extrinsic(
             &self,
-            sender: AccountKeyring,
-            receiver: AccountKeyring,
+            sender: Sr25519Keyring,
+            receiver: Sr25519Keyring,
             nonce: u64,
         ) -> Extrinsic {
             let tx = Transfer {
@@ -385,7 +385,7 @@ pub mod test {
         let genesis = setup.genesis();
         let xt = setup
             .pool
-            .extrinsic(AccountKeyring::Alice, AccountKeyring::Bob, 0);
+            .extrinsic(Sr25519Keyring::Alice, Sr25519Keyring::Bob, 0);
 
         let time_before_submit = Instant::now();
         setup.pool.submit(&genesis, xt).await;
@@ -427,13 +427,13 @@ pub mod test {
 
         let xt1 = setup
             .pool
-            .extrinsic(AccountKeyring::Alice, AccountKeyring::Bob, 0);
+            .extrinsic(Sr25519Keyring::Alice, Sr25519Keyring::Bob, 0);
         let xt2 = setup
             .pool
-            .extrinsic(AccountKeyring::Alice, AccountKeyring::Bob, 1);
+            .extrinsic(Sr25519Keyring::Alice, Sr25519Keyring::Bob, 1);
         let xt3 = setup
             .pool
-            .extrinsic(AccountKeyring::Alice, AccountKeyring::Bob, 2);
+            .extrinsic(Sr25519Keyring::Alice, Sr25519Keyring::Bob, 2);
 
         setup.pool.submit(&genesis, xt2.clone()).await;
 
@@ -464,10 +464,10 @@ pub mod test {
 
         let xt1 = setup
             .pool
-            .extrinsic(AccountKeyring::Alice, AccountKeyring::Bob, 0);
+            .extrinsic(Sr25519Keyring::Alice, Sr25519Keyring::Bob, 0);
         let xt2 = setup
             .pool
-            .extrinsic(AccountKeyring::Charlie, AccountKeyring::Dave, 0);
+            .extrinsic(Sr25519Keyring::Charlie, Sr25519Keyring::Dave, 0);
 
         setup.pool.submit(&genesis, xt1.clone()).await;
         setup.pool.submit(&genesis, xt2.clone()).await;
@@ -508,10 +508,10 @@ pub mod test {
 
         let xt1 = setup
             .pool
-            .extrinsic(AccountKeyring::Alice, AccountKeyring::Bob, 0);
+            .extrinsic(Sr25519Keyring::Alice, Sr25519Keyring::Bob, 0);
         let xt2 = setup
             .pool
-            .extrinsic(AccountKeyring::Charlie, AccountKeyring::Eve, 0);
+            .extrinsic(Sr25519Keyring::Charlie, Sr25519Keyring::Eve, 0);
 
         setup.pool.submit(&genesis, xt1.clone()).await;
         setup.pool.submit(&genesis, xt2.clone()).await;

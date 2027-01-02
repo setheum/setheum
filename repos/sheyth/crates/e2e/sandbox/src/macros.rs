@@ -65,7 +65,7 @@ impl<
             .build_storage()
             .unwrap();
 
-        pallet_balances::GenesisConfig::<T> { balances }
+        pallet_balances::GenesisConfig::<T> { balances, dev_accounts: None }
             .assimilate_storage(&mut storage)
             .unwrap();
 
@@ -191,6 +191,7 @@ mod construct_runtime {
         type MaxFreezes = ();
         type RuntimeHoldReason = RuntimeHoldReason;
         type RuntimeFreezeReason = RuntimeFreezeReason;
+        type DoneSlashHandler = ();
     }
 
     // Configure pallet timestamp
@@ -256,6 +257,7 @@ mod construct_runtime {
         type Environment = ();
         type Xcm = ();
         type ApiVersion = ();
+        type MaxTransientStorageSize = ConstU32<{ 1 * 1024 * 1024 }>;
     }
 
     // Implement `crate::Sandbox` trait

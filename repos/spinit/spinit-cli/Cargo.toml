@@ -18,5 +18,5 @@ contract-transcode = { workspace = true }
 ratatui = { workspace = true, features = ["all-widgets"]  }
 thiserror = { workspace = true }
 
-ink_sandbox = { workspace = true }
+sheyth_sandbox = { workspace = true }
 spinit = { workspace = true, features = ["session"] }

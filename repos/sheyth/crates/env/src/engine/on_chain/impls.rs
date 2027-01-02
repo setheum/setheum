@@ -70,7 +70,7 @@ use crate::{
     Result,
     TypedEnvBackend,
 };
-use ink_storage_traits::{
+use sheyth_storage_traits::{
     decode_all,
     Storable,
 };
@@ -306,11 +306,11 @@ impl EnvBackend for EnvInstance {
         ext::return_value(flags, &self.buffer[..][..len]);
     }
 
-    #[cfg(not(feature = "ink-debug"))]
-    /// A no-op. Enable the `ink-debug` feature for debug messages.
+    #[cfg(not(feature = "sheyth-debug"))]
+    /// A no-op. Enable the `sheyth-debug` feature for debug messages.
     fn debug_message(&mut self, _content: &str) {}
 
-    #[cfg(feature = "ink-debug")]
+    #[cfg(feature = "sheyth-debug")]
     fn debug_message(&mut self, content: &str) {
         static mut DEBUG_ENABLED: bool = false;
         static mut FIRST_RUN: bool = true;
@@ -453,7 +453,7 @@ impl TypedEnvBackend for EnvInstance {
     fn invoke_contract_v1<E, Args, R>(
         &mut self,
         params: &CallParams<E, CallV1<E>, Args, R>,
-    ) -> Result<ink_primitives::MessageResult<R>>
+    ) -> Result<sheyth_primitives::MessageResult<R>>
     where
         E: Environment,
         Args: scale::Encode,
@@ -494,7 +494,7 @@ impl TypedEnvBackend for EnvInstance {
     fn invoke_contract<E, Args, R>(
         &mut self,
         params: &CallParams<E, Call<E>, Args, R>,
-    ) -> Result<ink_primitives::MessageResult<R>>
+    ) -> Result<sheyth_primitives::MessageResult<R>>
     where
         E: Environment,
         Args: scale::Encode,
@@ -541,7 +541,7 @@ impl TypedEnvBackend for EnvInstance {
     fn invoke_contract_delegate<E, Args, R>(
         &mut self,
         params: &CallParams<E, DelegateCall<E>, Args, R>,
-    ) -> Result<ink_primitives::MessageResult<R>>
+    ) -> Result<sheyth_primitives::MessageResult<R>>
     where
         E: Environment,
         Args: scale::Encode,
@@ -574,7 +574,7 @@ impl TypedEnvBackend for EnvInstance {
         &mut self,
         params: &CreateParams<E, ContractRef, LimitParamsV2<E>, Args, Salt, RetType>,
     ) -> Result<
-        ink_primitives::ConstructorResult<
+        sheyth_primitives::ConstructorResult<
             <RetType as ConstructorReturnType<ContractRef>>::Output,
         >,
     >
@@ -621,7 +621,7 @@ impl TypedEnvBackend for EnvInstance {
         &mut self,
         params: &CreateParams<E, ContractRef, LimitParamsV1, Args, Salt, RetType>,
     ) -> Result<
-        ink_primitives::ConstructorResult<
+        sheyth_primitives::ConstructorResult<
             <RetType as ConstructorReturnType<ContractRef>>::Output,
         >,
     >

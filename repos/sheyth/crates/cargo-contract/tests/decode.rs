@@ -50,25 +50,25 @@ fn decode_works() {
     let contract = r#"
         #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-		#[ink::contract]
+		#[sheyth::contract]
 		mod switcher {
-			#[ink(event)]
+			#[sheyth(event)]
 			pub struct Switched {
 				new_value: bool,
 			}
 
-			#[ink(storage)]
+			#[sheyth(storage)]
 			pub struct Switcher {
 				value: bool,
 			}
 
 			impl Switcher {
-				#[ink(constructor, selector = 0xBABEBABE)]
+				#[sheyth(constructor, selector = 0xBABEBABE)]
 				pub fn new(init_value: bool) -> Self {
 					Self { value: init_value }
 				}
 
-				#[ink(message, selector = 0xBABEBABE)]
+				#[sheyth(message, selector = 0xBABEBABE)]
 				pub fn switch(&mut self, value: bool) {
 					self.value = value;
 				}

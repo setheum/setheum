@@ -38,20 +38,20 @@
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 #![allow(clippy::new_without_default)]
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod caller {
     use dyn_traits::Increment;
 
     /// The caller of the incrementer smart contract.
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Caller {
-        /// Here we accept a type which implements the `Incrementer` ink! trait.
-        incrementer: ink::contract_ref!(Increment),
+        /// Here we accept a type which implements the `Incrementer` sheyth! trait.
+        incrementer: sheyth::contract_ref!(Increment),
     }
 
     impl Caller {
         /// Creates a new caller smart contract around the `incrementer` account id.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(incrementer: AccountId) -> Self {
             Self {
                 incrementer: incrementer.into(),
@@ -60,12 +60,12 @@ pub mod caller {
     }
 
     impl Increment for Caller {
-        #[ink(message)]
+        #[sheyth(message)]
         fn inc(&mut self) {
             self.incrementer.inc()
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         fn get(&self) -> u64 {
             self.incrementer.get()
         }
@@ -79,7 +79,7 @@ mod e2e_tests {
         CallerRef,
     };
     use dyn_traits::Increment;
-    use ink_e2e::ContractsBackend;
+    use sheyth_e2e::ContractsBackend;
     use trait_incrementer::incrementer::{
         Incrementer,
         IncrementerRef,
@@ -93,19 +93,19 @@ mod e2e_tests {
     ///
     /// The test verifies that we can increment the value of the `Incrementer` contract
     /// through the `Caller` contract.
-    #[ink_e2e::test]
+    #[sheyth_e2e::test]
     async fn e2e_cross_contract_calls<Client: E2EBackend>(
         mut client: Client,
     ) -> E2EResult<()> {
         let _ = client
-            .upload("trait-incrementer", &ink_e2e::alice())
+            .upload("trait-incrementer", &sheyth_e2e::alice())
             .submit()
             .await
             .expect("uploading `trait-incrementer` failed")
             .code_hash;
 
         let _ = client
-            .upload("trait-incrementer-caller", &ink_e2e::alice())
+            .upload("trait-incrementer-caller", &sheyth_e2e::alice())
             .submit()
             .await
             .expect("uploading `trait-incrementer-caller` failed")
@@ -114,7 +114,7 @@ mod e2e_tests {
         let mut constructor = IncrementerRef::new();
 
         let incrementer = client
-            .instantiate("trait-incrementer", &ink_e2e::alice(), &mut constructor)
+            .instantiate("trait-incrementer", &sheyth_e2e::alice(), &mut constructor)
             .submit()
             .await
             .expect("instantiate failed");
@@ -125,7 +125,7 @@ mod e2e_tests {
         let caller = client
             .instantiate(
                 "trait-incrementer-caller",
-                &ink_e2e::alice(),
+                &sheyth_e2e::alice(),
                 &mut constructor,
             )
             .submit()
@@ -136,7 +136,7 @@ mod e2e_tests {
         // Check through the caller that the value of the incrementer is zero
         let get = caller_call.get();
         let value = client
-            .call(&ink_e2e::alice(), &get)
+            .call(&sheyth_e2e::alice(), &get)
             .dry_run()
             .await?
             .return_value();
@@ -145,7 +145,7 @@ mod e2e_tests {
         // Increment the value of the incrementer via the caller
         let inc = caller_call.inc();
         let _ = client
-            .call(&ink_e2e::alice(), &inc)
+            .call(&sheyth_e2e::alice(), &inc)
             .submit()
             .await
             .expect("calling `inc` failed");
@@ -155,7 +155,7 @@ mod e2e_tests {
         // to check that it also works with e2e testing.
         let get = incrementer_call.get();
         let value = client
-            .call(&ink_e2e::alice(), &get)
+            .call(&sheyth_e2e::alice(), &get)
             .dry_run()
             .await?
             .return_value();

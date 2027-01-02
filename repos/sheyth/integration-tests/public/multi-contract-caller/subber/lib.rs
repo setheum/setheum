@@ -42,12 +42,12 @@ pub use self::subber::{
     SubberRef,
 };
 
-#[ink::contract]
+#[sheyth::contract]
 mod subber {
     use accumulator::AccumulatorRef;
 
     /// Decreases the underlying `accumulator` value.
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Subber {
         /// The `accumulator` to store the value.
         accumulator: AccumulatorRef,
@@ -55,13 +55,13 @@ mod subber {
 
     impl Subber {
         /// Creates a new `subber` from the given `accumulator`.
-        #[ink(constructor, payable)]
+        #[sheyth(constructor, payable)]
         pub fn new(accumulator: AccumulatorRef) -> Self {
             Self { accumulator }
         }
 
         /// Decreases the `accumulator` value by some amount.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn dec(&mut self, by: i32) {
             self.accumulator.inc(0i32.checked_sub(by).unwrap())
         }

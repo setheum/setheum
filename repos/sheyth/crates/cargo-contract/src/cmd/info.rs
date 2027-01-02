@@ -54,7 +54,7 @@ use contract_extrinsics::{
     ErrorVariant,
     TrieId,
 };
-use ink_env::Environment;
+use sheyth_env::Environment;
 use serde::Serialize;
 use std::{
     fmt::{

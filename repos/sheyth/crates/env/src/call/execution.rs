@@ -66,7 +66,7 @@ where
     pub fn exec<I, E>(
         self,
         executor: &I,
-    ) -> Result<ink_primitives::MessageResult<Output>, I::Error>
+    ) -> Result<sheyth_primitives::MessageResult<Output>, I::Error>
     where
         E: Environment,
         I: Executor<E>,
@@ -83,7 +83,7 @@ pub trait Executor<E: Environment> {
     fn exec<Args, Output>(
         &self,
         input: &ExecutionInput<Args>,
-    ) -> Result<ink_primitives::MessageResult<Output>, Self::Error>
+    ) -> Result<sheyth_primitives::MessageResult<Output>, Self::Error>
     where
         Args: scale::Encode,
         Output: scale::Decode;

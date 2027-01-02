@@ -32,13 +32,14 @@ pub const CHAINTYPE_LIVE: &str = "live";
 pub const DEFAULT_CHAIN_ID: &str = "setheum-testnet";
 pub const DEFAULT_SUDO_ACCOUNT_ALICE: &str = "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY";
 
-pub type SetheumChainSpec = sc_service::GenericChainSpec<()>;
+pub type SetheumChainSpec = sc_service::GenericChainSpec;
 
 use primitives::AccountId;
 use sc_chain_spec::ChainType;
 use sc_cli::Error;
 use sp_application_crypto::Ss58Codec;
 
+#[allow(clippy::result_large_err)]
 fn parse_chaintype(s: &str) -> Result<ChainType, Error> {
 	Ok(match s {
 		CHAINTYPE_DEV => ChainType::Development,
@@ -49,6 +50,7 @@ fn parse_chaintype(s: &str) -> Result<ChainType, Error> {
 }
 
 /// Generate AccountId based on string command line argument.
+#[allow(clippy::result_large_err)]
 fn parse_account_id(s: &str) -> Result<AccountId, Error> {
 	Ok(AccountId::from_string(s).expect("Passed string is not a hex encoding of a public key"))
 }

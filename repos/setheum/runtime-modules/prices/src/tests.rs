@@ -1,7 +1,7 @@
 // بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
 
-// Copyright (C) 2019-Present Afsall Labs.
+// Copyright (C) 2019-Present Setheum Developers.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -61,23 +61,53 @@ fn lp_token_fair_price_works() {
 	);
 
 	assert_eq!(
-		lp_token_fair_price(0, 20000, 10000, Price::saturating_from_integer(100), Price::saturating_from_integer(200)),
+		lp_token_fair_price(
+			0,
+			20000,
+			10000,
+			Price::saturating_from_integer(100),
+			Price::saturating_from_integer(200)
+		),
 		None
 	);
 	assert_eq!(
-		lp_token_fair_price(10000, 0, 10000, Price::saturating_from_integer(100), Price::saturating_from_integer(200)),
+		lp_token_fair_price(
+			10000,
+			0,
+			10000,
+			Price::saturating_from_integer(100),
+			Price::saturating_from_integer(200)
+		),
 		Some(Price::from_inner(0))
 	);
 	assert_eq!(
-		lp_token_fair_price(10000, 20000, 0, Price::saturating_from_integer(100), Price::saturating_from_integer(200)),
+		lp_token_fair_price(
+			10000,
+			20000,
+			0,
+			Price::saturating_from_integer(100),
+			Price::saturating_from_integer(200)
+		),
 		Some(Price::from_inner(0))
 	);
 	assert_eq!(
-		lp_token_fair_price(10000, 20000, 10000, Price::saturating_from_integer(100), Price::from_inner(0)),
+		lp_token_fair_price(
+			10000,
+			20000,
+			10000,
+			Price::saturating_from_integer(100),
+			Price::from_inner(0)
+		),
 		Some(Price::from_inner(0))
 	);
 	assert_eq!(
-		lp_token_fair_price(10000, 20000, 10000, Price::from_inner(0), Price::saturating_from_integer(200)),
+		lp_token_fair_price(
+			10000,
+			20000,
+			10000,
+			Price::from_inner(0),
+			Price::saturating_from_integer(200)
+		),
 		Some(Price::from_inner(0))
 	);
 
@@ -86,8 +116,8 @@ fn lp_token_fair_price_works() {
 			Balance::max_value(),
 			Balance::max_value(),
 			Balance::max_value(),
-			Price::max_value() // Price::saturating_from_integer(2),
-			Price::max_value() // Price::saturating_from_integer(2)
+			Price::max_value(), // Price::saturating_from_integer(2)
+			Price::max_value(), // Price::saturating_from_integer(2)
 		),
 		Some(Price::max_value() - Price::from_inner(1))
 	);
@@ -104,62 +134,74 @@ fn lp_token_fair_price_works() {
 }
 
 #[test]
-fn access_price_of_seusd() {
+fn access_price_of_ussd() {
 	ExtBuilder::default().build().execute_with(|| {
-		assert_eq!(PricesModule::access_price(SEUSD), Some(Price::saturating_from_integer(1000000u128))); // 1 USD, right shift the decimal point (18-12) places
+		assert_eq!(
+			PricesModule::access_price(SEUSD),
+			Some(Price::saturating_from_integer(1000000u128))
+		); // 1 USD, right shift the decimal point (18-12) places
 
 		mock_oracle_update();
-		assert_eq!(PricesModule::access_price(SEUSD), Some(Price::saturating_from_integer(1000000u128)));
+		assert_eq!(
+			PricesModule::access_price(SEUSD),
+			Some(Price::saturating_from_integer(1000000u128))
+		);
 	});
 }
 
 #[test]
 fn access_price_of_dex_share_currency() {
 	ExtBuilder::default().build().execute_with(|| {
-		assert_eq!(PricesModule::access_price(SEU), Some(Price::saturating_from_integer(10000000000u128))); // 100 USD, right shift the decimal point (18-12) places
-		assert_eq!(PricesModule::access_price(SEUSD), Some(Price::saturating_from_integer(1000000u128)));
-		assert_eq!(Tokens::total_issuance(LP_SEUSD_SEE), 0);
+		assert_eq!(
+			PricesModule::access_price(SEU),
+			Some(Price::saturating_from_integer(10000000000u128))
+		); // 100 USD, right shift the decimal point (18-12) places
+		assert_eq!(
+			PricesModule::access_price(SEUSD),
+			Some(Price::saturating_from_integer(1000000u128))
+		);
+		assert_eq!(Tokens::total_issuance(LP_SEUSD_SEU), 0);
 		assert_eq!(MockDEX::get_liquidity_pool(SEUSD, SEU), (10000, 200));
 
-		// when the total issuance of dex share currency is zero
-		assert_eq!(PricesModule::access_price(LP_SEUSD_SEE), None);
+// when the total issuance of dex share currency is zero
+		assert_eq!(PricesModule::access_price(LP_SEUSD_SEU), None);
 
-		// issue LP
-		assert_ok!(Tokens::deposit(LP_SEUSD_SEE, &1, 100));
-		assert_eq!(Tokens::total_issuance(LP_SEUSD_SEE), 100);
+// issue LP
+		assert_ok!(Tokens::deposit(LP_SEUSD_SEU, &1, 100));
+		assert_eq!(Tokens::total_issuance(LP_SEUSD_SEU), 100);
 
 		let lp_price_1 = lp_token_fair_price(
-			Tokens::total_issuance(LP_SEUSD_SEE),
+			Tokens::total_issuance(LP_SEUSD_SEU),
 			MockDEX::get_liquidity_pool(SEUSD, SEU).0,
 			MockDEX::get_liquidity_pool(SEUSD, SEU).1,
 			PricesModule::access_price(SEUSD).unwrap(),
 			PricesModule::access_price(SEU).unwrap(),
 		);
-		assert_eq!(PricesModule::access_price(LP_SEUSD_SEE), lp_price_1);
+		assert_eq!(PricesModule::access_price(LP_SEUSD_SEU), lp_price_1);
 
-		// issue more LP
-		assert_ok!(Tokens::deposit(LP_SEUSD_SEE, &1, 100));
-		assert_eq!(Tokens::total_issuance(LP_SEUSD_SEE), 200);
+// issue more LP
+		assert_ok!(Tokens::deposit(LP_SEUSD_SEU, &1, 100));
+		assert_eq!(Tokens::total_issuance(LP_SEUSD_SEU), 200);
 
 		let lp_price_2 = lp_token_fair_price(
-			Tokens::total_issuance(LP_SEUSD_SEE),
+			Tokens::total_issuance(LP_SEUSD_SEU),
 			MockDEX::get_liquidity_pool(SEUSD, SEU).0,
 			MockDEX::get_liquidity_pool(SEUSD, SEU).1,
 			PricesModule::access_price(SEUSD).unwrap(),
 			PricesModule::access_price(SEU).unwrap(),
 		);
-		assert_eq!(PricesModule::access_price(LP_SEUSD_SEE), lp_price_2);
+		assert_eq!(PricesModule::access_price(LP_SEUSD_SEU), lp_price_2);
 
 		mock_oracle_update();
 
 		let lp_price_3 = lp_token_fair_price(
-			Tokens::total_issuance(LP_SEUSD_SEE),
+			Tokens::total_issuance(LP_SEUSD_SEU),
 			MockDEX::get_liquidity_pool(SEUSD, SEU).0,
 			MockDEX::get_liquidity_pool(SEUSD, SEU).1,
 			PricesModule::access_price(SEUSD).unwrap(),
 			PricesModule::access_price(SEU).unwrap(),
 		);
-		assert_eq!(PricesModule::access_price(LP_SEUSD_SEE), lp_price_3);
+		assert_eq!(PricesModule::access_price(LP_SEUSD_SEU), lp_price_3);
 	});
 }
 
@@ -167,11 +209,18 @@ fn access_price_of_dex_share_currency() {
 fn access_price_of_other_currency() {
 	ExtBuilder::default().build().execute_with(|| {
 		assert_eq!(PricesModule::access_price(SEU), Some(Price::saturating_from_integer(0)));
+		assert_eq!(PricesModule::access_price(EDF), None);
 
 		mock_oracle_update();
 
-		assert_eq!(PricesModule::access_price(SEU), Some(Price::saturating_from_integer(30000000u128))); // 30 USD, right shift the decimal point (18-12) places
-		assert_eq!(Some(Price::saturating_from_integer(200000000u128))); // 200 USD, right shift the decimal point (18-12) places
+		assert_eq!(
+			PricesModule::access_price(SEU),
+			Some(Price::saturating_from_integer(30000000u128))
+		); // 30 USD, right shift the decimal point (18-12) places
+		assert_eq!(
+			PricesModule::access_price(EDF),
+			Some(Price::saturating_from_integer(200000000u128))
+		); // 200 USD, right shift the decimal point (18-12) places
 	});
 }
 
@@ -180,15 +229,32 @@ fn lock_price_work() {
 	ExtBuilder::default().build().execute_with(|| {
 		System::set_block_number(1);
 
-		assert_noop!(Error::<Runtime>::AccessPriceFailed);
+// cannot lock the price of EDF when the price from oracle is None
+		assert_eq!(PricesModule::access_price(EDF), None);
+		assert_eq!(PricesModule::locked_price(EDF), None);
+		assert_noop!(
+			PricesModule::lock_price(RuntimeOrigin::signed(1), EDF),
+			Error::<Runtime>::AccessPriceFailed
+		);
+		assert_eq!(PricesModule::locked_price(EDF), None);
 
 		mock_oracle_update();
 
-		assert_eq!(Some(Price::saturating_from_integer(200000000u128)));
+// lock the price of EDF when the price of EDF from oracle is some
+		assert_eq!(
+			PricesModule::access_price(EDF),
+			Some(Price::saturating_from_integer(200000000u128))
+		);
+		assert_eq!(PricesModule::locked_price(EDF), None);
+		assert_ok!(PricesModule::lock_price(RuntimeOrigin::signed(1), EDF));
 		System::assert_last_event(RuntimeEvent::PricesModule(crate::Event::LockPrice {
+			currency_id: EDF,
 			locked_price: Price::saturating_from_integer(200000000u128),
 		}));
-		assert_eq!(Some(Price::saturating_from_integer(200000000u128)));
+		assert_eq!(
+			PricesModule::locked_price(EDF),
+			Some(Price::saturating_from_integer(200000000u128))
+		);
 	});
 }
 
@@ -197,22 +263,35 @@ fn unlock_price_work() {
 	ExtBuilder::default().build().execute_with(|| {
 		System::set_block_number(1);
 
-		// unlock failed when there's no locked price
-		assert_noop!(Error::<Runtime>::NoLockedPrice);
+		assert_noop!(PricesModule::unlock_price(RuntimeOrigin::signed(5), EDF), BadOrigin);
 
-		assert_eq!(Some(Price::saturating_from_integer(50000000000u128)));
-		System::assert_last_event(RuntimeEvent::PricesModule(crate::Event::UnlockPrice {}));
+// unlock failed when there's no locked price
+		assert_noop!(
+			PricesModule::unlock_price(RuntimeOrigin::signed(1), EDF),
+			Error::<Runtime>::NoLockedPrice
+		);
+
+		assert_ok!(PricesModule::lock_price(RuntimeOrigin::signed(1), EDF));
+		assert_eq!(
+			PricesModule::locked_price(EDF),
+			Some(Price::saturating_from_integer(50000000000u128))
+		);
+		assert_ok!(PricesModule::unlock_price(RuntimeOrigin::signed(1), EDF));
+		System::assert_last_event(RuntimeEvent::PricesModule(crate::Event::UnlockPrice {
+			currency_id: EDF,
+		}));
+		assert_eq!(PricesModule::locked_price(EDF), None);
 	});
 }
 
 #[test]
 fn price_providers_work() {
 	ExtBuilder::default().build().execute_with(|| {
-		// issue LP
-		assert_ok!(Tokens::deposit(LP_SEUSD_SEE, &1, 100));
-		assert_eq!(Tokens::total_issuance(LP_SEUSD_SEE), 100);
+// issue LP
+		assert_ok!(Tokens::deposit(LP_SEUSD_SEU, &1, 100));
+		assert_eq!(Tokens::total_issuance(LP_SEUSD_SEU), 100);
 		let lp_price_1 = lp_token_fair_price(
-			Tokens::total_issuance(LP_SEUSD_SEE),
+			Tokens::total_issuance(LP_SEUSD_SEU),
 			MockDEX::get_liquidity_pool(SEUSD, SEU).0,
 			MockDEX::get_liquidity_pool(SEUSD, SEU).1,
 			PricesModule::access_price(SEUSD).unwrap(),
@@ -223,29 +302,42 @@ fn price_providers_work() {
 			RealTimePriceProvider::<Runtime>::get_price(SEUSD),
 			Some(Price::saturating_from_integer(1000000u128))
 		);
-		assert_eq!(RealTimePriceProvider::<Runtime>::get_price(LP_SEUSD_SEE), lp_price_1);
+		assert_eq!(RealTimePriceProvider::<Runtime>::get_price(EDF), None);
+		assert_eq!(RealTimePriceProvider::<Runtime>::get_price(LP_SEUSD_SEU), lp_price_1);
 
 		assert_eq!(
 			PriorityLockedPriceProvider::<Runtime>::get_price(SEUSD),
 			Some(Price::saturating_from_integer(1000000u128))
 		);
-		assert_eq!(PriorityLockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEE), lp_price_1);
+		assert_eq!(PriorityLockedPriceProvider::<Runtime>::get_price(EDF), None);
+		assert_eq!(
+			PriorityLockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEU),
+			lp_price_1
+		);
 
 		assert_eq!(LockedPriceProvider::<Runtime>::get_price(SEUSD), None);
-		assert_eq!(LockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEE), None);
+		assert_eq!(LockedPriceProvider::<Runtime>::get_price(EDF), None);
+		assert_eq!(LockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEU), None);
 
-		// lock price
+// lock price
 		assert_ok!(PricesModule::lock_price(RuntimeOrigin::signed(1), SEUSD));
-		assert_noop!(Error::<Runtime>::AccessPriceFailed);
-		assert_ok!(PricesModule::lock_price(RuntimeOrigin::signed(1), LP_SEUSD_SEE));
+		assert_noop!(
+			PricesModule::lock_price(RuntimeOrigin::signed(1), EDF),
+			Error::<Runtime>::AccessPriceFailed
+		);
+		assert_ok!(PricesModule::lock_price(RuntimeOrigin::signed(1), LP_SEUSD_SEU));
 
-		assert_eq!(LockedPriceProvider::<Runtime>::get_price(SEUSD), Some(Price::saturating_from_integer(1000000u128)));
-		assert_eq!(LockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEE), lp_price_1);
+		assert_eq!(
+			LockedPriceProvider::<Runtime>::get_price(SEUSD),
+			Some(Price::saturating_from_integer(1000000u128))
+		);
+		assert_eq!(LockedPriceProvider::<Runtime>::get_price(EDF), None);
+		assert_eq!(LockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEU), lp_price_1);
 
-		// mock oracle update
+// mock oracle update
 		mock_oracle_update();
 		let lp_price_2 = lp_token_fair_price(
-			Tokens::total_issuance(LP_SEUSD_SEE),
+			Tokens::total_issuance(LP_SEUSD_SEU),
 			MockDEX::get_liquidity_pool(SEUSD, SEU).0,
 			MockDEX::get_liquidity_pool(SEUSD, SEU).1,
 			PricesModule::access_price(SEUSD).unwrap(),
@@ -256,32 +348,55 @@ fn price_providers_work() {
 			RealTimePriceProvider::<Runtime>::get_price(SEUSD),
 			Some(Price::saturating_from_integer(1000000u128))
 		);
-		assert_eq!(Some(Price::saturating_from_integer(200000000u128)));
-		assert_eq!(RealTimePriceProvider::<Runtime>::get_price(LP_SEUSD_SEE), lp_price_2);
+		assert_eq!(
+			RealTimePriceProvider::<Runtime>::get_price(EDF),
+			Some(Price::saturating_from_integer(200000000u128))
+		);
+		assert_eq!(RealTimePriceProvider::<Runtime>::get_price(LP_SEUSD_SEU), lp_price_2);
 
 		assert_eq!(
 			PriorityLockedPriceProvider::<Runtime>::get_price(SEUSD),
 			Some(Price::saturating_from_integer(1000000u128))
 		);
-		assert_eq!(Some(Price::saturating_from_integer(200000000u128)));
-		assert_eq!(PriorityLockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEE), lp_price_1);
+		assert_eq!(
+			PriorityLockedPriceProvider::<Runtime>::get_price(EDF),
+			Some(Price::saturating_from_integer(200000000u128))
+		);
+		assert_eq!(
+			PriorityLockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEU),
+			lp_price_1
+		);
 
-		assert_eq!(LockedPriceProvider::<Runtime>::get_price(SEUSD), Some(Price::saturating_from_integer(1000000u128)));
-		assert_eq!(LockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEE), lp_price_1);
+		assert_eq!(
+			LockedPriceProvider::<Runtime>::get_price(SEUSD),
+			Some(Price::saturating_from_integer(1000000u128))
+		);
+		assert_eq!(LockedPriceProvider::<Runtime>::get_price(EDF), None);
+		assert_eq!(LockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEU), lp_price_1);
 
-		// unlock price
+// unlock price
 		assert_ok!(PricesModule::unlock_price(RuntimeOrigin::signed(1), SEUSD));
-		assert_noop!(Error::<Runtime>::NoLockedPrice);
-		assert_ok!(PricesModule::unlock_price(RuntimeOrigin::signed(1), LP_SEUSD_SEE));
+		assert_noop!(
+			PricesModule::unlock_price(RuntimeOrigin::signed(1), EDF),
+			Error::<Runtime>::NoLockedPrice
+		);
+		assert_ok!(PricesModule::unlock_price(RuntimeOrigin::signed(1), LP_SEUSD_SEU));
 
 		assert_eq!(
 			PriorityLockedPriceProvider::<Runtime>::get_price(SEUSD),
 			Some(Price::saturating_from_integer(1000000u128))
 		);
-		assert_eq!(Some(Price::saturating_from_integer(200000000u128)));
-		assert_eq!(PriorityLockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEE), lp_price_2);
+		assert_eq!(
+			PriorityLockedPriceProvider::<Runtime>::get_price(EDF),
+			Some(Price::saturating_from_integer(200000000u128))
+		);
+		assert_eq!(
+			PriorityLockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEU),
+			lp_price_2
+		);
 
 		assert_eq!(LockedPriceProvider::<Runtime>::get_price(SEUSD), None);
-		assert_eq!(LockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEE), None);
+		assert_eq!(LockedPriceProvider::<Runtime>::get_price(EDF), None);
+		assert_eq!(LockedPriceProvider::<Runtime>::get_price(LP_SEUSD_SEU), None);
 	});
 }

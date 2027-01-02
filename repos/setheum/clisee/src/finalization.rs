@@ -20,10 +20,10 @@
 
 use std::str::FromStr;
 
-use primitives::{BlockHash, BlockNumber};
+use primitives::BlockNumber;
 use setheum_client::{
 	pallets::setbft::{SetBFTRpc, SetBFTSudoApi},
-	AccountId, Connection, SetBFTKeyPair, TxStatus,
+	AccountId, BlockHash, Connection, SetBFTKeyPair, TxStatus,
 };
 
 use crate::RootConnection;

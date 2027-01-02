@@ -37,31 +37,31 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-use ink::env::Environment;
+use sheyth::env::Environment;
 
-/// This is an example of how an ink! contract may call the Substrate
+/// This is an example of how an sheyth! contract may call the Substrate
 /// runtime function `RandomnessCollectiveFlip::random_seed`. See the
 /// file `runtime/chain-extension-example.rs` for that implementation.
 ///
 /// Here we define the operations to interact with the Substrate runtime.
-#[ink::chain_extension(extension = 666)]
+#[sheyth::chain_extension(extension = 666)]
 pub trait FetchRandom {
     type ErrorCode = RandomReadErr;
 
     /// Note: this gives the operation a corresponding `func_id` (1101 in this case),
     /// and the chain-side chain extension will get the `func_id` to do further
     /// operations.
-    #[ink(function = 1101)]
+    #[sheyth(function = 1101)]
     fn fetch_random(subject: [u8; 32]) -> [u8; 32];
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
-#[ink::scale_derive(Encode, Decode, TypeInfo)]
+#[sheyth::scale_derive(Encode, Decode, TypeInfo)]
 pub enum RandomReadErr {
     FailGetRandomSource,
 }
 
-impl ink::env::chain_extension::FromStatusCode for RandomReadErr {
+impl sheyth::env::chain_extension::FromStatusCode for RandomReadErr {
     fn from_status_code(status_code: u32) -> Result<(), Self> {
         match status_code {
             0 => Ok(()),
@@ -72,44 +72,44 @@ impl ink::env::chain_extension::FromStatusCode for RandomReadErr {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-#[ink::scale_derive(TypeInfo)]
+#[sheyth::scale_derive(TypeInfo)]
 pub enum CustomEnvironment {}
 
 impl Environment for CustomEnvironment {
     const MAX_EVENT_TOPICS: usize =
-        <ink::env::DefaultEnvironment as Environment>::MAX_EVENT_TOPICS;
+        <sheyth::env::DefaultEnvironment as Environment>::MAX_EVENT_TOPICS;
 
-    type AccountId = <ink::env::DefaultEnvironment as Environment>::AccountId;
-    type Balance = <ink::env::DefaultEnvironment as Environment>::Balance;
-    type Hash = <ink::env::DefaultEnvironment as Environment>::Hash;
-    type BlockNumber = <ink::env::DefaultEnvironment as Environment>::BlockNumber;
-    type Timestamp = <ink::env::DefaultEnvironment as Environment>::Timestamp;
+    type AccountId = <sheyth::env::DefaultEnvironment as Environment>::AccountId;
+    type Balance = <sheyth::env::DefaultEnvironment as Environment>::Balance;
+    type Hash = <sheyth::env::DefaultEnvironment as Environment>::Hash;
+    type BlockNumber = <sheyth::env::DefaultEnvironment as Environment>::BlockNumber;
+    type Timestamp = <sheyth::env::DefaultEnvironment as Environment>::Timestamp;
 
     type ChainExtension = FetchRandom;
 }
 
-#[ink::contract(env = crate::CustomEnvironment)]
+#[sheyth::contract(env = crate::CustomEnvironment)]
 mod rand_extension {
     use super::RandomReadErr;
 
     /// Defines the storage of our contract.
     ///
     /// Here we store the random seed fetched from the chain.
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct RandExtension {
         /// Stores a single `bool` value on the storage.
         value: [u8; 32],
     }
 
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct RandomUpdated {
-        #[ink(topic)]
+        #[sheyth(topic)]
         new: [u8; 32],
     }
 
     impl RandExtension {
         /// Constructor that initializes the `bool` value to the given `init_value`.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(init_value: [u8; 32]) -> Self {
             Self { value: init_value }
         }
@@ -117,7 +117,7 @@ mod rand_extension {
         /// Constructor that initializes the `bool` value to `false`.
         ///
         /// Constructors may delegate to other constructors.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new_default() -> Self {
             Self::new(Default::default())
         }
@@ -125,7 +125,7 @@ mod rand_extension {
         /// Seed a random value by passing some known argument `subject` to the runtime's
         /// random source. Then, update the current `value` stored in this contract with
         /// the new random value.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn update(&mut self, subject: [u8; 32]) -> Result<(), RandomReadErr> {
             // Get the on-chain random seed
             let new_random = self.env().extension().fetch_random(subject)?;
@@ -137,7 +137,7 @@ mod rand_extension {
         }
 
         /// Simply returns the current value.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get(&self) -> [u8; 32] {
             self.value
         }
@@ -150,17 +150,17 @@ mod rand_extension {
         use super::*;
 
         /// We test if the default constructor does its job.
-        #[ink::test]
+        #[sheyth::test]
         fn default_works() {
             let rand_extension = RandExtension::new_default();
             assert_eq!(rand_extension.get(), [0; 32]);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn chain_extension_works() {
             // given
             struct MockedRandExtension;
-            impl ink::env::test::ChainExtension for MockedRandExtension {
+            impl sheyth::env::test::ChainExtension for MockedRandExtension {
                 /// The static function id of the chain extension.
                 fn ext_id(&self) -> u16 {
                     666
@@ -170,7 +170,7 @@ mod rand_extension {
                 ///
                 /// Returns an error code and may fill the `output` buffer with a
                 /// SCALE encoded result. The error code is taken from the
-                /// `ink::env::chain_extension::FromStatusCode` implementation for
+                /// `sheyth::env::chain_extension::FromStatusCode` implementation for
                 /// `RandomReadErr`.
                 fn call(
                     &mut self,
@@ -179,11 +179,11 @@ mod rand_extension {
                     output: &mut Vec<u8>,
                 ) -> u32 {
                     let ret: [u8; 32] = [1; 32];
-                    ink::scale::Encode::encode_to(&ret, output);
+                    sheyth::scale::Encode::encode_to(&ret, output);
                     0
                 }
             }
-            ink::env::test::register_chain_extension(MockedRandExtension);
+            sheyth::env::test::register_chain_extension(MockedRandExtension);
             let mut rand_extension = RandExtension::new_default();
             assert_eq!(rand_extension.get(), [0; 32]);
 

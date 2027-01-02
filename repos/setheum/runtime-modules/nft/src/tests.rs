@@ -40,6 +40,7 @@
 use super::*;
 use frame_support::traits::Currency;
 use frame_support::{assert_noop, assert_ok};
+use crate as module_nft;
 use mock::{RuntimeEvent, *};
 use module_nft::TokenInfo;
 use primitives::Balance;

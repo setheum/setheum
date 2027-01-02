@@ -25,14 +25,15 @@ use std::{
 	sync::Arc,
 };
 
-use fake_runtime_api::fake_runtime::RuntimeApi;
+use setheum_runtime::RuntimeApi;
 use finality_setbft::{
-	build_network, get_setheum_block_import, run_validator_node, BlockImporter, BuildNetworkOutput, ChannelProvider,
+	build_network, get_setbft_block_import, run_validator_node, BlockImporter, BuildNetworkOutput, ChannelProvider,
 	FavouriteSelectChainProvider, Justification, JustificationTranslator, MillisecsPerBlock, RateLimiterConfig,
-	RedirectingBlockImport, SessionPeriod, SetheumNodeConfig, SubstrateChainStatus, SyncOracle, ValidatorAddressCache,
+	RedirectingBlockImport, SessionPeriod, SetBFTConfig as SetheumNodeConfig, SubstrateChainStatus, SyncOracle,
+	ValidatorAddressCache,
 };
 use log::warn;
-use primitives::{Block, DEFAULT_BACKUP_FOLDER, MAX_BLOCK_SIZE};
+use primitives::{Block, SetBFTSessionApi, DEFAULT_BACKUP_FOLDER, MAX_BLOCK_SIZE};
 use sc_basic_authorship::ProposerFactory;
 use sc_client_api::HeaderBackend;
 use sc_consensus::{ImportQueue, Link};
@@ -44,18 +45,17 @@ use sp_api::ProvideRuntimeApi;
 use sp_arithmetic::traits::BaseArithmetic;
 use sp_consensus::DisableProofRecording;
 use sp_consensus_aura::{sr25519::AuthorityPair as AuraPair, Slot};
-use futures::StreamExt;
 
 use crate::{
 	executor::executor,
 	rpc::{create_full as create_full_rpc, FullDeps as RpcFullDeps},
-	setheum_cli::SetheumCli,
+	cli::SetheumCli,
 };
 
 type Executor = executor::Executor;
 type FullClient = sc_service::TFullClient<Block, RuntimeApi, Executor>;
 type FullBackend = sc_service::TFullBackend<Block>;
-type FullPool = sc_transaction_pool::FullPool<Block, FullClient>;
+type FullPool = sc_transaction_pool::BasicPool<sc_transaction_pool::FullChainApi<FullClient, Block>, Block>;
 type FullImportQueue = sc_consensus::DefaultImportQueue<Block>;
 type FullProposerFactory = ProposerFactory<FullPool, FullClient, DisableProofRecording>;
 pub struct ServiceComponents {
@@ -107,6 +107,9 @@ fn backup_path(setheum_config: &SetheumCli, base_path: &Path) -> Option<PathBuf>
 	}
 }
 
+#[allow(clippy::result_large_err)]
+#[allow(clippy::result_large_err)]
+#[allow(clippy::result_large_err)]
 pub fn new_partial(config: &Configuration) -> Result<ServiceComponents, ServiceError> {
 	let telemetry = config
 		.telemetry_endpoints
@@ -136,22 +139,22 @@ pub fn new_partial(config: &Configuration) -> Result<ServiceComponents, ServiceE
 
 	let select_chain_provider = FavouriteSelectChainProvider::default();
 
-	let transaction_pool = sc_transaction_pool::BasicPool::new_full(
-		config.transaction_pool.clone(),
+	let transaction_pool = Arc::new(sc_transaction_pool::BasicPool::new_full(
+		Default::default(),
 		config.role.is_authority().into(),
 		config.prometheus_registry(),
 		task_manager.spawn_essential_handle(),
 		client.clone(),
-	);
+	));
 	let justification_translator = JustificationTranslator::new(
 		SubstrateChainStatus::new(backend.clone())
 			.map_err(|e| ServiceError::Other(format!("failed to set up chain status: {e}")))?,
 	);
 	let justification_channel_provider = ChannelProvider::new();
-	let setheum_block_import = get_setheum_block_import(
+	let setheum_block_import = get_setbft_block_import(
 		client.clone(),
 		justification_channel_provider.get_sender(),
-		justification_translator,
+		justification_translator.clone(),
 		select_chain_provider.select_chain(),
 	);
 
@@ -243,6 +246,9 @@ struct NoopLink;
 impl Link<Block> for NoopLink {}
 
 /// Builds a new service for a full client.
+#[allow(clippy::result_large_err)]
+#[allow(clippy::result_large_err)]
+#[allow(clippy::result_large_err)]
 pub fn new_authority(config: Configuration, setheum_config: SetheumCli) -> Result<TaskManager, ServiceError> {
 	if setheum_config.external_addresses().is_empty() {
 		panic!("Cannot run a validator node without external addresses, stopping.");
@@ -314,22 +320,21 @@ pub fn new_authority(config: Configuration, setheum_config: SetheumCli) -> Resul
 		.map_err(|e| ServiceError::Other(format!("failed to set up chain status: {e}")))?;
 	let validator_address_cache = get_validator_address_cache(&setheum_config);
 	let rpc_builder = {
+		let client = service_components.client.clone();
+		let pool = service_components.transaction_pool.clone();
 		let sync_oracle = sync_oracle.clone();
 		let validator_address_cache = validator_address_cache.clone();
 		let import_justification_tx = service_components.justification_channel_provider.get_sender();
 		let chain_status = chain_status.clone();
 
-		Box::new(move |deny_unsafe, _| {
+		Box::new(move |_subscription_executor| {
 			let deps = RpcFullDeps {
 				client: client.clone(),
 				pool: pool.clone(),
-				deny_unsafe,
 				import_justification_tx: import_justification_tx.clone(),
 				justification_translator: JustificationTranslator::new(chain_status.clone()),
 				sync_oracle: sync_oracle.clone(),
 				validator_address_cache: validator_address_cache.clone(),
-				graph: pool.pool().clone(),
-				max_past_logs: 10000,
 			};
 
 			Ok(create_full_rpc(deps)?)
@@ -339,7 +344,7 @@ pub fn new_authority(config: Configuration, setheum_config: SetheumCli) -> Resul
 	service_components.task_manager.spawn_handle().spawn(
 		"import-queue",
 		None,
-		service_components.import_queue.run(Box::new(NoopLink)),
+		service_components.import_queue.run(&NoopLink),
 	);
 
 	sc_service::spawn_tasks(sc_service::SpawnTasksParams {

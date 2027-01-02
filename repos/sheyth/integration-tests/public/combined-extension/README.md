@@ -2,10 +2,10 @@
 
 ## What is this example about?
 
-It demonstrates how to combine several chain extensions and call them from ink!.
+It demonstrates how to combine several chain extensions and call them from sheyth!.
 
 See [this chapter](https://use.ink/macros-attributes/chain-extension)
-in our ink! documentation for more details about chain extensions.
+in our sheyth! documentation for more details about chain extensions.
 
 
 This example uses two chain extensions, `FetchRandom`(from [rand-extension](../rand-extension)) 

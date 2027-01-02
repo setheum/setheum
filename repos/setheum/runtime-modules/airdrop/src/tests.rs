@@ -1,4 +1,3 @@
-// بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
 
 // Copyright (C) 2019-Present Afsall Labs.
@@ -40,65 +39,68 @@
 use super::*;
 use frame_support::{assert_noop, assert_ok};
 use mock::*;
-use sp_runtime::traits::BadOrigin;
 
 #[test]
 fn make_airdrop_works() {
 	ExtBuilder::default().build().execute_with(|| {
-		let airdrop_list = vec![(ALICE, 10), (BOB, 5)];
+		let airdrop_list = vec![(BOB, 10), (CHARLIE, 5)];
 
-		System::assert_last_event(Event::AirDrop(crate::Event::Airdrop { airdrop_list: airdrop_list.clone() }));
-		assert_ok!(Airdrop::make_airdrop(Origin::signed(ALICE), SEUSD, airdrop_list));
-		System::assert_last_event(Event::AirDrop(crate::Event::Airdrop { currency_id: SEUSD, airdrop_list }));
+		assert_ok!(AirDrop::make_airdrop(RuntimeOrigin::signed(ALICE), SEUSD, airdrop_list.clone()));
+		System::assert_last_event(RuntimeEvent::AirDrop(crate::Event::Airdrop {
+			currency_id: SEUSD,
+			airdrop_list,
+		}));
+		assert_eq!(Tokens::free_balance(SEUSD, &ALICE), 985);
+		assert_eq!(Tokens::free_balance(SEUSD, &BOB), 1010);
+		assert_eq!(Tokens::free_balance(SEUSD, &CHARLIE), 5);
+	});
+}
+
+#[test]
+fn make_airdrop_duplicate_accounts_does_not_work() {
+	ExtBuilder::default().build().execute_with(|| {
+		let airdrop_list = vec![(BOB, 10), (BOB, 5)];
+		assert_noop!(
+			AirDrop::make_airdrop(RuntimeOrigin::signed(ALICE), SEUSD, airdrop_list),
+			Error::<Runtime>::DuplicateAccounts
+		);
+	});
+}
+
+#[test]
+fn make_airdrop_oversized_list_does_not_work() {
+	ExtBuilder::default().build().execute_with(|| {
+		let airdrop_list = vec![(ALICE, 1), (BOB, 1), (CHARLIE, 1), (DAVE, 1), (EVE, 1)];
+		assert_noop!(
+			AirDrop::make_airdrop(RuntimeOrigin::signed(ALICE), SEUSD, airdrop_list),
+			Error::<Runtime>::OverSizedAirdropList
+		);
 	});
 }
 
 #[test]
 fn make_airdrop_with_json_works() {
 	ExtBuilder::default().build().execute_with(|| {
-		let valid_json = br#"
-        [
-            {"account": "ALICE", "amount": 10},
-            {"account": "BOB", "amount": 5}
-        ]
-        "#
-		.as_bytes()
-		.to_vec();
-
-		System::assert_last_event(Event::AirDrop(crate::Event::Airdrop { airdrop_list: vec![(ALICE, 10), (BOB, 5)] }));
-		assert_ok!(Airdrop::make_airdrop_with_json(Origin::signed(ALICE), SEUSD, valid_json));
-		System::assert_last_event(Event::AirDrop(crate::Event::Airdrop {
+		let valid_json = b"[]".to_vec();
+		assert_ok!(AirDrop::make_airdrop_with_json(
+			RuntimeOrigin::signed(ALICE),
+			SEUSD,
+			valid_json
+		));
+		System::assert_last_event(RuntimeEvent::AirDrop(crate::Event::AirdropWithJson {
 			currency_id: SEUSD,
-			airdrop_list: vec![(ALICE, 10), (BOB, 5)],
+			airdrop_list: AirdropList(vec![]),
 		}));
-	});
-}
-
-#[test]
-fn make_airdrop_does_not_work() {
-	ExtBuilder::default().build().execute_with(|| {
-		let airdrop_list = vec![(ALICE, 10), (BOB, 5)];
-
-		System::assert_last_event(Event::AirDrop(crate::Event::Airdrop { airdrop_list: airdrop_list.clone() }));
-
-		assert_noop!(Error::<Runtime>::OverSizedAirdropList,);
 	});
 }
 
 #[test]
 fn make_airdrop_with_json_does_not_work() {
 	ExtBuilder::default().build().execute_with(|| {
-		let oversized_json = br#"
-        [
-            {"account": "ALICE", "amount": 10},
-            {"account": "BOB", "amount": 5}
-        ]
-        "#
-		.as_bytes()
-		.to_vec();
-
-		System::assert_last_event(Event::AirDrop(crate::Event::Airdrop { airdrop_list: vec![(ALICE, 10), (BOB, 5)] }));
-
-		assert_noop!(Error::<Runtime>::OverSizedAirdropList);
+		let invalid_json = b"not a json".to_vec();
+		assert_noop!(
+			AirDrop::make_airdrop_with_json(RuntimeOrigin::signed(ALICE), SEUSD, invalid_json),
+			Error::<Runtime>::InvalidJson
+		);
 	});
 }

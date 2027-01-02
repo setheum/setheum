@@ -1,18 +1,18 @@
-# ink! Metadata
+# sheyth! Metadata
 
-The ink! metadata is used to describe a contracts properties in a platform independent
-way. To learn more about it see [the section in the ink! docs](http://use.ink/basics/metadata).
+The sheyth! metadata is used to describe a contracts properties in a platform independent
+way. To learn more about it see [the section in the sheyth! docs](http://use.ink/basics/metadata).
 
-__Note:__ The metadata version is independent of the ink! version!
-The version 4 of the metadata which is described here is used in ink! v5.
+__Note:__ The metadata version is independent of the sheyth! version!
+The version 4 of the metadata which is described here is used in sheyth! v5.
 
 ## Metadata JSON Schema
 
-The ink! metadata is broken down into two main parts. The outer metadata and the ink!
+The sheyth! metadata is broken down into two main parts. The outer metadata and the sheyth!
 metadata (`MetadataVersioned`).
 
 We won't go into details about the differences between the two here, but if you're
-curious you can read about it in the ink! documentation portal.
+curious you can read about it in the sheyth! documentation portal.
 
 In order to validate that a contract's metadata conforms to the format expected by
 external tooling we have created a set of [JSON Schemas](https://json-schema.org/). These
@@ -33,19 +33,19 @@ cargo install jsonschema
 Next, we'll build our contract's metadata:
 
 ```bash
-# At the top level of the ink! repo
+# At the top level of the sheyth! repo
 cargo contract build --manifest-path ./integration-tests/flipper/Cargo.toml
 ```
 
-The generated metadata will be in: `$PATH_TO_INK_REPO/integration-tests/flipper/target/ink/flipper.json`.
+The generated metadata will be in: `$PATH_TO_INK_REPO/integration-tests/flipper/target/sheyth/flipper.json`.
 
 Now, to validate our metadata we'll need the schemas. These schemas can be found in this
-folder: [`outer-schema.json`](./outer-schema.json) and [`ink-v3-schema.json`](ink-v3-schema.json).
+folder: [`outer-schema.json`](./outer-schema.json) and [`sheyth-v3-schema.json`](sheyth-v3-schema.json).
 
 We can then use it to validate our metadata against our schema:
 
 ```bash
-jsonschema outer-schema.json --instance $PATH_TO_INK_REPO/integration-tests/flipper/target/ink/flipper.json
+jsonschema outer-schema.json --instance $PATH_TO_INK_REPO/integration-tests/flipper/target/sheyth/flipper.json
 ```
 
 If `flipper.json` is respects our schema we should see the following:
@@ -62,11 +62,11 @@ flipper.json - INVALID. Errors: ...
 
 alongside a list of the errors.
 
-We can do a similar thing for the ink! versioned metadata.
+We can do a similar thing for the sheyth! versioned metadata.
 
 ```bash
-jq '. | {V3}' $PATH_TO_INK_REPO/integration-tests/flipper/target/ink/flipper.json > ink-v3-metadata.json
-jsonschema ink-v3-schema.json --instance ink-v3-metadata.json
+jq '. | {V3}' $PATH_TO_INK_REPO/integration-tests/flipper/target/sheyth/flipper.json > sheyth-v3-metadata.json
+jsonschema sheyth-v3-schema.json --instance sheyth-v3-metadata.json
 ```
 
 ### Metadata Schema Generation
@@ -92,6 +92,6 @@ println!("{}", serde_json::to_string_pretty(&schema).unwrap());
 
 OR
 
-let schema = schemars::schema_for!(ink_metadata::MetadataVersioned);
+let schema = schemars::schema_for!(sheyth_metadata::MetadataVersioned);
 println!("{}", serde_json::to_string_pretty(&schema).unwrap());
 ```

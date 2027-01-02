@@ -91,7 +91,7 @@ impl ContractProject {
             package
                 .features
                 .iter()
-                .any(|(feat, _)| feat == "ink-as-dependency")
+                .any(|(feat, _)| feat == "sheyth-as-dependency")
                 .then(|| package.manifest_path.clone().into_std_path_buf())
         }
 

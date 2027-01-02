@@ -36,7 +36,7 @@
 // SOFTWARE.
 
 use super::*;
-use ink_primitives::Key;
+use sheyth_primitives::Key;
 use scale_info::Path;
 
 #[test]

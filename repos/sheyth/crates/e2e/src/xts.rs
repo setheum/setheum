@@ -42,7 +42,7 @@ use super::{
     ContractInstantiateResult,
     Keypair,
 };
-use ink_env::Environment;
+use sheyth_env::Environment;
 
 use core::marker::PhantomData;
 use pallet_contracts::CodeUploadResult;

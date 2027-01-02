@@ -28,8 +28,8 @@ use setheum_client::{
 		session::{SessionApi, SessionUserApi},
 		staking::StakingUserApi,
 	},
-	setheum_runtime::SessionKeys,
-	AccountId, Connection, RootConnection, SignedConnection, Ss58Codec, TxStatus,
+	setheum_runtime::opaque::SessionKeys,
+	AccountId, Connection, RootConnection, SignedConnection, TxStatus,
 };
 
 pub async fn prepare_keys(connection: RootConnection) -> anyhow::Result<()> {
@@ -46,21 +46,25 @@ pub async fn set_keys(connection: SignedConnection, new_keys: String) {
 pub async fn rotate_keys(connection: Connection) {
 	match connection.author_rotate_keys().await {
 		Ok(new_keys) => info!(
-			"Keys rotated, use the following in set_keys: {}{}",
-			new_keys.aura.0 .0.encode_hex::<String>(),
-			new_keys.setbft.0 .0.encode_hex::<String>()
+			"Keys rotated, use the following in set_keys: {}{}{}{}",
+			new_keys.aura.0.encode_hex::<String>(),
+			new_keys.setbft.0.encode_hex::<String>(),
+			new_keys.im_online.0.encode_hex::<String>(),
+			new_keys.authority_discovery.0.encode_hex::<String>()
 		),
-		Err(e) => error!("Failed to rotate keys: {}.", e),
+		Err(e) => error!("Failed to rotate keys: {e}."),
 	}
 }
 
 pub async fn next_session_keys(connection: Connection, account_id: String) {
-	let account_id = AccountId::from_ss58check(&account_id).expect("Address is valid");
+	let account_id = account_id.parse::<AccountId>().expect("Address is valid");
 	match connection.get_next_session_keys(account_id, None).await {
 		Some(keys) => {
 			let keys_json = json!({
-				"aura": "0x".to_owned() + keys.aura.0.0.encode_hex::<String>().as_str(),
-				"setbft": "0x".to_owned() + keys.setbft.0.0.encode_hex::<String>().as_str(),
+				"aura": "0x".to_owned() + keys.aura.0.encode_hex::<String>().as_str(),
+				"setbft": "0x".to_owned() + keys.setbft.0.encode_hex::<String>().as_str(),
+				"im_online": "0x".to_owned() + keys.im_online.0.encode_hex::<String>().as_str(),
+				"authority_discovery": "0x".to_owned() + keys.authority_discovery.0.encode_hex::<String>().as_str(),
 			});
 			println!("{}", serde_json::to_string_pretty(&keys_json).unwrap());
 		},

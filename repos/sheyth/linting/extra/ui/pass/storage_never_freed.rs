@@ -36,20 +36,20 @@
 // SOFTWARE.
 
 #![cfg_attr(not(feature = "std"), no_main)]
-#![cfg_attr(dylint_lib = "ink_linting", deny(storage_never_freed))]
-pub type MapAlias<K, V> = ink::storage::Mapping<K, V>;
+#![cfg_attr(dylint_lib = "sheyth_linting", deny(storage_never_freed))]
+pub type MapAlias<K, V> = sheyth::storage::Mapping<K, V>;
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod storage_never_freed {
     use crate::MapAlias;
-    use ink::storage::Mapping;
+    use sheyth::storage::Mapping;
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct StorageNeverFreed {
         vec_1: Vec<AccountId>,
         map_1: Mapping<AccountId, AccountId>,
         map_2: MapAlias<AccountId, AccountId>,
-        #[cfg_attr(dylint_lib = "ink_linting", allow(storage_never_freed))]
+        #[cfg_attr(dylint_lib = "sheyth_linting", allow(storage_never_freed))]
         map_field_suppressed: Mapping<AccountId, AccountId>,
 
         // Vec which buffer was used unsafe operations with their raw pointers are not
@@ -58,7 +58,7 @@ pub mod storage_never_freed {
     }
 
     impl StorageNeverFreed {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {
                 vec_1: Vec::new(),
@@ -69,7 +69,7 @@ pub mod storage_never_freed {
             }
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn add_to_fields(&mut self, v: AccountId) {
             self.vec_1.push(v);
             self.map_1.insert(v, &v);
@@ -86,7 +86,7 @@ pub mod storage_never_freed {
             }
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn remove_from_fields(&mut self, v: AccountId) {
             self.vec_1.pop();
             self.map_1.remove(v);

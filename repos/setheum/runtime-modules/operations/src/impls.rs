@@ -44,10 +44,10 @@ use sp_runtime::DispatchError;
 
 use crate::{
 	pallet::{Config, Event, Pallet},
-	traits::{
-		AccountInfoProvider, BalancesProvider, BondedStashProvider, ContractInfoProvider, NextKeysSessionProvider,
-	},
 	LOG_TARGET,
+};
+use module_traits::{
+	AccountInfoProvider, BalancesProvider, BondedStashProvider, ContractInfoProvider, NextKeysSessionProvider,
 };
 
 impl<T: Config> Pallet<T> {

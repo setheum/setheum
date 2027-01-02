@@ -38,7 +38,7 @@
 #![cfg(test)]
 
 use frame_support::{
-	construct_runtime,
+	construct_runtime, derive_impl,
 	pallet_prelude::ConstU32,
 	parameter_types,
 	traits::{EstimateNextSessionRotation, OnFinalize, OnInitialize},
@@ -87,30 +87,13 @@ parameter_types! {
 	};
 }
 
+#[derive_impl(frame_system::config_preludes::TestDefaultConfig as frame_system::DefaultConfig)]
 impl frame_system::Config for Test {
-	type BaseCallFilter = frame_support::traits::Everything;
-	type BlockWeights = ();
-	type BlockLength = ();
-	type RuntimeOrigin = RuntimeOrigin;
-	type RuntimeCall = RuntimeCall;
-	type Nonce = u64;
-	type Block = Block;
-	type Hash = H256;
-	type Hashing = sp_runtime::traits::BlakeTwo256;
 	type AccountId = AccountId;
 	type Lookup = IdentityLookup<Self::AccountId>;
-	type RuntimeEvent = RuntimeEvent;
-	type BlockHashCount = BlockHashCount;
-	type DbWeight = TestDbWeight;
-	type Version = ();
-	type PalletInfo = PalletInfo;
+	type Block = Block;
 	type AccountData = pallet_balances::AccountData<u128>;
-	type OnNewAccount = ();
-	type OnKilledAccount = ();
-	type SystemWeightInfo = ();
-	type SS58Prefix = ();
-	type OnSetCode = ();
-	type MaxConsumers = frame_support::traits::ConstU32<16>;
+	type DbWeight = TestDbWeight;
 }
 
 parameter_types! {
@@ -133,7 +116,7 @@ impl pallet_balances::Config for Test {
 	type WeightInfo = ();
 	type MaxLocks = ();
 	type FreezeIdentifier = ();
-	type MaxHolds = ConstU32<0>;
+	type DoneSlashHandler = ();
 	type MaxFreezes = ConstU32<0>;
 	type RuntimeHoldReason = ();
 	type RuntimeFreezeReason = RuntimeFreezeReason;
@@ -158,15 +141,8 @@ impl pallet_session::Config for Test {
 	type SessionManager = SetBFT;
 	type SessionHandler = <TestSessionKeys as OpaqueKeys>::KeyTypeIdProviders;
 	type Keys = TestSessionKeys;
+	type DisablingStrategy = ();
 	type WeightInfo = ();
-}
-
-impl<C> frame_system::offchain::SendTransactionTypes<C> for Test
-where
-	RuntimeCall: From<C>,
-{
-	type Extrinsic = TestXt<RuntimeCall, ()>;
-	type OverarchingCall = RuntimeCall;
 }
 
 parameter_types! {
@@ -185,7 +161,7 @@ impl Config for Test {
 	type RuntimeEvent = RuntimeEvent;
 	type SessionInfoProvider = SessionInfoImpl;
 	type SessionManager = ();
-	type NextSessionAuthorityProvider = Session;
+	type NextSessionAuthorityProvider = primitives::module_traits::SessionNextSessionAuthorityProvider<Test>;
 }
 
 pub fn to_authority(id: &u64) -> AuthorityId {
@@ -207,7 +183,7 @@ pub fn new_test_ext(authorities: &[(u64, u64)]) -> sp_io::TestExternalities {
 
 	let balances: Vec<_> = (0..authorities.len()).map(|i| (i as u64, 10_000_000)).collect();
 
-	pallet_balances::GenesisConfig::<Test> { balances }.assimilate_storage(&mut t).unwrap();
+	pallet_balances::GenesisConfig::<Test> { balances, ..Default::default() }.assimilate_storage(&mut t).unwrap();
 
 	let session_keys: Vec<_> = authorities
 		.iter()
@@ -216,7 +192,7 @@ pub fn new_test_ext(authorities: &[(u64, u64)]) -> sp_io::TestExternalities {
 		.map(|(i, (k, _))| (i as u64, i as u64, TestSessionKeys { setbft: k }))
 		.collect();
 
-	pallet_session::GenesisConfig::<Test> { keys: session_keys }.assimilate_storage(&mut t).unwrap();
+	pallet_session::GenesisConfig::<Test> { keys: session_keys, ..Default::default() }.assimilate_storage(&mut t).unwrap();
 
 	t.into()
 }

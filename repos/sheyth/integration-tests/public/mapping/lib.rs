@@ -37,9 +37,9 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod mapping {
-    use ink::{
+    use sheyth::{
         prelude::{
             string::String,
             vec::Vec,
@@ -48,13 +48,13 @@ mod mapping {
     };
 
     #[derive(Debug, PartialEq)]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum ContractError {
         ValueTooLarge,
     }
 
     /// A contract for testing `Mapping` functionality.
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct Mappings {
         /// Mapping from owner to number of owned token.
@@ -67,7 +67,7 @@ mod mapping {
         /// Demonstrates the usage of `Mappings::default()`
         ///
         /// Creates an empty mapping between accounts and balances.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             let balances = Mapping::default();
             let names = Mapping::default();
@@ -78,7 +78,7 @@ mod mapping {
         ///
         /// Returns the balance of a account, or `None` if the account is not in the
         /// `Mapping`.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_balance(&self) -> Option<Balance> {
             let caller = Self::env().caller();
             self.balances.get(caller)
@@ -90,7 +90,7 @@ mod mapping {
         ///
         /// Returns the size of the pre-existing balance at the specified key if any.
         /// Returns `None` if the account was not previously in the `Mapping`.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn insert_balance(&mut self, value: Balance) -> Option<u32> {
             let caller = Self::env().caller();
             self.balances.insert(caller, &value)
@@ -100,7 +100,7 @@ mod mapping {
         ///
         /// Returns the size of the pre-existing balance at the specified key if any.
         /// Returns `None` if the account was not previously in the `Mapping`.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn size_balance(&mut self) -> Option<u32> {
             let caller = Self::env().caller();
             self.balances.size(caller)
@@ -109,7 +109,7 @@ mod mapping {
         /// Demonstrates the usage of `Mapping::contains()`.
         ///
         /// Returns `true` if the account has any balance assigned to it.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn contains_balance(&self) -> bool {
             let caller = Self::env().caller();
             self.balances.contains(caller)
@@ -118,7 +118,7 @@ mod mapping {
         /// Demonstrates the usage of `Mappings::remove()`.
         ///
         /// Removes the balance entry for a given account.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn remove_balance(&mut self) {
             let caller = Self::env().caller();
             self.balances.remove(caller);
@@ -129,7 +129,7 @@ mod mapping {
         /// Returns the balance of a given account removing it from storage.
         ///
         /// Returns `None` if the account is not in the `Mapping`.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn take_balance(&mut self) -> Option<Balance> {
             let caller = Self::env().caller();
             self.balances.take(caller)
@@ -142,7 +142,7 @@ mod mapping {
         /// Returns `Ok(None)` if the account is not in the `Mapping`.
         /// Returns `Ok(Some(_))` if the account was already in the `Mapping`
         /// Returns `Err(_)` if the mapping value couldn't be encoded.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn try_insert_name(&mut self, name: String) -> Result<(), ContractError> {
             let caller = Self::env().caller();
             let mut names = match self.names.try_take(caller) {
@@ -166,7 +166,7 @@ mod mapping {
         /// Returns `Ok(None)` if the account is not in the `Mapping`.
         /// Returns `Ok(Some(_))` if the account was already in the `Mapping`
         /// Returns `Err(_)` if the mapping value couldn't be encoded.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn try_get_names(&mut self) -> Option<Result<Vec<String>, ContractError>> {
             let caller = Self::env().caller();
             self.names
@@ -178,18 +178,18 @@ mod mapping {
     #[cfg(all(test, feature = "e2e-tests"))]
     mod e2e_tests {
         use super::*;
-        use ink_e2e::ContractsBackend;
+        use sheyth_e2e::ContractsBackend;
 
         type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn insert_and_get_works<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             // given
             let mut constructor = MappingsRef::new();
             let contract = client
-                .instantiate("mapping", &ink_e2e::alice(), &mut constructor)
+                .instantiate("mapping", &sheyth_e2e::alice(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
@@ -198,7 +198,7 @@ mod mapping {
             // when
             let insert = call_builder.insert_balance(1_000);
             let size = client
-                .call(&ink_e2e::alice(), &insert)
+                .call(&sheyth_e2e::alice(), &insert)
                 .submit()
                 .await
                 .expect("Calling `insert_balance` failed")
@@ -207,7 +207,7 @@ mod mapping {
             // then
             let get = call_builder.get_balance();
             let balance = client
-                .call(&ink_e2e::alice(), &get)
+                .call(&sheyth_e2e::alice(), &get)
                 .dry_run()
                 .await?
                 .return_value();
@@ -218,14 +218,14 @@ mod mapping {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn insert_and_contains_works<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             // given
             let mut constructor = MappingsRef::new();
             let contract = client
-                .instantiate("mapping", &ink_e2e::bob(), &mut constructor)
+                .instantiate("mapping", &sheyth_e2e::bob(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
@@ -234,7 +234,7 @@ mod mapping {
             // when
             let insert = call_builder.insert_balance(1_000);
             let _ = client
-                .call(&ink_e2e::bob(), &insert)
+                .call(&sheyth_e2e::bob(), &insert)
                 .submit()
                 .await
                 .expect("Calling `insert_balance` failed")
@@ -243,7 +243,7 @@ mod mapping {
             // then
             let contains = call_builder.contains_balance();
             let is_there = client
-                .call(&ink_e2e::bob(), &contains)
+                .call(&sheyth_e2e::bob(), &contains)
                 .dry_run()
                 .await?
                 .return_value();
@@ -253,12 +253,12 @@ mod mapping {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn reinsert_works<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
             // given
             let mut constructor = MappingsRef::new();
             let contract = client
-                .instantiate("mapping", &ink_e2e::charlie(), &mut constructor)
+                .instantiate("mapping", &sheyth_e2e::charlie(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
@@ -267,7 +267,7 @@ mod mapping {
             // when
             let first_insert = call_builder.insert_balance(1_000);
             let _ = client
-                .call(&ink_e2e::charlie(), &first_insert)
+                .call(&sheyth_e2e::charlie(), &first_insert)
                 .submit()
                 .await
                 .expect("Calling `insert_balance` failed")
@@ -275,7 +275,7 @@ mod mapping {
 
             let insert = call_builder.insert_balance(10_000);
             let size = client
-                .call(&ink_e2e::charlie(), &insert)
+                .call(&sheyth_e2e::charlie(), &insert)
                 .submit()
                 .await
                 .expect("Calling `insert_balance` failed")
@@ -286,7 +286,7 @@ mod mapping {
 
             let get = call_builder.get_balance();
             let balance = client
-                .call(&ink_e2e::charlie(), &get)
+                .call(&sheyth_e2e::charlie(), &get)
                 .dry_run()
                 .await?
                 .return_value();
@@ -296,14 +296,14 @@ mod mapping {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn insert_and_remove_works<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             // given
             let mut constructor = MappingsRef::new();
             let contract = client
-                .instantiate("mapping", &ink_e2e::dave(), &mut constructor)
+                .instantiate("mapping", &sheyth_e2e::dave(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
@@ -312,7 +312,7 @@ mod mapping {
             // when
             let insert = call_builder.insert_balance(3_000);
             let _ = client
-                .call(&ink_e2e::dave(), &insert)
+                .call(&sheyth_e2e::dave(), &insert)
                 .submit()
                 .await
                 .expect("Calling `insert_balance` failed")
@@ -320,7 +320,7 @@ mod mapping {
 
             let remove = call_builder.remove_balance();
             let _ = client
-                .call(&ink_e2e::dave(), &remove)
+                .call(&sheyth_e2e::dave(), &remove)
                 .submit()
                 .await
                 .expect("Calling `remove_balance` failed");
@@ -328,7 +328,7 @@ mod mapping {
             // then
             let get = call_builder.get_balance();
             let balance = client
-                .call(&ink_e2e::dave(), &get)
+                .call(&sheyth_e2e::dave(), &get)
                 .dry_run()
                 .await?
                 .return_value();
@@ -338,14 +338,14 @@ mod mapping {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn insert_and_take_works<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             // given
             let mut constructor = MappingsRef::new();
             let contract = client
-                .instantiate("mapping", &ink_e2e::eve(), &mut constructor)
+                .instantiate("mapping", &sheyth_e2e::eve(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
@@ -354,7 +354,7 @@ mod mapping {
             // when
             let insert = call_builder.insert_balance(4_000);
             let _ = client
-                .call(&ink_e2e::eve(), &insert)
+                .call(&sheyth_e2e::eve(), &insert)
                 .submit()
                 .await
                 .expect("Calling `insert_balance` failed")
@@ -362,7 +362,7 @@ mod mapping {
 
             let take = call_builder.take_balance();
             let balance = client
-                .call(&ink_e2e::eve(), &take)
+                .call(&sheyth_e2e::eve(), &take)
                 .submit()
                 .await
                 .expect("Calling `take_balance` failed")
@@ -373,7 +373,7 @@ mod mapping {
 
             let contains = call_builder.contains_balance();
             let is_there = client
-                .call(&ink_e2e::eve(), &contains)
+                .call(&sheyth_e2e::eve(), &contains)
                 .dry_run()
                 .await?
                 .return_value();
@@ -383,30 +383,30 @@ mod mapping {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn fallible_storage_methods_work<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             // given
             let mut constructor = MappingsRef::new();
             let contract = client
-                .instantiate("mapping", &ink_e2e::ferdie(), &mut constructor)
+                .instantiate("mapping", &sheyth_e2e::ferdie(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
             let mut call_builder = contract.call_builder::<Mappings>();
 
             // when the mapping value overgrows the buffer
-            let name = ink_e2e::ferdie().public_key().to_account_id().to_string();
+            let name = sheyth_e2e::ferdie().public_key().to_account_id().to_string();
             let insert = call_builder.try_insert_name(name.clone());
             let mut names = Vec::new();
-            while let Ok(_) = client.call(&ink_e2e::ferdie(), &insert).submit().await {
+            while let Ok(_) = client.call(&sheyth_e2e::ferdie(), &insert).submit().await {
                 names.push(name.clone())
             }
 
             // then adding another one should fail gracefully
             let expected_insert_result = client
-                .call(&ink_e2e::ferdie(), &insert)
+                .call(&sheyth_e2e::ferdie(), &insert)
                 .dry_run()
                 .await?
                 .return_value();
@@ -416,7 +416,7 @@ mod mapping {
 
             // then there should be 4 entries (that's what fits into the 256kb buffer)
             let received_mapping_value = client
-                .call(&ink_e2e::ferdie(), &call_builder.try_get_names())
+                .call(&sheyth_e2e::ferdie(), &call_builder.try_get_names())
                 .dry_run()
                 .await?
                 .return_value();

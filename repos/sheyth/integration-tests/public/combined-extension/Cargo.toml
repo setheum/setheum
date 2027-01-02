@@ -11,19 +11,19 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std", "psp22_extension/std", "rand_extension/std",]
-ink-as-dependency = [ "psp22_extension/ink-as-dependency", "rand_extension/ink-as-dependency",]
+std = [ "sheyth/std", "psp22_extension/std", "rand_extension/std",]
+sheyth-as-dependency = [ "psp22_extension/sheyth-as-dependency", "rand_extension/sheyth-as-dependency",]
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false
 
 [dependencies.psp22_extension]
 path = "../psp22-extension"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]
 
 [dependencies.rand_extension]
 path = "../rand-extension"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]

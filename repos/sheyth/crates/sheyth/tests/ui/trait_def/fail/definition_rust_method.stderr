@@ -1,0 +1,5 @@
+error: missing #[sheyth(message)] or #[sheyth(constructor)] flags on sheyth! trait method
+ --> tests/ui/trait_def/fail/definition_rust_method.rs:3:5
+  |
+3 |     fn rust_method(&self);
+  |     ^^^^^^^^^^^^^^^^^^^^^^

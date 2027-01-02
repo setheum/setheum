@@ -1,0 +1,5 @@
+error: Only a single `#[sheyth(topic)]` is allowed
+ --> tests/ui/event/fail/multiple_topic_args_inline.rs:3:18
+  |
+3 |     #[sheyth(topic, topic)]
+  |                  ^^^^^

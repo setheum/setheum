@@ -52,7 +52,7 @@ use anyhow::{
     anyhow,
     Result,
 };
-use ink_env::Environment;
+use sheyth_env::Environment;
 use scale::Encode;
 use sp_weights::Weight;
 

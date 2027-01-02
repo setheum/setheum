@@ -105,12 +105,12 @@ where
 ///   with value `true` 3. an array of 32 `u8` with value `0x10`
 ///
 /// ```should_panic
-/// # use ::ink_env::{
+/// # use ::sheyth_env::{
 /// #     Environment,
 /// #     DefaultEnvironment,
 /// #     call::{build_call, Selector, ExecutionInput}
 /// # };
-/// # use ink_env::call::CallV1;
+/// # use sheyth_env::call::CallV1;
 /// # type AccountId = <DefaultEnvironment as Environment>::AccountId;
 /// # type Balance = <DefaultEnvironment as Environment>::Balance;
 /// build_call::<DefaultEnvironment>()
@@ -139,7 +139,7 @@ where
 ///   with value `true` 3. an array of 32 `u8` with value `0x10`
 ///
 /// ```should_panic
-/// # use ::ink_env::{
+/// # use ::sheyth_env::{
 /// #     Environment,
 /// #     DefaultEnvironment,
 /// #     call::{build_call, Selector, ExecutionInput, CallV1},
@@ -166,12 +166,12 @@ where
 ///           should work fine in on-chain environments.
 ///
 /// ```should_panic
-/// # use ::ink_env::{
+/// # use ::sheyth_env::{
 /// #     Environment,
 /// #     DefaultEnvironment,
 /// #     call::{build_call, Selector, ExecutionInput, utils::ReturnType, DelegateCall},
 /// # };
-/// # use ink_primitives::Clear;
+/// # use sheyth_primitives::Clear;
 /// # type AccountId = <DefaultEnvironment as Environment>::AccountId;
 /// let my_return_value: i32 = build_call::<DefaultEnvironment>()
 ///     .delegate(<DefaultEnvironment as Environment>::Hash::CLEAR_HASH)
@@ -189,7 +189,7 @@ where
 ///
 /// It is also important to note that there are certain types of errors which can happen
 /// during cross-contract calls which can be handled know as
-/// [`LangError`][`ink_primitives::LangError`].
+/// [`LangError`][`sheyth_primitives::LangError`].
 ///
 /// If you want to handle these errors use the [`CallBuilder::try_invoke`] methods instead
 /// of the [`CallBuilder::invoke`] ones.
@@ -201,12 +201,12 @@ where
 /// ## Example: Handling a `LangError`
 ///
 /// ```should_panic
-/// # use ::ink_env::{
+/// # use ::sheyth_env::{
 /// #     Environment,
 /// #     DefaultEnvironment,
 /// #     call::{build_call, Selector, ExecutionInput}
 /// # };
-/// # use ink_env::call::CallV1;
+/// # use sheyth_env::call::CallV1;
 /// # type AccountId = <DefaultEnvironment as Environment>::AccountId;
 /// # type Balance = <DefaultEnvironment as Environment>::Balance;
 /// let call_result = build_call::<DefaultEnvironment>()
@@ -218,7 +218,7 @@ where
 ///
 /// match call_result {
 ///     Ok(_) => unimplemented!(),
-///     Err(e @ ink_primitives::LangError::CouldNotReadInput) => unimplemented!(),
+///     Err(e @ sheyth_primitives::LangError::CouldNotReadInput) => unimplemented!(),
 ///     Err(_) => unimplemented!(),
 /// }
 /// ```

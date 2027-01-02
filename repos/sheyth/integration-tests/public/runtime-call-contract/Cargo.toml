@@ -13,18 +13,18 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std", "sandbox-runtime/std", "flipper-traits/std",]
-ink-as-dependency = []
+std = [ "sheyth/std", "sandbox-runtime/std", "flipper-traits/std",]
+sheyth-as-dependency = []
 
 [workspace.package]
 authors = [ "Use Ink <ink@use.ink>",]
 edition = "2021"
 homepage = "https://use.ink"
-keywords = [ "wasm", "ink", "webassembly", "blockchain", "edsl",]
+keywords = [ "wasm", "sheyth", "webassembly", "blockchain", "edsl",]
 license = "Apache-2.0 OR MIT"
 repository = "https://github.com/use-ink/ink"
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false
 
@@ -32,7 +32,7 @@ default-features = false
 path = "traits"
 default-features = false
 
-[dev-dependencies.ink_e2e]
+[dev-dependencies.sheyth_e2e]
 workspace = true
 features = [ "sandbox",]
 

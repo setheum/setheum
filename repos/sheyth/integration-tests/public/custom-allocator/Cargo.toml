@@ -11,11 +11,11 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std",]
-ink-as-dependency = []
+std = [ "sheyth/std",]
+sheyth-as-dependency = []
 e2e-tests = []
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 features = [ "no-allocator",]
 default-features = false
@@ -25,5 +25,5 @@ version = "0.2"
 default-features = false
 features = [ "global",]
 
-[dev-dependencies.ink_e2e]
+[dev-dependencies.sheyth_e2e]
 workspace = true

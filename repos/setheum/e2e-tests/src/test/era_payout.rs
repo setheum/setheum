@@ -25,7 +25,7 @@ use setheum_client::{
 		timestamp::TimestampApi,
 	},
 	utility::BlocksApi,
-	waiting::{BlockStatus, SetheumWaiting},
+	waiting::{BlockStatus, SetBFTWaiting},
 	TxStatus,
 };
 

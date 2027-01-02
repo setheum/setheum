@@ -11,23 +11,23 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std",]
-ink-as-dependency = []
+std = [ "sheyth/std",]
+sheyth-as-dependency = []
 e2e-tests = []
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false
 
 [dependencies.delegatee]
 path = "delegatee"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]
 
 [dependencies.delegatee2]
 path = "delegatee2"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]
 
-[dev-dependencies.ink_e2e]
+[dev-dependencies.sheyth_e2e]
 workspace = true

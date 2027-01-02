@@ -38,14 +38,13 @@
 use std::{path::PathBuf, sync::Arc};
 
 use contract_transcode::ContractMessageTranscoder;
-use spinit::pallet_revive::evm::H160;
 use ContractIndex::NoContracts;
 
 use crate::app_state::ContractIndex::CurrentContract;
 
 pub struct Contract {
     pub name: String,
-    pub address: H160,
+    pub address: [u8; 32],
     pub base_path: PathBuf,
     #[allow(dead_code)]
     pub transcoder: Arc<ContractMessageTranscoder>,

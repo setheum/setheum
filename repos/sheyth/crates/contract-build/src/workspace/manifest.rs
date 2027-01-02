@@ -60,8 +60,8 @@ use std::{
 use toml::value;
 
 const MANIFEST_FILE: &str = "Cargo.toml";
-const LEGACY_METADATA_PACKAGE_PATH: &str = ".ink/abi_gen";
-const METADATA_PACKAGE_PATH: &str = ".ink/metadata_gen";
+const LEGACY_METADATA_PACKAGE_PATH: &str = ".sheyth/abi_gen";
+const METADATA_PACKAGE_PATH: &str = ".sheyth/metadata_gen";
 
 /// Path to a `Cargo.toml` file
 #[derive(Clone, Debug)]
@@ -335,7 +335,7 @@ impl Manifest {
     }
 
     pub fn with_dylint(&mut self) -> Result<&mut Self> {
-        let ink_dylint = |lib_name: &str| {
+        let sheyth_dylint = |lib_name: &str| {
             let mut map = value::Table::new();
             map.insert("git".into(), crate::linting::GIT_URL.into());
             map.insert("rev".into(), crate::linting::GIT_REV.into());
@@ -363,7 +363,7 @@ impl Manifest {
             .or_insert(value::Value::Array(Default::default()))
             .as_array_mut()
             .context("workspace.metadata.dylint.libraries section should be an array")?
-            .extend(vec![ink_dylint("mandatory"), ink_dylint("extra")]);
+            .extend(vec![sheyth_dylint("mandatory"), sheyth_dylint("extra")]);
 
         Ok(self)
     }
@@ -459,14 +459,14 @@ impl Manifest {
                 .as_str()
                 .ok_or_else(|| anyhow::anyhow!("[package] name should be a string"))?;
 
-            let ink_crate = self
+            let sheyth_crate = self
                 .toml
                 .get("dependencies")
                 .ok_or_else(|| anyhow::anyhow!("[dependencies] section not found"))?
-                .get("ink")
-                .ok_or_else(|| anyhow::anyhow!("ink dependency not found"))?
+                .get("sheyth")
+                .ok_or_else(|| anyhow::anyhow!("sheyth dependency not found"))?
                 .as_table()
-                .ok_or_else(|| anyhow::anyhow!("ink dependency should be a table"))?;
+                .ok_or_else(|| anyhow::anyhow!("sheyth dependency should be a table"))?;
 
             let features = self
                 .toml
@@ -478,7 +478,7 @@ impl Manifest {
             metadata::generate_package(
                 dir,
                 contract_package_name,
-                ink_crate.clone(),
+                sheyth_crate.clone(),
                 features,
             )?;
         }

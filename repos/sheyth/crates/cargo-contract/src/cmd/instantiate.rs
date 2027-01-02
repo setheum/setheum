@@ -73,7 +73,7 @@ use contract_extrinsics::{
     InstantiateExecResult,
     TokenMetadata,
 };
-use ink_env::Environment;
+use sheyth_env::Environment;
 use serde::Serialize;
 use sp_core::Bytes;
 use std::{
@@ -172,10 +172,10 @@ impl InstantiateCommand {
             .map(|b| parse_balance(&b, &token_metadata))
             .transpose()
             .map_err(|e| {
-                anyhow::anyhow!("Failed to parse storage_deposit_limit option: {}", e)
+                anyhow::anyhow!("Failed to parse storage_deposit_limit option: {e}")
             })?;
         let value = parse_balance(&self.value, &token_metadata)
-            .map_err(|e| anyhow::anyhow!("Failed to parse value option: {}", e))?;
+            .map_err(|e| anyhow::anyhow!("Failed to parse value option: {e}"))?;
         let extrinsic_opts = ExtrinsicOptsBuilder::new(signer)
             .file(self.extrinsic_cli_opts.file.clone())
             .manifest_path(self.extrinsic_cli_opts.manifest_path.clone())

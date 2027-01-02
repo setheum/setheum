@@ -46,7 +46,7 @@ use std::fmt::{
     Formatter,
 };
 
-use ink_env::Environment;
+use sheyth_env::Environment;
 use scale::Decode;
 use std::option::Option;
 use subxt::{
@@ -388,7 +388,7 @@ struct DepositAccount<AccountId> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ink_env::DefaultEnvironment;
+    use sheyth_env::DefaultEnvironment;
     use scale::Encode;
     use scale_info::{
         IntoPortable,

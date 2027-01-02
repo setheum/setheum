@@ -43,9 +43,9 @@ use wasmparser::{
     Payload,
 };
 
-/// Marker inserted by the ink! codegen for an error which can't
+/// Marker inserted by the sheyth! codegen for an error which can't
 /// be checked at compile time.
-const INK_ENFORCE_ERR: &str = "__ink_enforce_error_";
+const SHEYTH_ENFORCE_ERR: &str = "__sheyth_enforce_error_";
 
 /// Errors which may occur when forwarding a call is not allowed.
 ///
@@ -57,15 +57,15 @@ const INK_ENFORCE_ERR: &str = "__ink_enforce_error_";
 ///
 /// # Important Note
 ///
-/// This is a copy of the equivalent type in ink!, which currently resides
+/// This is a copy of the equivalent type in sheyth!, which currently resides
 /// [here](https://github.com/use-ink/ink/blob/master/crates/lang/codegen/src/generator/cross_calling.rs).
-/// This type must be compatible with the ink! version in order to decode
+/// This type must be compatible with the sheyth! version in order to decode
 /// the error encoded in the marker.
 #[derive(scale::Encode, scale::Decode)]
 pub enum EnforcedErrors {
     /// The below error represents calling a `&mut self` message in a context that
     /// only allows for `&self` messages. This may happen under certain circumstances
-    /// when ink! trait implementations are involved with long-hand calling notation.
+    /// when sheyth! trait implementations are involved with long-hand calling notation.
     #[codec(index = 1)]
     CannotCallTraitMessage {
         /// The trait that defines the called message.
@@ -74,7 +74,7 @@ pub enum EnforcedErrors {
         message_ident: String,
         /// The selector of the called message.
         message_selector: [u8; 4],
-        /// Is `true` if the `self` receiver of the ink! message is `&mut self`.
+        /// Is `true` if the `self` receiver of the sheyth! message is `&mut self`.
         message_mut: bool,
     },
     /// The below error represents calling a constructor in a context that does
@@ -97,7 +97,7 @@ pub enum EnforcedErrors {
 ///
 /// The checks currently fall into two categories:
 /// - Known bugs for which we want to recommend a solution.
-/// - Markers inserted by the ink! codegen for errors which can't be checked at compile
+/// - Markers inserted by the sheyth! codegen for errors which can't be checked at compile
 ///   time.
 pub fn validate_import_section(module: &[u8]) -> Result<()> {
     let import_section = Parser::new(0).parse_all(module).find_map(|payload| {
@@ -130,7 +130,7 @@ pub fn validate_import_section(module: &[u8]) -> Result<()> {
                     This will disable safe math operations, but unfortunately we are currently not \n\
                     aware of a better workaround until the bug in the compiler is fixed.",
                 ));
-            } else if field.starts_with(INK_ENFORCE_ERR) {
+            } else if field.starts_with(SHEYTH_ENFORCE_ERR) {
                 errs.push(parse_linker_error(field));
             }
 
@@ -168,16 +168,16 @@ fn check_import(module: &str, field: &str) -> Result<(), String> {
     }
 }
 
-/// Extracts the ink! linker error marker from the `field`, parses it, and
+/// Extracts the sheyth! linker error marker from the `field`, parses it, and
 /// returns a human readable error message for it.
 fn parse_linker_error(field: &str) -> String {
     let encoded = field
-        .strip_prefix(INK_ENFORCE_ERR)
+        .strip_prefix(SHEYTH_ENFORCE_ERR)
         .expect("error marker must exist as prefix");
     let hex = serde_hex::from_hex(encoded).expect("decoding hex failed");
     let decoded = <EnforcedErrors as scale::Decode>::decode(&mut &hex[..]).expect(
         "The `EnforcedError` object could not be decoded. The probable\
-        cause is a mismatch between the ink! definition of the type and the\
+        cause is a mismatch between the sheyth! definition of the type and the\
         local `cargo-contract` definition.",
     );
 
@@ -194,7 +194,7 @@ fn parse_linker_error(field: &str) -> String {
             };
             format!(
                 "An error was found while compiling the contract:\n\
-                The ink! message `{}::{}` with the selector `{}` contains an invalid trait call.\n\n\
+                The sheyth! message `{}::{}` with the selector `{}` contains an invalid trait call.\n\n\
                 Please check if the receiver of the function to call is consistent\n\
                 with the scope in which it is called. The receiver is `{}`.",
                 trait_ident,
@@ -210,7 +210,7 @@ fn parse_linker_error(field: &str) -> String {
         } => {
             format!(
                 "An error was found while compiling the contract:\n\
-                The ink! constructor `{}::{}` with the selector `{}` contains an invalid trait call.\n\
+                The sheyth! constructor `{}::{}` with the selector `{}` contains an invalid trait call.\n\
                 Constructor never need to be forwarded, please check if this is the case.",
                 trait_ident,
                 constructor_ident,
@@ -250,12 +250,12 @@ mod tests {
     }
 
     #[test]
-    fn must_catch_ink_enforce_error_marker_message() {
+    fn must_catch_sheyth_enforce_error_marker_message() {
         // given
         let contract = r#"
             (module
                 (type (;0;) (func))
-                (import "env" "__ink_enforce_error_0x0110466c697010666c6970aa97cade01" (func $__ink_enforce_error_0x0110466c697010666c6970aa97cade01 (type 0)))
+                (import "env" "__sheyth_enforce_error_0x0110466c697010666c6970aa97cade01" (func $__sheyth_enforce_error_0x0110466c697010666c6970aa97cade01 (type 0)))
             )"#;
         let module = create_module(contract);
 
@@ -266,18 +266,18 @@ mod tests {
         assert!(res.is_err());
         let err = res.unwrap_err().to_string();
         assert!(err.contains(
-            "The ink! message `Flip::flip` with the selector `0xaa97cade` contains an invalid trait call."
+            "The sheyth! message `Flip::flip` with the selector `0xaa97cade` contains an invalid trait call."
         ));
         assert!(err.contains("The receiver is `&mut self`.",));
     }
 
     #[test]
-    fn must_catch_ink_enforce_error_marker_constructor() {
+    fn must_catch_sheyth_enforce_error_marker_constructor() {
         // given
         let contract = r#"
             (module
                 (type (;0;) (func))
-                (import "env" "__ink_enforce_error_0x0210466c69700c6e657740d75d74" (func $__ink_enforce_error_0x0210466c69700c6e657740d75d74 (type 0)))
+                (import "env" "__sheyth_enforce_error_0x0210466c69700c6e657740d75d74" (func $__sheyth_enforce_error_0x0210466c69700c6e657740d75d74 (type 0)))
             )"#;
         let module = create_module(contract);
 
@@ -287,7 +287,7 @@ mod tests {
         // then
         assert!(res.is_err());
         assert!(res.unwrap_err().to_string().contains(
-            "The ink! constructor `Flip::new` with the selector `0x40d75d74` contains an invalid trait call."
+            "The sheyth! constructor `Flip::new` with the selector `0x40d75d74` contains an invalid trait call."
         ));
     }
 

@@ -1,3 +1,4 @@
+#![allow(warnings)]
 // بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
 
@@ -61,8 +62,8 @@
 
 /// The capacity of the static buffer.
 /// Usually set to 16 kB.
-/// Can be modified by setting `INK_STATIC_BUFFER_SIZE` environmental variable.
-#[const_env::from_env("INK_STATIC_BUFFER_SIZE")]
+/// Can be modified by setting `SHEYTH_STATIC_BUFFER_SIZE` environmental variable.
+#[const_env::from_env("SHEYTH_STATIC_BUFFER_SIZE")]
 pub const BUFFER_SIZE: usize = 16384;
 
 #[cfg(all(not(feature = "std"), target_arch = "wasm32"))]
@@ -86,7 +87,7 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
                 core::hint::unreachable_unchecked();
             }
         } else {
-            core::compile_error!("ink! only supports wasm32 and riscv32");
+            core::compile_error!("sheyth! only supports wasm32 and riscv32");
         }
     }
 }
@@ -94,7 +95,7 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
 // This extern crate definition is required since otherwise rustc
 // is not recognizing its allocator and panic handler definitions.
 #[cfg(not(any(feature = "std", feature = "no-allocator")))]
-extern crate ink_allocator;
+extern crate sheyth_allocator;
 
 mod api;
 mod arithmetic;
@@ -147,15 +148,15 @@ pub use self::{
         NoChainExtension,
     },
 };
-use ink_primitives::Clear;
+use sheyth_primitives::Clear;
 
 cfg_if::cfg_if! {
-    if #[cfg(any(feature = "ink-debug", feature = "std"))] {
+    if #[cfg(any(feature = "sheyth-debug", feature = "std"))] {
         /// Required by the `debug_print*` macros below, because there is no guarantee that
-        /// contracts will have a direct `ink_prelude` dependency. In the future we could introduce
-        /// an "umbrella" crate containing all the `ink!` crates which could also host these macros.
+        /// contracts will have a direct `sheyth_prelude` dependency. In the future we could introduce
+        /// an "umbrella" crate containing all the `sheyth!` crates which could also host these macros.
         #[doc(hidden)]
-        pub use ink_prelude::format;
+        pub use sheyth_prelude::format;
 
         /// Appends a formatted string to the `debug_message` buffer if message recording is
         /// enabled in the contracts pallet and if the call is performed via RPC (**not** via an
@@ -189,13 +190,13 @@ cfg_if::cfg_if! {
         }
     } else {
         #[macro_export]
-        /// Debug messages disabled. Enable the `ink-debug` feature for contract debugging.
+        /// Debug messages disabled. Enable the `sheyth-debug` feature for contract debugging.
         macro_rules! debug_print {
             ($($arg:tt)*) => ();
         }
 
         #[macro_export]
-        /// Debug messages disabled. Enable the `ink-debug` feature for contract debugging.
+        /// Debug messages disabled. Enable the `sheyth-debug` feature for contract debugging.
         macro_rules! debug_println {
             () => ();
             ($($arg:tt)*) => ();

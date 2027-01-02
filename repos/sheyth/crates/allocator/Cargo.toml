@@ -1,5 +1,5 @@
 [package]
-name = "ink_allocator"
+name = "sheyth_allocator"
 version.workspace = true
 authors = ["Use Ink <ink@use.ink>"]
 edition.workspace = true
@@ -9,7 +9,7 @@ readme = "README.md"
 repository.workspace = true
 documentation = "https://docs.rs/ink_allocator/"
 homepage.workspace = true
-description = "[ink!] Bindings to the Wasm heap memory allocator."
+description = "[sheyth!] Bindings to the Wasm heap memory allocator."
 keywords.workspace = true
 categories.workspace = true
 include = ["Cargo.toml", "src/**/*.rs", "README.md", "LICENSE"]
@@ -24,5 +24,5 @@ quickcheck_macros = { workspace = true }
 [features]
 default = [ "std" ]
 std = []
-ink-fuzz-tests = [ "std" ]
+sheyth-fuzz-tests = [ "std" ]
 no-allocator = []

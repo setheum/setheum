@@ -30,15 +30,12 @@ use setheum_client::{
 	pallets::{
 		author::AuthorRpc,
 		balances::{BalanceApi, BalanceUserApi, BalanceUserBatchExtApi},
-		elections::ElectionsSudoApi,
 		session::SessionUserApi,
 		staking::{StakingApi, StakingUserApi},
 	},
-	primitives::CommitteeSeats,
 	waiting::{BlockStatus, WaitingExt},
 	AccountId, AsConnection, KeyPair, Pair, SignedConnection, SignedConnectionApi, TxStatus,
 };
-use subxt::utils::Static;
 
 use crate::{
 	accounts::{account_ids_from_keys, accounts_seeds_to_keys, get_validators_seeds},
@@ -123,17 +120,6 @@ pub async fn staking_new_validator() -> anyhow::Result<()> {
 	// it's essential since keys from rotate_keys() needs to be run against that node
 	let root_connection = config.create_root_connection().await;
 
-	root_connection
-		.change_validators(
-			Some(account_ids_from_keys(&validator_accounts)),
-			Some(vec![]),
-			Some(CommitteeSeats { reserved_seats: 4, non_reserved_seats: 0, non_reserved_finality_seats: 0 }),
-			TxStatus::InBlock,
-		)
-		.await?;
-
-	root_connection.wait_for_n_sessions(2, BlockStatus::Best).await;
-
 	// to cover tx fees as we need a bit more than VALIDATOR_STAKE
 	root_connection
 		.transfer_keep_alive(stash_account.clone(), MIN_VALIDATOR_BOND + 2 * TOKEN, TxStatus::InBlock)
@@ -157,7 +143,7 @@ pub async fn staking_new_validator() -> anyhow::Result<()> {
 	assert_eq!(
 		ledger,
 		StakingLedger {
-			stash: Static(stash_account.clone()),
+			stash: stash_account.clone(),
 			total: MIN_VALIDATOR_BOND,
 			active: MIN_VALIDATOR_BOND,
 			unlocking: BoundedVec(vec![]),
@@ -166,15 +152,6 @@ pub async fn staking_new_validator() -> anyhow::Result<()> {
 	);
 
 	validator_accounts.push(stash);
-	root_connection
-		.change_validators(
-			Some(account_ids_from_keys(&validator_accounts)),
-			Some(vec![]),
-			Some(CommitteeSeats { reserved_seats: 5, non_reserved_seats: 0, non_reserved_finality_seats: 0 }),
-			TxStatus::InBlock,
-		)
-		.await?;
-	root_connection.wait_for_n_sessions(2, BlockStatus::Best).await;
 	root_connection.wait_for_n_eras(2, BlockStatus::Best).await;
 	let current_era = root_connection.get_current_era(None).await;
 	info!("Era {} started, claiming rewards for era {}", current_era, current_era - 1);

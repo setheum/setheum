@@ -1,0 +1,83 @@
+error: encountered invalid identifier starting with __sheyth_
+ --> tests/ui/contract/fail/module-use-forbidden-idents.rs:2:5
+  |
+2 | mod __sheyth_contract {
+  |     ^^^^^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+ --> tests/ui/contract/fail/module-use-forbidden-idents.rs:4:16
+  |
+4 |     pub struct __sheyth_Contract {}
+  |                ^^^^^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+ --> tests/ui/contract/fail/module-use-forbidden-idents.rs:6:11
+  |
+6 |     const __sheyth_CONST: () = ();
+  |           ^^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+ --> tests/ui/contract/fail/module-use-forbidden-idents.rs:7:12
+  |
+7 |     static __sheyth_STATIC: () = ();
+  |            ^^^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+ --> tests/ui/contract/fail/module-use-forbidden-idents.rs:8:10
+  |
+8 |     type __sheyth_Type = ();
+  |          ^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+  --> tests/ui/contract/fail/module-use-forbidden-idents.rs:10:10
+   |
+10 |     impl __sheyth_Contract {
+   |          ^^^^^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+  --> tests/ui/contract/fail/module-use-forbidden-idents.rs:12:16
+   |
+12 |         pub fn __sheyth_constructor(__sheyth_input: __sheyth_Type) -> Self {
+   |                ^^^^^^^^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+  --> tests/ui/contract/fail/module-use-forbidden-idents.rs:12:34
+   |
+12 |         pub fn __sheyth_constructor(__sheyth_input: __sheyth_Type) -> Self {
+   |                                  ^^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+  --> tests/ui/contract/fail/module-use-forbidden-idents.rs:12:47
+   |
+12 |         pub fn __sheyth_constructor(__sheyth_input: __sheyth_Type) -> Self {
+   |                                               ^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+  --> tests/ui/contract/fail/module-use-forbidden-idents.rs:17:16
+   |
+17 |         pub fn __sheyth_message(&self, __sheyth_input: __sheyth_Type) -> __sheyth_Type {
+   |                ^^^^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+  --> tests/ui/contract/fail/module-use-forbidden-idents.rs:17:37
+   |
+17 |         pub fn __sheyth_message(&self, __sheyth_input: __sheyth_Type) -> __sheyth_Type {
+   |                                     ^^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+  --> tests/ui/contract/fail/module-use-forbidden-idents.rs:17:50
+   |
+17 |         pub fn __sheyth_message(&self, __sheyth_input: __sheyth_Type) -> __sheyth_Type {
+   |                                                  ^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+  --> tests/ui/contract/fail/module-use-forbidden-idents.rs:17:65
+   |
+17 |         pub fn __sheyth_message(&self, __sheyth_input: __sheyth_Type) -> __sheyth_Type {
+   |                                                                 ^^^^^^^^^^
+
+error: encountered invalid identifier starting with __sheyth_
+  --> tests/ui/contract/fail/module-use-forbidden-idents.rs:18:17
+   |
+18 |             let __sheyth_first = ();
+   |                 ^^^^^^^^^^^

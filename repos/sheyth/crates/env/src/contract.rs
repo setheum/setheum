@@ -40,31 +40,31 @@ pub trait ContractEnv {
     type Env: crate::Environment;
 }
 
-/// Refers to the generated ink! smart contract reference type.
+/// Refers to the generated sheyth! smart contract reference type.
 ///
 /// # Note
 ///
-/// Given an ink! storage struct with identifier `Contract` the ink! codegen produces
-/// the ink! root type `Contract` and the ink! reference type `ContractRef`.
+/// Given an sheyth! storage struct with identifier `Contract` the sheyth! codegen produces
+/// the sheyth! root type `Contract` and the sheyth! reference type `ContractRef`.
 ///
 /// This trait exists so that users can avoid using a generated identifier to refer to
-/// the generated reference type of the ink! smart contract.
+/// the generated reference type of the sheyth! smart contract.
 ///
 /// # Usage
 ///
 /// ```
-/// #[ink::contract]
+/// #[sheyth::contract]
 /// pub mod contract {
-///     #[ink(storage)]
+///     #[sheyth(storage)]
 ///     pub struct Contract {}
 ///
 ///     impl Contract {
-///         #[ink(constructor)]
+///         #[sheyth(constructor)]
 ///         pub fn constructor() -> Self {
 ///             Self {}
 ///         }
 ///
-///         #[ink(message)]
+///         #[sheyth(message)]
 ///         pub fn message(&self) {}
 ///     }
 /// }
@@ -73,8 +73,8 @@ pub trait ContractEnv {
 ///     Contract,
 ///     ContractRef,
 /// };
-/// # use ink::codegen::utils::IsSameType;
-/// # use ink::env::ContractReference;
+/// # use sheyth::codegen::utils::IsSameType;
+/// # use sheyth::env::ContractReference;
 ///
 /// // The following line only compiles successfully if both
 /// // `ContractReference` and `<Contract as ContractReference>::Type`

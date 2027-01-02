@@ -63,7 +63,7 @@ use anyhow::{
     Result,
 };
 use contract_transcode::Value;
-use ink_env::Environment;
+use sheyth_env::Environment;
 use serde::Serialize;
 
 use scale::{

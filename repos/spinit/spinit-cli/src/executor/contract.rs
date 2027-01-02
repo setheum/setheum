@@ -67,7 +67,7 @@ fn build_result(app_state: &mut AppState) -> Result<String, BuildError> {
 
     contract_build::execute(args)
         .map_err(|err| BuildError::BuildFailed { err })?
-        .dest_binary
+        .dest_wasm
         .ok_or(BuildError::WasmNotGenerated)?
         .canonicalize()
         .map_err(|err| BuildError::InvalidDestPath { err })
@@ -106,7 +106,7 @@ pub fn deploy(
     let metadata_path = app_state
         .ui_state
         .cwd
-        .join(format!("target/ink/{contract_name}.json"));
+        .join(format!("target/sheyth/{contract_name}.json"));
 
     let Ok(transcoder) = ContractMessageTranscoder::load(metadata_path) else {
         app_state.print_error("Failed to create transcoder from metadata file.");
@@ -119,7 +119,6 @@ pub fn deploy(
         &constructor,
         args.as_slice(),
         salt,
-        None,
         &transcoder,
     ) {
         Ok(address) => {
@@ -134,7 +133,7 @@ pub fn deploy(
         Err(err) => app_state.print_error(&format!("Failed to deploy contract\n{err}")),
     }
 
-    if let Some(info) = app_state.session.record().deploy_results().last() {
+    if let Some(info) = app_state.session.record().deploy_returns().last() {
         app_state.print(&format_contract_action(info));
     }
 }
@@ -148,19 +147,19 @@ pub fn call(app_state: &mut AppState, message: String, args: Vec<String>) {
     let address = contract.address;
     match app_state
         .session
-        .call_with_address::<_, ()>(address, &message, &args, None)
+        .call_with_address::<()>(address, &message, &args)
     {
-        Ok(result) => app_state.print(&format!("Result: {:?}", result)),
+        Ok(result) => app_state.print(&format!("Result: {result:?}")),
         Err(err) => app_state.print_error(&format!("Failed to call contract\n{err}")),
     };
 
-    if let Some(info) = app_state.session.record().call_results().last() {
+    if let Some(info) = app_state.session.record().call_returns().last() {
         app_state.print(&format_contract_action(info))
     }
 }
 
 fn find_contract_blob(cwd: &Path) -> Option<(String, PathBuf)> {
-    let Ok(entries) = fs::read_dir(cwd.join("target/ink")) else {
+    let Ok(entries) = fs::read_dir(cwd.join("target/sheyth")) else {
         return None;
     };
     let file = entries

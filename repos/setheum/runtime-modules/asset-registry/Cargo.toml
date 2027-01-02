@@ -20,7 +20,7 @@ primitives = { workspace = true , default-features = false }
 xcm = { workspace = true , default-features = false }
 
 module-support = { workspace = true , default-features = false }
-module-traits = { workspace = true , default-features = false }
+module-traits = { workspace = true , default-features = false, features = [ "xcm",] }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["std"] , default-features = false }

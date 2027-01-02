@@ -1,3 +1,4 @@
+#![allow(warnings)]
 // بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
 
@@ -46,7 +47,7 @@
 //! # use url::Url;
 //! # use serde_json::{Map, Value};
 //!
-//! let language = SourceLanguage::new(Language::Ink, Version::new(2, 1, 0));
+//! let language = SourceLanguage::new(Language::Sheyth, Version::new(2, 1, 0));
 //! let compiler =
 //!     SourceCompiler::new(Compiler::RustC, Version::parse("1.46.0-nightly").unwrap());
 //! let wasm = SourceWasm::new(vec![0u8]);
@@ -171,11 +172,11 @@ impl ContractMetadata {
         ))
     }
 
-    /// Checks whether the contract's ink! version is compatible with the cargo-contract
+    /// Checks whether the contract's sheyth! version is compatible with the cargo-contract
     /// binary
-    pub fn check_ink_compatibility(&self) -> Result<()> {
-        if let Language::Ink = self.source.language.language {
-            compatibility::check_contract_ink_compatibility(
+    pub fn check_sheyth_compatibility(&self) -> Result<()> {
+        if let Language::Sheyth = self.source.language.language {
+            compatibility::check_contract_sheyth_compatibility(
                 &self.source.language.version,
                 None,
             )?;
@@ -234,7 +235,7 @@ pub struct Source {
 }
 
 impl Source {
-    /// Constructs a new InkProjectSource.
+    /// Constructs a new SheythProjectSource.
     pub fn new(
         wasm: Option<SourceWasm>,
         hash: CodeHash,
@@ -355,7 +356,7 @@ impl FromStr for SourceLanguage {
 /// The language in which the smart contract is written.
 #[derive(Clone, Debug)]
 pub enum Language {
-    Ink,
+    Sheyth,
     Solidity,
     AssemblyScript,
 }
@@ -363,7 +364,7 @@ pub enum Language {
 impl Display for Language {
     fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
         match self {
-            Self::Ink => write!(f, "ink!"),
+            Self::Sheyth => write!(f, "sheyth!"),
             Self::Solidity => write!(f, "Solidity"),
             Self::AssemblyScript => write!(f, "AssemblyScript"),
         }
@@ -375,7 +376,7 @@ impl FromStr for Language {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
-            "ink!" => Ok(Self::Ink),
+            "sheyth!" => Ok(Self::Sheyth),
             "Solidity" => Ok(Self::Solidity),
             "AssemblyScript" => Ok(Self::AssemblyScript),
             _ => Err(format!("Invalid language '{s}'")),
@@ -732,7 +733,7 @@ mod tests {
 
     #[test]
     fn json_with_optional_fields() {
-        let language = SourceLanguage::new(Language::Ink, Version::new(2, 1, 0));
+        let language = SourceLanguage::new(Language::Sheyth, Version::new(2, 1, 0));
         let compiler = SourceCompiler::new(
             Compiler::RustC,
             Version::parse("1.46.0-nightly").unwrap(),
@@ -804,7 +805,7 @@ mod tests {
             {
                 "source": {
                     "hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
-                    "language": "ink! 2.1.0",
+                    "language": "sheyth! 2.1.0",
                     "compiler": "rustc 1.46.0-nightly",
                     "wasm": "0x000102",
                     "build_info": {
@@ -846,7 +847,7 @@ mod tests {
 
     #[test]
     fn json_excludes_optional_fields() {
-        let language = SourceLanguage::new(Language::Ink, Version::new(2, 1, 0));
+        let language = SourceLanguage::new(Language::Sheyth, Version::new(2, 1, 0));
         let compiler = SourceCompiler::new(
             Compiler::RustC,
             Version::parse("1.46.0-nightly").unwrap(),
@@ -884,7 +885,7 @@ mod tests {
                 "image": serde_json::Value::Null,
                 "source": {
                     "hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
-                    "language": "ink! 2.1.0",
+                    "language": "sheyth! 2.1.0",
                     "compiler": "rustc 1.46.0-nightly"
                 },
                 // these fields are part of the flattened raw json for the contract ABI
@@ -899,7 +900,7 @@ mod tests {
 
     #[test]
     fn decoding_works() {
-        let language = SourceLanguage::new(Language::Ink, Version::new(2, 1, 0));
+        let language = SourceLanguage::new(Language::Sheyth, Version::new(2, 1, 0));
         let compiler = SourceCompiler::new(
             Compiler::RustC,
             Version::parse("1.46.0-nightly").unwrap(),

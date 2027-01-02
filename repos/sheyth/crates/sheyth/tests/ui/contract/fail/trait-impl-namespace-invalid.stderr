@@ -1,0 +1,9 @@
+error: namespace sheyth! property is not allowed on sheyth! trait implementation blocks
+  --> tests/ui/contract/fail/trait-impl-namespace-invalid.rs:21:5
+   |
+21 | /     #[sheyth(namespace = "namespace")]
+22 | |     impl TraitDefinition for Contract {
+23 | |         #[sheyth(message)]
+24 | |         fn message(&self) {}
+25 | |     }
+   | |_____^

@@ -42,27 +42,27 @@ pub use flipper::{
     FlipperRef,
 };
 
-#[ink::contract]
+#[sheyth::contract]
 mod flipper {
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Flipper {
         value: bool,
     }
 
     impl Flipper {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(init_value: bool) -> Self {
             Self { value: init_value }
         }
     }
 
     impl flipper_traits::Flip for Flipper {
-        #[ink(message)]
+        #[sheyth(message)]
         fn flip(&mut self) {
             self.value = !self.value;
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         fn get(&self) -> bool {
             self.value
         }

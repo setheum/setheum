@@ -54,12 +54,9 @@ use polkadot_parachain_primitives::primitives::Sibling;
 use sp_runtime::testing::H256;
 use sp_runtime::traits::{BlakeTwo256, IdentityLookup};
 use sp_runtime::{AccountId32, BuildStorage};
-use xcm::latest::{Asset, BodyId, Junction, Location, NetworkId};
-
-use xcm::prelude::{Concrete, Fungible, GeneralKey, Parachain, X1, X3};
+use xcm::latest::prelude::*;
 
 use module_bridge_traits::{AssetTypeIdentifier, Bridge, TransactorForwarder};
-use xcm::v3::Weight;
 use xcm_builder::{
 	AccountId32Aliases, CurrencyAdapter, FungiblesAdapter, IsConcrete, NoChecking, ParentIsPreset,
 	SiblingParachainConvertsVia,
@@ -114,6 +111,13 @@ impl frame_system::Config for Runtime {
 	type SS58Prefix = ();
 	type OnSetCode = ();
 	type MaxConsumers = ConstU32<2>;
+	type RuntimeTask = ();
+	type ExtensionsWeightInfo = ();
+	type SingleBlockMigrations = ();
+	type MultiBlockMigrator = ();
+	type PreInherents = ();
+	type PostInherents = ();
+	type PostTransactions = ();
 }
 
 parameter_types! {
@@ -132,7 +136,8 @@ impl pallet_balances::Config for Runtime {
 	type ReserveIdentifier = [u8; 8];
 	type FreezeIdentifier = ();
 	type RuntimeHoldReason = ();
-	type MaxHolds = ConstU32<1>;
+	type RuntimeFreezeReason = ();
+	type DoneSlashHandler = ();
 	type MaxFreezes = ConstU32<1>;
 }
 
@@ -166,6 +171,7 @@ impl pallet_assets::Config for Runtime {
 	type StringLimit = AssetsStringLimit;
 	type RemoveItemsLimit = ConstU32<1000>;
 	type Freezer = ();
+	type Holder = ();
 	type Extra = ();
 	type CallbackHandle = ();
 	type WeightInfo = pallet_assets::weights::SubstrateWeight<Runtime>;
@@ -205,6 +211,7 @@ pub fn new_test_ext() -> sp_io::TestExternalities {
 
 	pallet_balances::GenesisConfig::<Runtime> {
 		balances: vec![(ALICE, ENDOWED_BALANCE), (ASSET_OWNER, ENDOWED_BALANCE)],
+		dev_accounts: None,
 	}
 	.assimilate_storage(&mut t)
 	.unwrap();
@@ -231,15 +238,11 @@ parameter_types! {
 	pub UsdtAssetId: AssetId = 1;
 	pub UsdtLocation: Location = Location::new(
 		1,
-		X3(
-			Parachain(2005),
-			slice_to_generalkey(b"sygma"),
-			slice_to_generalkey(b"usdt"),
-		),
+		[Parachain(2005), slice_to_generalkey(b"sygma"), slice_to_generalkey(b"usdt"), ],
 	);
 	pub CheckingAccount: AccountId32 = AccountId32::new([102u8; 32]);
 
-	pub const RelayNetwork: NetworkId = NetworkId::Rococo;
+	pub const RelayNetwork: NetworkId = NetworkId::Polkadot;
 }
 
 pub type CurrencyTransactor = CurrencyAdapter<
@@ -280,7 +283,7 @@ pub struct SimpleForeignAssetConverter(PhantomData<()>);
 impl MatchesFungibles<AssetId, Balance> for SimpleForeignAssetConverter {
 	fn matches_fungibles(a: &Asset) -> result::Result<(AssetId, Balance), ExecutionError> {
 		match (&a.fun, &a.id) {
-			(Fungible(ref amount), Concrete(ref id)) => {
+			(Fungible(amount), AssetId(id)) => {
 				if id == &UsdtLocation::get() {
 					Ok((UsdtAssetId::get(), *amount))
 				} else {
@@ -300,11 +303,11 @@ impl<T: Get<ParaId>> AssetTypeIdentifier for NativeAssetTypeIdentifier<T> {
 	fn is_native_asset(asset: &Asset) -> bool {
 		// currently there are two multilocations are considered as native asset:
 		// 1. integrated parachain native asset(Location::here())
-		// 2. other parachain native asset(Location::new(1, X1(Parachain(T::get().into()))))
-		let native_locations = [Location::here(), Location::new(1, X1(Parachain(T::get().into())))];
+		// 2. other parachain native asset(Location::new(1, [Parachain(T::get().into())]))
+		let native_locations = [Location::here(), Location::new(1, [Parachain(T::get().into())])];
 
 		match (&asset.id, &asset.fun) {
-			(Concrete(ref id), Fungible(_)) => native_locations.contains(id),
+			(AssetId(id), Fungible(_)) => native_locations.contains(id),
 			_ => false,
 		}
 	}

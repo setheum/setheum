@@ -36,7 +36,7 @@
 // SOFTWARE.
 
 use if_chain::if_chain;
-use ink_linting_utils::{
+use sheyth_linting_utils::{
     clippy::{
         diagnostics::span_lint_hir_and_then,
         match_any_def_paths,
@@ -99,17 +99,17 @@ use std::collections::{
 
 declare_lint! {
     /// ## What it does
-    /// Looks for strict equalities with balance in ink! contracts.
+    /// Looks for strict equalities with balance in sheyth! contracts.
     ///
     /// ## Why is this bad?
     /// The problem with strict balance equality is that it is always possible to forcibly send
     /// tokens to a contract. For example, using
-    /// [`terminate_contract`](https://use-ink.github.io/ink/ink_env/fn.terminate_contract.html).
+    /// [`terminate_contract`](https://use-ink.github.io/sheyth/ink_env/fn.terminate_contract.html).
     /// In such a case, the condition involving the contract balance will work incorrectly, what
     /// may lead to security issues, including DoS attacks and draining contract's gas.
     ///
     /// ## Known problems
-    /// There are many ways to implement balance comparison in ink! contracts. This lint is not
+    /// There are many ways to implement balance comparison in sheyth! contracts. This lint is not
     /// trying to be exhaustive. Instead, it addresses the most common cases that may occur in
     /// real-world contracts and focuses on precision and lack of false positives.
     ///
@@ -118,10 +118,10 @@ declare_lint! {
     /// terminated:
     ///
     /// ```rust
-    /// #[ink::contract]
+    /// #[sheyth::contract]
     /// pub mod attacker {
     ///   // ...
-    ///   #[ink(message)]
+    ///   #[sheyth(message)]
     ///   pub fn attack(&mut self, target: &AccountId) {
     ///       self.env().terminate_contract(target);
     ///   }
@@ -132,10 +132,10 @@ declare_lint! {
     /// the attacker:
     ///
     /// ```rust
-    /// #[ink::contract]
+    /// #[sheyth::contract]
     /// pub mod target {
     ///   // ...
-    ///   #[ink(message)]
+    ///   #[sheyth(message)]
     ///   pub fn do_something(&mut self) {
     ///       if self.env().balance() != 100 { // Bad: Strict balance equality
     ///           // ... some logic
@@ -148,10 +148,10 @@ declare_lint! {
     /// balance:
     ///
     /// ```rust
-    /// #[ink::contract]
+    /// #[sheyth::contract]
     /// pub mod target {
     ///   // ...
-    ///   #[ink(message)]
+    ///   #[sheyth(message)]
     ///   pub fn do_something(&mut self) {
     ///       if self.env().balance() < 100 { // Good: Non-strict equality
     ///           // ... some logic
@@ -359,7 +359,7 @@ impl Visitor<'_> for TransferFunction<'_, '_> {
                 if let Some((fn_def_id, _)) = func.const_fn_def();
                 if match_def_path(self.cx,
                                   fn_def_id,
-                                  &["ink", "env_access", "EnvAccess", "balance"]);
+                                  &["sheyth", "env_access", "EnvAccess", "balance"]);
                 then {
                     // Handle `self.env().balance()` calls
                     self.state.insert(destination.local);

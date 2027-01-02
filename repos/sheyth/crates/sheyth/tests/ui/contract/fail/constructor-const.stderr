@@ -1,0 +1,5 @@
+error: sheyth! constructors must not be const
+ --> tests/ui/contract/fail/constructor-const.rs:8:13
+  |
+8 |         pub const fn constructor() -> Self {
+  |             ^^^^^

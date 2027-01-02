@@ -10,7 +10,7 @@ repository = "https://github.com/use-ink/cargo-contract"
 documentation = "https://docs.rs/contract-extrinsics"
 homepage = "https://www.substrate.io/"
 description = "Library defining extrinsics for smart contracts on substrate"
-keywords = [ "wasm", "ink", "webassembly", "blockchain", "edsl",]
+keywords = [ "wasm", "sheyth", "webassembly", "blockchain", "edsl",]
 include = [ "Cargo.toml", "*.rs", "LICENSE",]
 
 [dependencies]
@@ -51,7 +51,7 @@ default-features = false
 
 [dependencies.itertools]
 workspace = true
-default-features = false
+features = [ "use_std",]
 
 [dependencies.tracing]
 workspace = true
@@ -98,13 +98,15 @@ workspace = true
 [dependencies.hex]
 workspace = true
 
-[dependencies.ink_metadata]
+[dependencies.sheyth_metadata]
 workspace = true
+features = [ "std",]
 
-[dependencies.ink_env]
+[dependencies.sheyth_env]
 workspace = true
+features = [ "std",]
 
-[dev-dependencies.ink]
+[dev-dependencies.sheyth]
 workspace = true
 
 [dev-dependencies.tracing-subscriber]

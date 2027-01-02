@@ -37,13 +37,13 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-pub type TyAlias1 = ink::prelude::vec::Vec<i32>;
+pub type TyAlias1 = sheyth::prelude::vec::Vec<i32>;
 pub type TyAlias2 = TyAlias1;
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod non_fallible_api {
     use crate::TyAlias2;
-    use ink::{
+    use sheyth::{
         prelude::{
             string::String,
             vec::Vec,
@@ -55,7 +55,7 @@ pub mod non_fallible_api {
         },
     };
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct NonFallibleAPI {
         map_1: Mapping<String, String>,
         map_2: Mapping<i32, TyAlias2>,
@@ -65,7 +65,7 @@ pub mod non_fallible_api {
     }
 
     impl NonFallibleAPI {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {
                 map_1: Mapping::new(),
@@ -78,7 +78,7 @@ pub mod non_fallible_api {
 
         // Raise warnings when using non-fallible API with argument which encoded size is
         // statically unknown.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn non_fallible_not_statically_known(&mut self, a: String, b: String) {
             // Mapping
             let _ = self.map_1.insert(a.clone(), &b);

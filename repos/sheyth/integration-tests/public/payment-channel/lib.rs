@@ -37,13 +37,13 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod payment_channel {
 
     /// Struct for storing the payment channel details.
     /// The creator of the contract, i.e the `sender`, can deposit funds to the payment
     /// channel while deploying the contract.
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct PaymentChannel {
         /// The `AccountId` of the sender of the payment channel.
         sender: AccountId,
@@ -62,7 +62,7 @@ mod payment_channel {
 
     /// Errors that can occur upon calling this contract.
     #[derive(Debug, PartialEq, Eq)]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum Error {
         /// Returned if caller is not the `sender` while required to.
         CallerIsNotSender,
@@ -86,7 +86,7 @@ mod payment_channel {
     pub type Result<T> = core::result::Result<T, Error>;
 
     /// Emitted when the sender starts closing the channel.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct SenderCloseStarted {
         expiration: Timestamp,
         close_duration: Timestamp,
@@ -101,7 +101,7 @@ mod payment_channel {
         /// never expire. `sender` can call `start_sender_close` to override
         /// this. `sender` will be able to claim the remaining balance by calling
         /// `claim_timeout` after `expiration` has passed.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(recipient: AccountId, close_duration: Timestamp) -> Self {
             Self {
                 sender: Self::env().caller(),
@@ -115,7 +115,7 @@ mod payment_channel {
         /// The `recipient` can close the payment channel anytime. The specified
         /// `amount` will be sent to the `recipient` and the remainder will go
         /// back to the `sender`.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn close(&mut self, amount: Balance, signature: [u8; 65]) -> Result<()> {
             self.close_inner(amount, signature)?;
             self.env().terminate_contract(self.sender);
@@ -150,7 +150,7 @@ mod payment_channel {
         /// sender will be able to call `claim_timeout` to claim the remaining funds
         /// and the channel will be terminated. This emits an event that the recipient can
         /// listen to in order to withdraw the funds before the `expiration`.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn start_sender_close(&mut self) -> Result<()> {
             if self.env().caller() != self.sender {
                 return Err(Error::CallerIsNotSender)
@@ -172,7 +172,7 @@ mod payment_channel {
         /// If the timeout is reached (`current_time >= expiration`) without the
         /// recipient closing the channel, then the remaining balance is released
         /// back to the `sender`.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn claim_timeout(&mut self) -> Result<()> {
             match self.expiration {
                 Some(expiration) => {
@@ -191,7 +191,7 @@ mod payment_channel {
         }
 
         /// The `recipient` can withdraw the funds from the channel at any time.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn withdraw(&mut self, amount: Balance, signature: [u8; 65]) -> Result<()> {
             if self.env().caller() != self.recipient {
                 return Err(Error::CallerIsNotRecipient)
@@ -220,58 +220,58 @@ mod payment_channel {
         }
 
         /// Returns the `sender` of the contract.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_sender(&self) -> AccountId {
             self.sender
         }
 
         /// Returns the `recipient` of the contract.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_recipient(&self) -> AccountId {
             self.recipient
         }
 
         /// Returns the `expiration` of the contract.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_expiration(&self) -> Option<Timestamp> {
             self.expiration
         }
 
         /// Returns the `withdrawn` amount of the contract.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_withdrawn(&self) -> Balance {
             self.withdrawn
         }
 
         /// Returns the `close_duration` of the contract.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_close_duration(&self) -> Timestamp {
             self.close_duration
         }
 
         /// Returns the `balance` of the contract.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_balance(&self) -> Balance {
             self.env().balance()
         }
     }
 
-    #[ink(impl)]
+    #[sheyth(impl)]
     impl PaymentChannel {
         fn is_signature_valid(&self, amount: Balance, signature: [u8; 65]) -> bool {
             let encodable = (self.env().account_id(), amount);
             let mut message =
-                <ink::env::hash::Sha2x256 as ink::env::hash::HashOutput>::Type::default();
-            ink::env::hash_encoded::<ink::env::hash::Sha2x256, _>(
+                <sheyth::env::hash::Sha2x256 as sheyth::env::hash::HashOutput>::Type::default();
+            sheyth::env::hash_encoded::<sheyth::env::hash::Sha2x256, _>(
                 &encodable,
                 &mut message,
             );
 
             let mut pub_key = [0; 33];
-            ink::env::ecdsa_recover(&signature, &message, &mut pub_key)
+            sheyth::env::ecdsa_recover(&signature, &message, &mut pub_key)
                 .unwrap_or_else(|err| panic!("recover failed: {err:?}"));
             let mut signature_account_id = [0; 32];
-            <ink::env::hash::Blake2x256 as ink::env::hash::CryptoHash>::hash(
+            <sheyth::env::hash::Blake2x256 as sheyth::env::hash::CryptoHash>::hash(
                 &pub_key,
                 &mut signature_account_id,
             );
@@ -291,27 +291,27 @@ mod payment_channel {
         };
 
         fn default_accounts(
-        ) -> ink::env::test::DefaultAccounts<ink::env::DefaultEnvironment> {
-            ink::env::test::default_accounts::<ink::env::DefaultEnvironment>()
+        ) -> sheyth::env::test::DefaultAccounts<sheyth::env::DefaultEnvironment> {
+            sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>()
         }
 
         fn set_next_caller(caller: AccountId) {
-            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(caller);
+            sheyth::env::test::set_caller::<sheyth::env::DefaultEnvironment>(caller);
         }
 
         fn set_account_balance(account: AccountId, balance: Balance) {
-            ink::env::test::set_account_balance::<ink::env::DefaultEnvironment>(
+            sheyth::env::test::set_account_balance::<sheyth::env::DefaultEnvironment>(
                 account, balance,
             );
         }
 
         fn get_account_balance(account: AccountId) -> Balance {
-            ink::env::test::get_account_balance::<ink::env::DefaultEnvironment>(account)
+            sheyth::env::test::get_account_balance::<sheyth::env::DefaultEnvironment>(account)
                 .expect("Cannot get account balance")
         }
 
         fn advance_block() {
-            ink::env::test::advance_block::<ink::env::DefaultEnvironment>();
+            sheyth::env::test::advance_block::<sheyth::env::DefaultEnvironment>();
         }
 
         fn get_current_time() -> Timestamp {
@@ -334,7 +334,7 @@ mod payment_channel {
                 .try_into()
                 .expect("slice with incorrect length");
             let mut account_id = [0; 32];
-            <ink::env::hash::Blake2x256 as ink::env::hash::CryptoHash>::hash(
+            <sheyth::env::hash::Blake2x256 as sheyth::env::hash::CryptoHash>::hash(
                 &compressed_pub_key,
                 &mut account_id,
             );
@@ -344,15 +344,15 @@ mod payment_channel {
         fn contract_id() -> AccountId {
             let accounts = default_accounts();
             let contract_id = accounts.charlie;
-            ink::env::test::set_callee::<ink::env::DefaultEnvironment>(contract_id);
+            sheyth::env::test::set_callee::<sheyth::env::DefaultEnvironment>(contract_id);
             contract_id
         }
 
         fn sign(contract_id: AccountId, amount: Balance) -> [u8; 65] {
             let encodable = (contract_id, amount);
             let mut hash =
-                <ink::env::hash::Sha2x256 as ink::env::hash::HashOutput>::Type::default(); // 256-bit buffer
-            ink::env::hash_encoded::<ink::env::hash::Sha2x256, _>(&encodable, &mut hash);
+                <sheyth::env::hash::Sha2x256 as sheyth::env::hash::HashOutput>::Type::default(); // 256-bit buffer
+            sheyth::env::hash_encoded::<sheyth::env::hash::Sha2x256, _>(&encodable, &mut hash);
 
             // Use Dan's seed
             // `subkey inspect //Dan --scheme Ecdsa --output-type json | jq .secretSeed`
@@ -365,7 +365,7 @@ mod payment_channel {
             signature.0
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn test_deposit() {
             // given
             let accounts = default_accounts();
@@ -388,7 +388,7 @@ mod payment_channel {
             assert_eq!(payment_channel.get_balance(), mock_deposit_value);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn test_close() {
             // given
             let accounts = default_accounts();
@@ -410,7 +410,7 @@ mod payment_channel {
 
             // then
             let should_close = move || payment_channel.close(amount, signature).unwrap();
-            ink::env::test::assert_contract_termination::<ink::env::DefaultEnvironment, _>(
+            sheyth::env::test::assert_contract_termination::<sheyth::env::DefaultEnvironment, _>(
                 should_close,
                 accounts.alice,
                 amount,
@@ -418,7 +418,7 @@ mod payment_channel {
             assert_eq!(get_account_balance(dan), initial_balance + amount);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn close_fails_invalid_signature() {
             // given
             let accounts = default_accounts();
@@ -445,7 +445,7 @@ mod payment_channel {
             assert_eq!(res.unwrap_err(), Error::InvalidSignature,);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn test_withdraw() {
             // given
             let accounts = default_accounts();
@@ -474,7 +474,7 @@ mod payment_channel {
             assert_eq!(get_account_balance(dan), initial_balance + amount);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn withdraw_fails_invalid_signature() {
             // given
             let accounts = default_accounts();
@@ -501,7 +501,7 @@ mod payment_channel {
             assert_eq!(res.unwrap_err(), Error::InvalidSignature,);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn test_start_sender_close() {
             // given
             let accounts = default_accounts();
@@ -527,7 +527,7 @@ mod payment_channel {
             assert!(now > payment_channel.get_expiration().unwrap());
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn test_claim_timeout() {
             // given
             let accounts = default_accounts();
@@ -550,7 +550,7 @@ mod payment_channel {
 
             // then
             let should_close = move || payment_channel.claim_timeout().unwrap();
-            ink::env::test::assert_contract_termination::<ink::env::DefaultEnvironment, _>(
+            sheyth::env::test::assert_contract_termination::<sheyth::env::DefaultEnvironment, _>(
                 should_close,
                 accounts.alice,
                 mock_deposit_value,
@@ -561,7 +561,7 @@ mod payment_channel {
             );
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn test_getters() {
             // given
             let accounts = default_accounts();

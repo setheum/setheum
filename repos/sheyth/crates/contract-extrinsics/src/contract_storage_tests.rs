@@ -41,7 +41,7 @@ use crate::contract_storage::{
 };
 use contract_transcode::ContractMessageTranscoder;
 
-use ink::{
+use sheyth::{
     metadata::{
         layout::{
             Layout::{
@@ -53,7 +53,7 @@ use ink::{
         },
         ConstructorSpec,
         ContractSpec,
-        InkProject,
+        SheythProject,
         LangError,
         MessageSpec,
         ReturnTypeSpec,
@@ -89,7 +89,7 @@ fn contract_default_spec() -> ContractSpec {
             .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
                 ConstructorResult<()>,
             >(
-                "ink_primitives::ConstructorResult"
+                "sheyth_primitives::ConstructorResult"
             )))
             .docs(Vec::new())
             .done()])
@@ -101,14 +101,14 @@ fn contract_default_spec() -> ContractSpec {
             .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
                 MessageResult<()>,
             >(
-                "ink_primitives::MessageResult"
+                "sheyth_primitives::MessageResult"
             )))
             .default(true)
             .done()])
         .events(Vec::new())
         .lang_error(TypeSpec::with_name_segs::<LangError, _>(
             ::core::iter::Iterator::map(
-                ::core::iter::IntoIterator::into_iter(["ink", "LangError"]),
+                ::core::iter::IntoIterator::into_iter(["sheyth", "LangError"]),
                 ::core::convert::AsRef::as_ref,
             ),
         ))
@@ -139,7 +139,7 @@ fn storage_decode_simple_type_works() {
     )
     .into();
 
-    let metadata = InkProject::new(storage_layout, contract_default_spec());
+    let metadata = SheythProject::new(storage_layout, contract_default_spec());
     let decoder = ContractMessageTranscoder::new(metadata);
 
     let key = [BASE_KEY_RAW.to_vec(), root_key_encoded].concat();
@@ -174,7 +174,7 @@ fn storage_decode_lazy_type_works() {
     )
     .into();
 
-    let metadata = InkProject::new(storage_layout, contract_default_spec());
+    let metadata = SheythProject::new(storage_layout, contract_default_spec());
     let decoder = ContractMessageTranscoder::new(metadata);
 
     let key = [BASE_KEY_RAW.to_vec(), root_key_encoded.clone()].concat();
@@ -220,7 +220,7 @@ fn storage_decode_mapping_type_works() {
     )
     .into();
 
-    let metadata = InkProject::new(storage_layout, contract_default_spec());
+    let metadata = SheythProject::new(storage_layout, contract_default_spec());
     let decoder = ContractMessageTranscoder::new(metadata);
 
     let value = Data { a: Mapping::new() };

@@ -86,7 +86,7 @@ mod benchmarks {
 	#[benchmark]
 	fn pause_bridge() {
 		let dest_domain_id: DomainID = 0;
-		let dest_chain_id: ChainID = U256::from(1);
+		let dest_chain_id: ChainID = U256::from(1).into();
 		Bridge::<T>::register_domain(SystemOrigin::Root.into(), dest_domain_id, dest_chain_id).unwrap();
 
 		#[extrinsic_call]
@@ -98,7 +98,7 @@ mod benchmarks {
 	#[benchmark]
 	fn unpause_bridge() {
 		let dest_domain_id: DomainID = 0;
-		let dest_chain_id: ChainID = U256::from(1);
+		let dest_chain_id: ChainID = U256::from(1).into();
 		Bridge::<T>::register_domain(SystemOrigin::Root.into(), dest_domain_id, dest_chain_id).unwrap();
 		Bridge::<T>::pause_bridge(SystemOrigin::Root.into(), dest_domain_id).unwrap();
 
@@ -121,7 +121,7 @@ mod benchmarks {
 	#[benchmark]
 	fn register_domain() {
 		let dest_domain_id: DomainID = 0;
-		let dest_chain_id: ChainID = U256::from(1);
+		let dest_chain_id: ChainID = U256::from(1).into();
 
 		#[extrinsic_call]
 		register_domain(SystemOrigin::Root, dest_domain_id, dest_chain_id);
@@ -132,7 +132,7 @@ mod benchmarks {
 	#[benchmark]
 	fn unregister_domain() {
 		let dest_domain_id: DomainID = 0;
-		let dest_chain_id: ChainID = U256::from(1);
+		let dest_chain_id: ChainID = U256::from(1).into();
 
 		Bridge::<T>::register_domain(SystemOrigin::Root.into(), dest_domain_id, dest_chain_id).unwrap();
 
@@ -149,7 +149,7 @@ mod benchmarks {
 		let native_location: Location = Location::here();
 
 		let dest_domain_id: DomainID = 1;
-		let dest_chain_id: ChainID = U256::from(1);
+		let dest_chain_id: ChainID = U256::from(1).into();
 		let test_mpc_addr: MpcAddress = MpcAddress([1u8; 20]);
 		let fee = 1_000_000_000_000u128; // 1 with 12 decimals
 		let amount = 200_000_000_000_000u128; // 200 with 12 decimals
@@ -193,7 +193,7 @@ mod benchmarks {
 	#[benchmark]
 	fn retry() {
 		let dest_domain_id: DomainID = 1;
-		let dest_chain_id: ChainID = U256::from(1);
+		let dest_chain_id: ChainID = U256::from(1).into();
 		let test_mpc_addr: MpcAddress = MpcAddress([1u8; 20]);
 
 		Bridge::<T>::register_domain(SystemOrigin::Root.into(), dest_domain_id, dest_chain_id).unwrap();

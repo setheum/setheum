@@ -36,7 +36,7 @@
 // SOFTWARE.
 
 use super::arithmetic::AtLeast32BitUnsigned;
-use ink_primitives::{
+use sheyth_primitives::{
     AccountId,
     Clear,
     Hash,
@@ -101,12 +101,12 @@ impl FromLittleEndian for u128 {
 /// A trait to enforce that a type should be an [`Environment::AccountId`].
 ///
 /// If you have an [`Environment`] which uses an [`Environment::AccountId`] type other
-/// than the ink! provided [`AccountId`](https://docs.rs/ink_primitives/latest/ink_primitives/struct.AccountId.html)
+/// than the sheyth! provided [`AccountId`](https://docs.rs/ink_primitives/latest/ink_primitives/struct.AccountId.html)
 /// you will need to implement this trait for your [`Environment::AccountId`] concrete
 /// type.
 pub trait AccountIdGuard {}
 
-/// The ink! provided [`AccountId`](https://docs.rs/ink_primitives/latest/ink_primitives/struct.AccountId.html)
+/// The sheyth! provided [`AccountId`](https://docs.rs/ink_primitives/latest/ink_primitives/struct.AccountId.html)
 /// used in the [`DefaultEnvironment`].
 impl AccountIdGuard for AccountId {}
 
@@ -120,7 +120,7 @@ cfg_if::cfg_if! {
     }
 }
 
-/// The environmental types usable by contracts defined with ink!.
+/// The environmental types usable by contracts defined with sheyth!.
 pub trait Environment: Clone {
     /// The maximum number of supported event topics provided by the runtime.
     ///
@@ -189,11 +189,11 @@ pub trait Environment: Clone {
 
     /// The chain extension for the environment.
     ///
-    /// This is a type that is defined through the `#[ink::chain_extension]` procedural
+    /// This is a type that is defined through the `#[sheyth::chain_extension]` procedural
     /// macro. For more information about usage and definition click
     /// [this][chain_extension] link.
     ///
-    /// [chain_extension]: https://use-ink.github.io/ink/ink/attr.chain_extension.html
+    /// [chain_extension]: https://use-ink.github.io/sheyth/sheyth/attr.chain_extension.html
     type ChainExtension;
 }
 

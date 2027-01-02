@@ -1,3 +1,4 @@
+#![allow(warnings)]
 // بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
 
@@ -67,8 +68,8 @@ type SynResult<T> = Result<T, syn::Error>;
 /// will be executed during compile time.
 ///
 /// Contracts to be built:
-///  - current cargo package if contains a `ink-as-dependency` feature
-///  - all dependencies declared in the `Cargo.toml` file with the `ink-as-dependency` feature
+///  - current cargo package if contains a `sheyth-as-dependency` feature
+///  - all dependencies declared in the `Cargo.toml` file with the `sheyth-as-dependency` feature
 ///    enabled (works with non-local packages as well).
 ///
 /// ## Compilation features
@@ -76,13 +77,13 @@ type SynResult<T> = Result<T, syn::Error>;
 /// 1. The root contract package (if any) is assumed to be built without any features.
 ///
 /// 2. All contract dependencies will be built with a union of all features enabled on that package (through potentially
-///    different configurations or dependency paths), **excluding** `ink-as-dependency` and `std` features.
+///    different configurations or dependency paths), **excluding** `sheyth-as-dependency` and `std` features.
 ///
 /// # Creating a session object
 ///
 /// The macro will also create a new mutable session object and pass it to the decorated function by value. You can
 /// configure which sandbox should be used (by specifying a path to a type implementing
-/// `ink_sandbox::Sandbox` trait. Thus, your testcase function should accept a single argument:
+/// `sheyth_sandbox::Sandbox` trait. Thus, your testcase function should accept a single argument:
 /// `mut session: Session<_>`.
 ///
 /// By default, the macro will use `spinit::minimal::MinimalSandbox`.

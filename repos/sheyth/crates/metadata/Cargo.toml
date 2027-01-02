@@ -1,15 +1,15 @@
 [package]
-name = "ink_metadata"
+name = "sheyth_metadata"
 authors = [ "Use Ink <ink@use.ink>",]
 license = "Apache-2.0 OR MIT"
 readme = "README.md"
 documentation = "https://docs.rs/ink_metadata/"
-description = "[ink!] Metadata definitions for ink! smart contracts."
+description = "[sheyth!] Metadata definitions for sheyth! smart contracts."
 include = [ "Cargo.toml", "src/**/*.rs", "README.md", "LICENSE",]
 
 [features]
 default = [ "derive", "std",]
-std = [ "ink_prelude/std", "ink_primitives/std", "scale-info/std", "serde/std", "scale/std", "derive_more/std",]
+std = [ "sheyth_prelude/std", "sheyth_primitives/std", "scale-info/std", "serde/std", "scale/std", "derive_more/std",]
 derive = []
 
 [package.version]
@@ -30,10 +30,10 @@ workspace = true
 [package.categories]
 workspace = true
 
-[dependencies.ink_prelude]
+[dependencies.sheyth_prelude]
 workspace = true
 
-[dependencies.ink_primitives]
+[dependencies.sheyth_primitives]
 workspace = true
 
 [dependencies.serde]

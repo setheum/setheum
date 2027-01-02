@@ -68,7 +68,7 @@ Cargo workspace root `Cargo.toml` includes all members. Go workspace (`go.work`)
 - JS tests: `mise run test:js` (uses `bun test`).
 - Bridge Rust: `cargo test -p bridge-relayer -p bridge-core`
 - Bridge Go: `go test repos/bridge/...`
-- Sheyth: `cargo test -p ink --all-features`
+- Sheyth: `cargo test -p sheyth --all-features`
 - E2E tests: standalone crate at `repos/setheum/e2e-tests/` (setheum-e2e-client).
 - Runtime integration tests: `repos/setheum/runtime/tests/`.
 

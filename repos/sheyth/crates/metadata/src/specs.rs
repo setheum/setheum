@@ -640,7 +640,7 @@ pub struct MessageSpec<F: Form = MetaForm> {
     /// The label of the message.
     ///
     /// In case of trait provided messages and constructors the prefix
-    /// by convention in ink! is the label of the trait.
+    /// by convention in sheyth! is the label of the trait.
     label: F::String,
     /// The selector hash of the message.
     selector: Selector,
@@ -730,7 +730,7 @@ where
     /// Returns the label of the message.
     ///
     /// In case of trait provided messages and constructors the prefix
-    /// by convention in ink! is the label of the trait.
+    /// by convention in sheyth! is the label of the trait.
     pub fn label(&self) -> &F::String {
         &self.label
     }
@@ -1168,7 +1168,7 @@ impl Selector {
 /// however, it will miss the potentially important information that it
 /// is being used through a type alias named `Foo`.
 ///
-/// In ink! we currently experience this problem with environmental types
+/// In sheyth! we currently experience this problem with environmental types
 /// such as the `Balance` type that is just a type alias to `u128` in the
 /// default setup. Even though it would be useful for third party tools
 /// such as the Polkadot UI to know that we are handling with `Balance`
@@ -1279,7 +1279,7 @@ impl TypeSpec {
     ///
     /// Example:
     /// ```no_run
-    /// # use ink_metadata::{TypeSpec, ReturnTypeSpec};
+    /// # use sheyth_metadata::{TypeSpec, ReturnTypeSpec};
     /// ReturnTypeSpec::new(TypeSpec::of_type::<i32>()); // return type of `i32`
     /// ```
     pub fn of_type<T>() -> Self
@@ -1469,7 +1469,7 @@ where
     /// # Examples
     ///
     /// ```no_run
-    /// # use ink_metadata::{TypeSpec, ReturnTypeSpec};
+    /// # use sheyth_metadata::{TypeSpec, ReturnTypeSpec};
     /// <ReturnTypeSpec<scale_info::form::MetaForm>>::new(TypeSpec::default()); // no return type;
     /// ```
     pub fn new<T>(ty: T) -> Self

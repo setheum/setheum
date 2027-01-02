@@ -215,7 +215,7 @@ impl EventTopicsAmount for state::NoRemainingTopics {
 /// Implemented by event types to guide the event topic serialization using the topics
 /// builder.
 ///
-/// Normally this trait should be implemented automatically via `#[derive(ink::Event)`.
+/// Normally this trait should be implemented automatically via `#[derive(sheyth::Event)`.
 pub trait Event: scale::Encode {
     /// Type state indicating how many event topics are to be expected by the topics
     /// builder.
@@ -225,7 +225,7 @@ pub trait Event: scale::Encode {
     ///
     /// It can be automatically calculated or manually specified.
     ///
-    /// Usually this is calculated using the `#[derive(ink::Event)]` derive, which by
+    /// Usually this is calculated using the `#[derive(sheyth::Event)]` derive, which by
     /// default calculates this as `blake2b("Event(field1_type,field2_type)"`
     const SIGNATURE_TOPIC: core::option::Option<[u8; 32]>;
 

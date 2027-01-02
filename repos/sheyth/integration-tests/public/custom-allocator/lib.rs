@@ -45,14 +45,14 @@
 #[global_allocator]
 static ALLOC: dlmalloc::GlobalDlmalloc = dlmalloc::GlobalDlmalloc;
 
-#[ink::contract]
+#[sheyth::contract]
 mod custom_allocator {
-    use ink::prelude::{
+    use sheyth::prelude::{
         vec,
         vec::Vec,
     };
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct CustomAllocator {
         /// Stores a single `bool` value on the storage.
         ///
@@ -66,7 +66,7 @@ mod custom_allocator {
 
     impl CustomAllocator {
         /// Constructor that initializes the `bool` value to the given `init_value`.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(init_value: bool) -> Self {
             Self {
                 value: vec![init_value],
@@ -74,7 +74,7 @@ mod custom_allocator {
         }
 
         /// Creates a new flipper smart contract initialized to `false`.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn default() -> Self {
             Self::new(Default::default())
         }
@@ -82,13 +82,13 @@ mod custom_allocator {
         /// A message that can be called on instantiated contracts.
         /// This one flips the value of the stored `bool` from `true`
         /// to `false` and vice versa.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn flip(&mut self) {
             self.value[0] = !self.value[0];
         }
 
         /// Simply returns the current value of our `bool`.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get(&self) -> bool {
             self.value[0]
         }
@@ -98,13 +98,13 @@ mod custom_allocator {
     mod tests {
         use super::*;
 
-        #[ink::test]
+        #[sheyth::test]
         fn default_works() {
             let custom_allocator = CustomAllocator::default();
             assert!(!custom_allocator.get());
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn it_works() {
             let mut custom_allocator = CustomAllocator::new(false);
             assert!(!custom_allocator.get());
@@ -116,20 +116,20 @@ mod custom_allocator {
     #[cfg(all(test, feature = "e2e-tests"))]
     mod e2e_tests {
         use super::*;
-        use ink_e2e::ContractsBackend;
+        use sheyth_e2e::ContractsBackend;
 
         type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
         /// We test that we can upload and instantiate the contract using its default
         /// constructor.
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn default_works<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
             // Given
             let mut constructor = CustomAllocatorRef::default();
 
             // When
             let contract = client
-                .instantiate("custom_allocator", &ink_e2e::alice(), &mut constructor)
+                .instantiate("custom_allocator", &sheyth_e2e::alice(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
@@ -137,7 +137,7 @@ mod custom_allocator {
 
             // Then
             let get = call_builder.get();
-            let get_result = client.call(&ink_e2e::alice(), &get).dry_run().await?;
+            let get_result = client.call(&sheyth_e2e::alice(), &get).dry_run().await?;
             assert!(matches!(get_result.return_value(), false));
 
             Ok(())
@@ -145,32 +145,32 @@ mod custom_allocator {
 
         /// We test that we can read and write a value from the on-chain contract
         /// contract.
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn it_works<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
             // Given
             let mut constructor = CustomAllocatorRef::new(false);
             let contract = client
-                .instantiate("custom_allocator", &ink_e2e::bob(), &mut constructor)
+                .instantiate("custom_allocator", &sheyth_e2e::bob(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
             let mut call_builder = contract.call_builder::<CustomAllocator>();
 
             let get = call_builder.get();
-            let get_result = client.call(&ink_e2e::bob(), &get).dry_run().await?;
+            let get_result = client.call(&sheyth_e2e::bob(), &get).dry_run().await?;
             assert!(matches!(get_result.return_value(), false));
 
             // When
             let flip = call_builder.flip();
             let _flip_result = client
-                .call(&ink_e2e::bob(), &flip)
+                .call(&sheyth_e2e::bob(), &flip)
                 .submit()
                 .await
                 .expect("flip failed");
 
             // Then
             let get = call_builder.get();
-            let get_result = client.call(&ink_e2e::bob(), &get).dry_run().await?;
+            let get_result = client.call(&sheyth_e2e::bob(), &get).dry_run().await?;
             assert!(matches!(get_result.return_value(), true));
 
             Ok(())

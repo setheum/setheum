@@ -11,23 +11,23 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std", "constructors_return_value/std", "integration_flipper/std",]
-ink-as-dependency = []
+std = [ "sheyth/std", "constructors_return_value/std", "integration_flipper/std",]
+sheyth-as-dependency = []
 e2e-tests = []
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false
 
 [dependencies.constructors_return_value]
 path = "../constructors-return-value"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]
 
 [dependencies.integration_flipper]
 path = "../integration-flipper"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]
 
-[dev-dependencies.ink_e2e]
+[dev-dependencies.sheyth_e2e]
 workspace = true

@@ -1,0 +1,22 @@
+error: encountered multiple sheyth! storage structs, expected exactly one
+  --> tests/ui/contract/fail/module-multiple-storages.rs:2:1
+   |
+2  | / mod contract {
+3  | |     #[sheyth(storage)]
+4  | |     pub struct Contract {}
+...  |
+27 | |     }
+28 | | }
+   | |_^
+
+error: sheyth! storage struct here
+ --> tests/ui/contract/fail/module-multiple-storages.rs:4:5
+  |
+4 |     pub struct Contract {}
+  |     ^^^^^^^^^^^^^^^^^^^^^^
+
+error: sheyth! storage struct here
+  --> tests/ui/contract/fail/module-multiple-storages.rs:17:5
+   |
+17 |     pub struct Contract2 {}
+   |     ^^^^^^^^^^^^^^^^^^^^^^^

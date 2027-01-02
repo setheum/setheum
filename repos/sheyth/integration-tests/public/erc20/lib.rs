@@ -37,12 +37,12 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod erc20 {
-    use ink::storage::Mapping;
+    use sheyth::storage::Mapping;
 
     /// A simple ERC-20 contract.
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct Erc20 {
         /// Total token supply.
@@ -55,29 +55,29 @@ mod erc20 {
     }
 
     /// Event emitted when a token transfer occurs.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Transfer {
-        #[ink(topic)]
+        #[sheyth(topic)]
         from: Option<AccountId>,
-        #[ink(topic)]
+        #[sheyth(topic)]
         to: Option<AccountId>,
         value: Balance,
     }
 
     /// Event emitted when an approval occurs that `spender` is allowed to withdraw
     /// up to the amount of `value` tokens from `owner`.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Approval {
-        #[ink(topic)]
+        #[sheyth(topic)]
         owner: AccountId,
-        #[ink(topic)]
+        #[sheyth(topic)]
         spender: AccountId,
         value: Balance,
     }
 
     /// The ERC-20 error types.
     #[derive(Debug, PartialEq, Eq)]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum Error {
         /// Returned if not enough balance to fulfill a request is available.
         InsufficientBalance,
@@ -90,7 +90,7 @@ mod erc20 {
 
     impl Erc20 {
         /// Creates a new ERC-20 contract with the specified initial supply.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(total_supply: Balance) -> Self {
             let mut balances = Mapping::default();
             let caller = Self::env().caller();
@@ -108,7 +108,7 @@ mod erc20 {
         }
 
         /// Returns the total token supply.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn total_supply(&self) -> Balance {
             self.total_supply
         }
@@ -116,7 +116,7 @@ mod erc20 {
         /// Returns the account balance for the specified `owner`.
         ///
         /// Returns `0` if the account is non-existent.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn balance_of(&self, owner: AccountId) -> Balance {
             self.balance_of_impl(&owner)
         }
@@ -137,7 +137,7 @@ mod erc20 {
         /// Returns the amount which `spender` is still allowed to withdraw from `owner`.
         ///
         /// Returns `0` if no allowance has been set.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn allowance(&self, owner: AccountId, spender: AccountId) -> Balance {
             self.allowance_impl(&owner, &spender)
         }
@@ -163,7 +163,7 @@ mod erc20 {
         ///
         /// Returns `InsufficientBalance` error if there are not enough tokens on
         /// the caller's account balance.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn transfer(&mut self, to: AccountId, value: Balance) -> Result<()> {
             let from = self.env().caller();
             self.transfer_from_to(&from, &to, value)
@@ -176,7 +176,7 @@ mod erc20 {
         /// `value`.
         ///
         /// An `Approval` event is emitted.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn approve(&mut self, spender: AccountId, value: Balance) -> Result<()> {
             let owner = self.env().caller();
             self.allowances.insert((&owner, &spender), &value);
@@ -202,7 +202,7 @@ mod erc20 {
         ///
         /// Returns `InsufficientBalance` error if there are not enough tokens on
         /// the account balance of `from`.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn transfer_from(
             &mut self,
             from: AccountId,
@@ -259,19 +259,19 @@ mod erc20 {
     mod tests {
         use super::*;
 
-        use ink::primitives::{
+        use sheyth::primitives::{
             Clear,
             Hash,
         };
 
         fn assert_transfer_event(
-            event: &ink::env::test::EmittedEvent,
+            event: &sheyth::env::test::EmittedEvent,
             expected_from: Option<AccountId>,
             expected_to: Option<AccountId>,
             expected_value: Balance,
         ) {
             let decoded_event =
-                <Transfer as ink::scale::Decode>::decode(&mut &event.data[..])
+                <Transfer as sheyth::scale::Decode>::decode(&mut &event.data[..])
                     .expect("encountered invalid contract event data buffer");
             let Transfer { from, to, value } = decoded_event;
             assert_eq!(from, expected_from, "encountered invalid Transfer.from");
@@ -280,7 +280,7 @@ mod erc20 {
 
             let mut expected_topics = Vec::new();
             expected_topics.push(
-                ink::blake2x256!("Transfer(Option<AccountId>,Option<AccountId>,Balance)")
+                sheyth::blake2x256!("Transfer(Option<AccountId>,Option<AccountId>,Balance)")
                     .into(),
             );
             if let Some(from) = expected_from {
@@ -311,13 +311,13 @@ mod erc20 {
         }
 
         /// The default constructor does its job.
-        #[ink::test]
+        #[sheyth::test]
         fn new_works() {
             // Constructor works.
             let _erc20 = Erc20::new(100);
 
             // Transfer event triggered during initial construction.
-            let emitted_events = ink::env::test::recorded_events().collect::<Vec<_>>();
+            let emitted_events = sheyth::env::test::recorded_events().collect::<Vec<_>>();
             assert_eq!(1, emitted_events.len());
 
             assert_transfer_event(
@@ -329,12 +329,12 @@ mod erc20 {
         }
 
         /// The total supply was applied.
-        #[ink::test]
+        #[sheyth::test]
         fn total_supply_works() {
             // Constructor works.
             let erc20 = Erc20::new(100);
             // Transfer event triggered during initial construction.
-            let emitted_events = ink::env::test::recorded_events().collect::<Vec<_>>();
+            let emitted_events = sheyth::env::test::recorded_events().collect::<Vec<_>>();
             assert_transfer_event(
                 &emitted_events[0],
                 None,
@@ -346,12 +346,12 @@ mod erc20 {
         }
 
         /// Get the actual balance of an account.
-        #[ink::test]
+        #[sheyth::test]
         fn balance_of_works() {
             // Constructor works
             let erc20 = Erc20::new(100);
             // Transfer event triggered during initial construction
-            let emitted_events = ink::env::test::recorded_events().collect::<Vec<_>>();
+            let emitted_events = sheyth::env::test::recorded_events().collect::<Vec<_>>();
             assert_transfer_event(
                 &emitted_events[0],
                 None,
@@ -359,20 +359,20 @@ mod erc20 {
                 100,
             );
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Alice owns all the tokens on contract instantiation
             assert_eq!(erc20.balance_of(accounts.alice), 100);
             // Bob does not owns tokens
             assert_eq!(erc20.balance_of(accounts.bob), 0);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn transfer_works() {
             // Constructor works.
             let mut erc20 = Erc20::new(100);
             // Transfer event triggered during initial construction.
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
 
             assert_eq!(erc20.balance_of(accounts.bob), 0);
             // Alice transfers 10 tokens to Bob.
@@ -380,7 +380,7 @@ mod erc20 {
             // Bob owns 10 tokens.
             assert_eq!(erc20.balance_of(accounts.bob), 10);
 
-            let emitted_events = ink::env::test::recorded_events().collect::<Vec<_>>();
+            let emitted_events = sheyth::env::test::recorded_events().collect::<Vec<_>>();
             assert_eq!(emitted_events.len(), 2);
             // Check first transfer event related to ERC-20 instantiation.
             assert_transfer_event(
@@ -398,19 +398,19 @@ mod erc20 {
             );
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn invalid_transfer_should_fail() {
             // Constructor works.
             let mut erc20 = Erc20::new(100);
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
 
             assert_eq!(erc20.balance_of(accounts.bob), 0);
 
             // Set the contract as callee and Bob as caller.
-            let contract = ink::env::account_id::<ink::env::DefaultEnvironment>();
-            ink::env::test::set_callee::<ink::env::DefaultEnvironment>(contract);
-            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
+            let contract = sheyth::env::account_id::<sheyth::env::DefaultEnvironment>();
+            sheyth::env::test::set_callee::<sheyth::env::DefaultEnvironment>(contract);
+            sheyth::env::test::set_caller::<sheyth::env::DefaultEnvironment>(accounts.bob);
 
             // Bob fails to transfers 10 tokens to Eve.
             assert_eq!(
@@ -423,7 +423,7 @@ mod erc20 {
             assert_eq!(erc20.balance_of(accounts.eve), 0);
 
             // Transfer event triggered during initial construction.
-            let emitted_events = ink::env::test::recorded_events().collect::<Vec<_>>();
+            let emitted_events = sheyth::env::test::recorded_events().collect::<Vec<_>>();
             assert_eq!(emitted_events.len(), 1);
             assert_transfer_event(
                 &emitted_events[0],
@@ -433,13 +433,13 @@ mod erc20 {
             );
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn transfer_from_works() {
             // Constructor works.
             let mut erc20 = Erc20::new(100);
             // Transfer event triggered during initial construction.
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
 
             // Bob fails to transfer tokens owned by Alice.
             assert_eq!(
@@ -450,12 +450,12 @@ mod erc20 {
             assert_eq!(erc20.approve(accounts.bob, 10), Ok(()));
 
             // The approve event takes place.
-            assert_eq!(ink::env::test::recorded_events().count(), 2);
+            assert_eq!(sheyth::env::test::recorded_events().count(), 2);
 
             // Set the contract as callee and Bob as caller.
-            let contract = ink::env::account_id::<ink::env::DefaultEnvironment>();
-            ink::env::test::set_callee::<ink::env::DefaultEnvironment>(contract);
-            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
+            let contract = sheyth::env::account_id::<sheyth::env::DefaultEnvironment>();
+            sheyth::env::test::set_callee::<sheyth::env::DefaultEnvironment>(contract);
+            sheyth::env::test::set_caller::<sheyth::env::DefaultEnvironment>(accounts.bob);
 
             // Bob transfers tokens from Alice to Eve.
             assert_eq!(
@@ -466,7 +466,7 @@ mod erc20 {
             assert_eq!(erc20.balance_of(accounts.eve), 10);
 
             // Check all transfer events that happened during the previous calls:
-            let emitted_events = ink::env::test::recorded_events().collect::<Vec<_>>();
+            let emitted_events = sheyth::env::test::recorded_events().collect::<Vec<_>>();
             assert_eq!(emitted_events.len(), 3);
             assert_transfer_event(
                 &emitted_events[0],
@@ -484,11 +484,11 @@ mod erc20 {
             );
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn allowance_must_not_change_on_failed_transfer() {
             let mut erc20 = Erc20::new(100);
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
 
             // Alice approves Bob for token transfers on her behalf.
             let alice_balance = erc20.balance_of(accounts.alice);
@@ -496,12 +496,12 @@ mod erc20 {
             assert_eq!(erc20.approve(accounts.bob, initial_allowance), Ok(()));
 
             // Get contract address.
-            let callee = ink::env::account_id::<ink::env::DefaultEnvironment>();
-            ink::env::test::set_callee::<ink::env::DefaultEnvironment>(callee);
-            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(accounts.bob);
+            let callee = sheyth::env::account_id::<sheyth::env::DefaultEnvironment>();
+            sheyth::env::test::set_callee::<sheyth::env::DefaultEnvironment>(callee);
+            sheyth::env::test::set_caller::<sheyth::env::DefaultEnvironment>(accounts.bob);
 
             // Bob tries to transfer tokens from Alice to Eve.
-            let emitted_events_before = ink::env::test::recorded_events().count();
+            let emitted_events_before = sheyth::env::test::recorded_events().count();
             assert_eq!(
                 erc20.transfer_from(accounts.alice, accounts.eve, alice_balance + 1),
                 Err(Error::InsufficientBalance)
@@ -514,15 +514,15 @@ mod erc20 {
             // No more events must have been emitted
             assert_eq!(
                 emitted_events_before,
-                ink::env::test::recorded_events().count()
+                sheyth::env::test::recorded_events().count()
             )
         }
 
         fn encoded_into_hash<T>(entity: T) -> Hash
         where
-            T: ink::scale::Encode,
+            T: sheyth::scale::Encode,
         {
-            use ink::{
+            use sheyth::{
                 env::hash::{
                     Blake2x256,
                     CryptoHash,
@@ -551,17 +551,17 @@ mod erc20 {
     #[cfg(all(test, feature = "e2e-tests"))]
     mod e2e_tests {
         use super::*;
-        use ink_e2e::ContractsBackend;
+        use sheyth_e2e::ContractsBackend;
 
         type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_transfer<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
             // given
             let total_supply = 1_000_000_000;
             let mut constructor = Erc20Ref::new(total_supply);
             let erc20 = client
-                .instantiate("erc20", &ink_e2e::alice(), &mut constructor)
+                .instantiate("erc20", &sheyth_e2e::alice(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
@@ -570,22 +570,22 @@ mod erc20 {
             // when
             let total_supply_msg = call_builder.total_supply();
             let total_supply_res = client
-                .call(&ink_e2e::bob(), &total_supply_msg)
+                .call(&sheyth_e2e::bob(), &total_supply_msg)
                 .dry_run()
                 .await?;
 
-            let bob_account = ink_e2e::account_id(ink_e2e::AccountKeyring::Bob);
+            let bob_account = sheyth_e2e::account_id(sheyth_e2e::AccountKeyring::Bob);
             let transfer_to_bob = 500_000_000u128;
             let transfer = call_builder.transfer(bob_account, transfer_to_bob);
             let _transfer_res = client
-                .call(&ink_e2e::alice(), &transfer)
+                .call(&sheyth_e2e::alice(), &transfer)
                 .submit()
                 .await
                 .expect("transfer failed");
 
             let balance_of = call_builder.balance_of(bob_account);
             let balance_of_res = client
-                .call(&ink_e2e::alice(), &balance_of)
+                .call(&sheyth_e2e::alice(), &balance_of)
                 .dry_run()
                 .await?;
 
@@ -600,13 +600,13 @@ mod erc20 {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_allowances<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
             // given
             let total_supply = 1_000_000_000;
             let mut constructor = Erc20Ref::new(total_supply);
             let erc20 = client
-                .instantiate("erc20", &ink_e2e::bob(), &mut constructor)
+                .instantiate("erc20", &sheyth_e2e::bob(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
@@ -614,15 +614,15 @@ mod erc20 {
 
             // when
 
-            let bob_account = ink_e2e::account_id(ink_e2e::AccountKeyring::Bob);
-            let charlie_account = ink_e2e::account_id(ink_e2e::AccountKeyring::Charlie);
+            let bob_account = sheyth_e2e::account_id(sheyth_e2e::AccountKeyring::Bob);
+            let charlie_account = sheyth_e2e::account_id(sheyth_e2e::AccountKeyring::Charlie);
 
             let amount = 500_000_000u128;
             // tx
             let transfer_from =
                 call_builder.transfer_from(bob_account, charlie_account, amount);
             let transfer_from_result = client
-                .call(&ink_e2e::charlie(), &transfer_from)
+                .call(&sheyth_e2e::charlie(), &transfer_from)
                 .submit()
                 .await;
 
@@ -635,7 +635,7 @@ mod erc20 {
             let approved_value = 1_000u128;
             let approve_call = call_builder.approve(charlie_account, approved_value);
             client
-                .call(&ink_e2e::bob(), &approve_call)
+                .call(&sheyth_e2e::bob(), &approve_call)
                 .submit()
                 .await
                 .expect("approve failed");
@@ -644,7 +644,7 @@ mod erc20 {
             let transfer_from =
                 call_builder.transfer_from(bob_account, charlie_account, approved_value);
             let transfer_from_result = client
-                .call(&ink_e2e::charlie(), &transfer_from)
+                .call(&sheyth_e2e::charlie(), &transfer_from)
                 .submit()
                 .await;
             assert!(
@@ -654,7 +654,7 @@ mod erc20 {
 
             let balance_of = call_builder.balance_of(bob_account);
             let balance_of_res = client
-                .call(&ink_e2e::alice(), &balance_of)
+                .call(&sheyth_e2e::alice(), &balance_of)
                 .dry_run()
                 .await?;
 
@@ -662,7 +662,7 @@ mod erc20 {
             let transfer_from =
                 call_builder.transfer_from(bob_account, charlie_account, 1);
             let transfer_from_result = client
-                .call(&ink_e2e::charlie(), &transfer_from)
+                .call(&sheyth_e2e::charlie(), &transfer_from)
                 .submit()
                 .await;
             assert!(

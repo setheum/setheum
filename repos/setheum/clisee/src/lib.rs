@@ -19,7 +19,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod commands;
-mod contracts;
 mod finalization;
 mod keys;
 mod runtime;
@@ -27,13 +26,10 @@ mod secret;
 mod staking;
 mod transfer;
 mod treasury;
-mod validators;
 mod version_upgrade;
 mod vesting;
-mod vk_storage;
 
-pub use commands::{Command, VkStorage};
-pub use contracts::{call, code_info, instantiate, instantiate_with_code, remove_code, upload_code};
+pub use commands::Command;
 pub use finalization::{finalize, set_emergency_finalizer};
 pub use keys::{next_session_keys, prepare_keys, rotate_keys, set_keys};
 pub use runtime::update_runtime;
@@ -41,11 +37,9 @@ pub use secret::prompt_password_hidden;
 use setheum_client::{keypair_from_string, Connection, RootConnection, SignedConnection};
 pub use staking::{bond, force_new_era, nominate, set_staking_limits, validate};
 pub use transfer::transfer_keep_alive;
-pub use treasury::{approve as treasury_approve, propose as treasury_propose, reject as treasury_reject};
-pub use validators::change_validators;
+pub use treasury::{payout as treasury_payout, propose as treasury_propose, void_spend as treasury_void_spend};
 pub use version_upgrade::schedule_upgrade;
 pub use vesting::{vest, vest_other, vested_transfer};
-pub use vk_storage::store_key;
 
 pub struct ConnectionConfig {
 	node_endpoint: String,

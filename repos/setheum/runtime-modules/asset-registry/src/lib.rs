@@ -36,6 +36,10 @@
 // SOFTWARE.
 
 #![cfg_attr(not(feature = "std"), no_std)]
+#![allow(warnings)]
+#![allow(deprecated)]
+#![allow(unused_imports)]
+#![allow(unused_variables)]
 #![allow(clippy::unused_unit)]
 
 use frame_support::{
@@ -45,7 +49,7 @@ use frame_support::{
 	traits::{Currency, EnsureOrigin},
 };
 use frame_system::pallet_prelude::*;
-use module_support::{AssetIdMapping, BuyWeightRate, EVMBridge, CurrencyIdMapping, InvokeContext, Ratio};
+use module_support::{BuyWeightRate, CurrencyIdMapping, Ratio};
 use module_traits::asset_registry::AssetProcessor;
 use primitives::{
 	currency::{
@@ -62,9 +66,11 @@ use scale_info::prelude::format;
 use sp_runtime::{traits::One, ArithmeticError, FixedPointNumber, FixedU128};
 use sp_std::{boxed::Box, vec::Vec};
 
-use xcm::{v3::prelude::*, VersionedMultiLocation};
+use xcm::prelude::*;
 
+#[cfg(test)]
 mod mock;
+#[cfg(test)]
 mod tests;
 mod weights;
 
@@ -87,13 +93,15 @@ pub mod module {
 		type Currency: Currency<Self::AccountId>;
 
 /// Evm Bridge for getting info of contracts from the EVM.
-		type EVMBridge: EVMBridge<Self::AccountId, BalanceOf<Self>>;
 
 /// Required origin for registering asset.
 		type RegisterOrigin: EnsureOrigin<Self::RuntimeOrigin>;
 
 /// Weight information for the extrinsics in this module.
 		type WeightInfo: WeightInfo;
+
+/// Asset processor hook.
+		type AssetProcessor: AssetProcessor<AssetIds, AssetMetadata<BalanceOf<Self>>>;
 	}
 
 	#[pallet::error]
@@ -101,7 +109,7 @@ pub mod module {
 /// The given location could not be used (e.g. because it cannot be expressed in the
 /// desired version of XCM).
 		BadLocation,
-/// MultiLocation existed
+/// Location existed
 		MultiLocationExisted,
 /// AssetId not exists
 		AssetIdNotExists,
@@ -115,13 +123,13 @@ pub mod module {
 /// The foreign asset registered.
 		ForeignAssetRegistered {
 			asset_id: ForeignAssetId,
-			asset_address: MultiLocation,
+			asset_address: Location,
 			metadata: AssetMetadata<BalanceOf<T>>,
 		},
 /// The foreign asset updated.
 		ForeignAssetUpdated {
 			asset_id: ForeignAssetId,
-			asset_address: MultiLocation,
+			asset_address: Location,
 			metadata: AssetMetadata<BalanceOf<T>>,
 		},
 /// The asset registered.
@@ -145,24 +153,17 @@ pub mod module {
 
 /// The storages for MultiLocations.
 ///
-/// ForeignAssetLocations: map ForeignAssetId => Option<MultiLocation>
+/// ForeignAssetLocations: map ForeignAssetId => Option<Location>
 	#[pallet::storage]
 	#[pallet::getter(fn foreign_asset_locations)]
-	pub type ForeignAssetLocations<T: Config> = StorageMap<_, Twox64Concat, ForeignAssetId, MultiLocation, OptionQuery>;
+	pub type ForeignAssetLocations<T: Config> = StorageMap<_, Twox64Concat, ForeignAssetId, Location, OptionQuery>;
 
 /// The storages for CurrencyIds.
 ///
-/// LocationToCurrencyIds: map MultiLocation => Option<CurrencyId>
+/// LocationToCurrencyIds: map Location => Option<CurrencyId>
 	#[pallet::storage]
 	#[pallet::getter(fn location_to_currency_ids)]
-	pub type LocationToCurrencyIds<T: Config> = StorageMap<_, Twox64Concat, MultiLocation, CurrencyId, OptionQuery>;
-
-/// The storages for EvmAddress.
-///
-/// Erc20IdToAddress: map Erc20Id => Option<EvmAddress>
-	#[pallet::storage]
-	#[pallet::getter(fn erc20_id_to_address)]
-	pub type Erc20IdToAddress<T: Config> = StorageMap<_, Twox64Concat, Erc20Id, EvmAddress, OptionQuery>;
+	pub type LocationToCurrencyIds<T: Config> = StorageMap<_, Twox64Concat, Location, CurrencyId, OptionQuery>;
 
 /// The storages for AssetMetadatas.
 ///
@@ -205,12 +206,12 @@ pub mod module {
 		#[pallet::weight(T::WeightInfo::register_foreign_asset())]
 		pub fn register_foreign_asset(
 			origin: OriginFor<T>,
-			location: Box<VersionedMultiLocation>,
+			location: Box<VersionedLocation>,
 			metadata: Box<AssetMetadata<BalanceOf<T>>>,
 		) -> DispatchResult {
 			T::RegisterOrigin::ensure_origin(origin)?;
 
-			let location: MultiLocation = (*location).try_into().map_err(|()| Error::<T>::BadLocation)?;
+			let location: Location = (*location).try_into().map_err(|()| Error::<T>::BadLocation)?;
 			let foreign_asset_id = Self::do_register_foreign_asset(&location, &metadata)?;
 
 			Self::deposit_event(Event::<T>::ForeignAssetRegistered {
@@ -226,52 +227,17 @@ pub mod module {
 		pub fn update_foreign_asset(
 			origin: OriginFor<T>,
 			foreign_asset_id: ForeignAssetId,
-			location: Box<VersionedMultiLocation>,
+			location: Box<VersionedLocation>,
 			metadata: Box<AssetMetadata<BalanceOf<T>>>,
 		) -> DispatchResult {
 			T::RegisterOrigin::ensure_origin(origin)?;
 
-			let location: MultiLocation = (*location).try_into().map_err(|()| Error::<T>::BadLocation)?;
+			let location: Location = (*location).try_into().map_err(|()| Error::<T>::BadLocation)?;
 			Self::do_update_foreign_asset(foreign_asset_id, &location, &metadata)?;
 
 			Self::deposit_event(Event::<T>::ForeignAssetUpdated {
 				asset_id: foreign_asset_id,
 				asset_address: location,
-				metadata: *metadata,
-			});
-			Ok(())
-		}
-
-		#[pallet::call_index(4)]
-		#[pallet::weight(T::WeightInfo::register_erc20_asset())]
-		pub fn register_erc20_asset(
-			origin: OriginFor<T>,
-			contract: EvmAddress,
-			minimal_balance: BalanceOf<T>,
-		) -> DispatchResult {
-			T::RegisterOrigin::ensure_origin(origin)?;
-
-			let metadata = Self::do_register_erc20_asset(contract, minimal_balance)?;
-
-			Self::deposit_event(Event::<T>::AssetRegistered {
-				asset_id: AssetIds::Erc20(contract),
-				metadata,
-			});
-			Ok(())
-		}
-
-		#[pallet::call_index(5)]
-		#[pallet::weight(T::WeightInfo::update_erc20_asset())]
-		pub fn update_erc20_asset(
-			origin: OriginFor<T>,
-			contract: EvmAddress,
-			metadata: Box<AssetMetadata<BalanceOf<T>>>,
-		) -> DispatchResult {
-			T::RegisterOrigin::ensure_origin(origin)?;
-
-			Self::do_update_erc20_asset(contract, &metadata)?;
-
-			Self::deposit_event(Event::<T>::AssetUpdated {				asset_id: AssetIds::Erc20(contract),
 				metadata: *metadata,
 			});
 			Ok(())
@@ -325,7 +291,7 @@ impl<T: Config> Pallet<T> {
 	}
 
 	fn do_register_foreign_asset(
-		location: &MultiLocation,
+		location: &Location,
 		metadata: &AssetMetadata<BalanceOf<T>>,
 	) -> Result<ForeignAssetId, DispatchError> {
 		let foreign_asset_id = Self::get_next_foreign_asset_id()?;
@@ -337,7 +303,7 @@ impl<T: Config> Pallet<T> {
 
 			ForeignAssetLocations::<T>::try_mutate(foreign_asset_id, |maybe_location| -> DispatchResult {
 				ensure!(maybe_location.is_none(), Error::<T>::MultiLocationExisted);
-				*maybe_location = Some(*location);
+				*maybe_location = Some(location.clone());
 
 				AssetMetadatas::<T>::try_mutate(
 					AssetIds::ForeignAssetId(foreign_asset_id),
@@ -358,7 +324,7 @@ impl<T: Config> Pallet<T> {
 
 	fn do_update_foreign_asset(
 		foreign_asset_id: ForeignAssetId,
-		location: &MultiLocation,
+		location: &Location,
 		metadata: &AssetMetadata<BalanceOf<T>>,
 	) -> DispatchResult {
 		ForeignAssetLocations::<T>::try_mutate(foreign_asset_id, |maybe_multi_locations| -> DispatchResult {
@@ -371,7 +337,7 @@ impl<T: Config> Pallet<T> {
 
 // modify location
 					if location != old_multi_locations {
-						LocationToCurrencyIds::<T>::remove(*old_multi_locations);
+						LocationToCurrencyIds::<T>::remove(old_multi_locations.clone());
 						LocationToCurrencyIds::<T>::try_mutate(location, |maybe_currency_ids| -> DispatchResult {
 							ensure!(maybe_currency_ids.is_none(), Error::<T>::MultiLocationExisted);
 							*maybe_currency_ids = Some(CurrencyId::ForeignAsset(foreign_asset_id));
@@ -379,59 +345,10 @@ impl<T: Config> Pallet<T> {
 						})?;
 					}
 					*maybe_asset_metadatas = Some(metadata.clone());
-					*old_multi_locations = *location;
+					*old_multi_locations = location.clone();
 					Ok(())
 				},
 			)
-		})
-	}
-
-	fn do_register_erc20_asset(
-		contract: EvmAddress,
-		minimal_balance: BalanceOf<T>,
-	) -> Result<AssetMetadata<BalanceOf<T>>, DispatchError> {
-		let invoke_context = InvokeContext {
-			contract,
-			sender: Default::default(),
-			origin: Default::default(),
-		};
-
-		let metadata = AssetMetadata {
-			name: T::EVMBridge::name(invoke_context)?,
-			symbol: T::EVMBridge::symbol(invoke_context)?,
-			decimals: T::EVMBridge::decimals(invoke_context)?,
-			minimal_balance,
-		};
-		
-		let (_, metadata) = T::AssetProcessor::pre_register(Some(AssetIds::Erc20(contract)), metadata)?;
-		
-		let erc20_id = Into::<Erc20Id>::into(DexShare::Erc20(contract));
-
-		AssetMetadatas::<T>::try_mutate(AssetIds::Erc20(contract), |maybe_asset_metadatas| -> DispatchResult {
-			ensure!(maybe_asset_metadatas.is_none(), Error::<T>::AssetIdExisted);
-
-			Erc20IdToAddress::<T>::try_mutate(erc20_id, |maybe_address| -> DispatchResult {
-				ensure!(maybe_address.is_none(), Error::<T>::AssetIdExisted);
-				*maybe_address = Some(contract);
-
-				Ok(())
-			})?;
-
-			*maybe_asset_metadatas = Some(metadata.clone());
-			Ok(())
-		})?;
-
-		T::AssetProcessor::post_register(AssetIds::Erc20(contract), metadata.clone())?;
-
-		Ok(metadata)
-	}
-
-	fn do_update_erc20_asset(contract: EvmAddress, metadata: &AssetMetadata<BalanceOf<T>>) -> DispatchResult {
-		AssetMetadatas::<T>::try_mutate(AssetIds::Erc20(contract), |maybe_asset_metadatas| -> DispatchResult {
-			ensure!(maybe_asset_metadatas.is_some(), Error::<T>::AssetIdNotExists);
-
-			*maybe_asset_metadatas = Some(metadata.clone());
-			Ok(())
 		})
 	}
 
@@ -466,30 +383,15 @@ impl<T: Config> Pallet<T> {
 	}
 }
 
-pub struct AssetIdMaps<T>(sp_std::marker::PhantomData<T>);
-
-impl<T: Config> AssetIdMapping<ForeignAssetId, MultiLocation, AssetMetadata<BalanceOf<T>>> for AssetIdMaps<T> {
-	fn get_asset_metadata(asset_ids: AssetIds) -> Option<AssetMetadata<BalanceOf<T>>> {
-		Pallet::<T>::asset_metadatas(asset_ids)
-	}
-
-	fn get_multi_location(foreign_asset_id: ForeignAssetId) -> Option<MultiLocation> {
-		Pallet::<T>::foreign_asset_locations(foreign_asset_id)
-	}
-
-	fn get_currency_id(multi_location: MultiLocation) -> Option<CurrencyId> {
-		Pallet::<T>::location_to_currency_ids(multi_location)
-	}
-}
-
-fn key_to_currency(location: MultiLocation) -> Option<CurrencyId> {
+fn key_to_currency(location: Location) -> Option<CurrencyId> {
 	match location {
-		MultiLocation {
-			parents: 0,
-			interior: X1(Junction::GeneralKey { data, length }),
-		} => {
-			let key = &data[..data.len().min(length as usize)];
-			CurrencyId::decode(&mut &*key).ok()
+		Location { parents: 0, interior: Junctions::X1(ref inner) } => {
+			if let Junction::GeneralKey { data, length } = &inner[0] {
+				let key = &data[..data.len().min(*length as usize)];
+				CurrencyId::decode(&mut &*key).ok()
+			} else {
+				None
+			}
 		}
 		_ => None,
 	}
@@ -501,7 +403,7 @@ impl<T: Config> BuyWeightRate for BuyWeightRateOfForeignAsset<T>
 where
 	BalanceOf<T>: Into<u128>,
 {
-	fn calculate_rate(location: MultiLocation) -> Option<Ratio> {
+	fn calculate_rate(location: Location) -> Option<Ratio> {
 		if let Some(CurrencyId::ForeignAsset(foreign_asset_id)) = Pallet::<T>::location_to_currency_ids(location) {
 			if let Some(asset_metadata) = Pallet::<T>::asset_metadatas(AssetIds::ForeignAssetId(foreign_asset_id)) {
 				let minimum_balance = asset_metadata.minimal_balance.into();
@@ -511,31 +413,6 @@ where
 			}
 		}
 		None
-	}
-}
-
-pub struct BuyWeightRateOfErc20<T>(sp_std::marker::PhantomData<T>);
-
-impl<T: Config> BuyWeightRate for BuyWeightRateOfErc20<T>
-where
-	BalanceOf<T>: Into<u128>,
-{
-	fn calculate_rate(location: MultiLocation) -> Option<Ratio> {
-		let currency = key_to_currency(location);
-		match currency {
-			Some(CurrencyId::Erc20(address)) if !is_system_contract(&address) => {
-				if let Some(asset_metadata) = Pallet::<T>::asset_metadatas(AssetIds::Erc20(address)) {
-					let minimum_balance = asset_metadata.minimal_balance.into();
-					let rate =
-						FixedU128::saturating_from_rational(minimum_balance, T::Currency::minimum_balance().into());
-					log::debug!(target: "asset-registry::weight", "Erc20: {}, MinimumBalance: {}, rate:{:?}", address, minimum_balance, rate);
-					Some(rate)
-				} else {
-					None
-				}
-			}
-			_ => None,
-		}
 	}
 }
 
@@ -582,7 +459,7 @@ impl<T: Config> EvmCurrencyIdMapping<T> {
 			DexShareType::Token => address[dex_share_field][3].try_into().map(DexShare::Token).ok(),
 			DexShareType::Erc20 => {
 				let id = u32::from_be_bytes(address[dex_share_field].try_into().ok()?);
-				Erc20IdToAddress::<T>::get(id).map(DexShare::Erc20)
+				None
 			}
 			DexShareType::ForeignAsset => {
 				let id = ForeignAssetId::from_be_bytes(address[dex_share_field][2..].try_into().ok()?);

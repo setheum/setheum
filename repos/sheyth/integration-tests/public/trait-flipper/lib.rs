@@ -38,29 +38,29 @@
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 #![allow(clippy::new_without_default)]
 
-#[ink::trait_definition]
+#[sheyth::trait_definition]
 pub trait Flip {
     /// Flips the current value of the Flipper's boolean.
-    #[ink(message)]
+    #[sheyth(message)]
     fn flip(&mut self);
 
     /// Returns the current value of the Flipper's boolean.
-    #[ink(message)]
+    #[sheyth(message)]
     fn get(&self) -> bool;
 }
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod flipper {
     use super::Flip;
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Flipper {
         value: bool,
     }
 
     impl Flipper {
         /// Creates a new flipper smart contract initialized to `false`.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {
                 value: Default::default(),
@@ -69,12 +69,12 @@ pub mod flipper {
     }
 
     impl Flip for Flipper {
-        #[ink(message)]
+        #[sheyth(message)]
         fn flip(&mut self) {
             self.value = !self.value;
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         fn get(&self) -> bool {
             self.value
         }
@@ -84,13 +84,13 @@ pub mod flipper {
     mod tests {
         use super::*;
 
-        #[ink::test]
+        #[sheyth::test]
         fn default_works() {
             let flipper = Flipper::new();
             assert!(!flipper.get());
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn it_works() {
             let mut flipper = Flipper::new();
             // Can call using universal call syntax using the trait.

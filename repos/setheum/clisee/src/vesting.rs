@@ -21,8 +21,13 @@
 use log::{error, info};
 use primitives::{Balance, BlockNumber, TOKEN};
 use setheum_client::{
-	account_from_keypair, keypair_from_string, module_vesting::vesting_info::VestingInfo,
-	pallets::vesting::VestingUserApi, SignedConnection, TxStatus,
+	account_from_keypair, keypair_from_string,
+	pallets::vesting::VestingUserApi,
+	setheum_primitives::{
+		currency::{CurrencyId, TokenSymbol},
+		vesting::VestingSchedule,
+	},
+	SignedConnection, TxStatus,
 };
 
 /// Delegates to `setheum_client::vest`.
@@ -31,7 +36,7 @@ use setheum_client::{
 pub async fn vest(connection: SignedConnection) {
 	match connection.vest(TxStatus::Finalized).await {
 		Ok(_) => info!("Vesting has succeeded"),
-		Err(e) => error!("Vesting has failed with:\n {:?}", e),
+		Err(e) => error!("Vesting has failed with:\n {e:?}"),
 	}
 }
 
@@ -42,7 +47,7 @@ pub async fn vest_other(connection: SignedConnection, vesting_account_seed: Stri
 	let vester = account_from_keypair(keypair_from_string(vesting_account_seed.as_str()).signer());
 	match connection.vest_other(TxStatus::Finalized, vester).await {
 		Ok(_) => info!("Vesting on behalf has succeeded"),
-		Err(e) => error!("Vesting on behalf has failed with:\n {:?}", e),
+		Err(e) => error!("Vesting on behalf has failed with:\n {e:?}"),
 	}
 }
 
@@ -59,9 +64,12 @@ pub async fn vested_transfer(
 	starting_block: BlockNumber,
 ) {
 	let receiver = account_from_keypair(keypair_from_string(target_seed.as_str()).signer());
-	let schedule = VestingInfo { locked: amount_in_tokens as Balance * TOKEN, per_block, starting_block };
-	match connection.vested_transfer(receiver, schedule, TxStatus::Finalized).await {
+	let locked = amount_in_tokens as Balance * TOKEN;
+	let period_count = if per_block == 0 { 0 } else { (locked / per_block) as u32 };
+	let schedule = VestingSchedule { start: starting_block, period: 1, period_count, per_period: per_block };
+	let currency_id = CurrencyId::Token(TokenSymbol::SEU);
+	match connection.vested_transfer(currency_id, receiver, schedule, TxStatus::Finalized).await {
 		Ok(_) => info!("Vested transfer has succeeded"),
-		Err(e) => error!("Vested transfer has failed with:\n {:?}", e),
+		Err(e) => error!("Vested transfer has failed with:\n {e:?}"),
 	}
 }

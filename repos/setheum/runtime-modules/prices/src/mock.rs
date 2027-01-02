@@ -39,11 +39,11 @@
 
 use super::*;
 use frame_support::{
-	construct_runtime, ord_parameter_types, parameter_types,
-	traits::{ConstU64, Everything, Nothing},
+	construct_runtime, derive_impl, ord_parameter_types, parameter_types,
+	traits::{Nothing},
 };
 use frame_system::EnsureSignedBy;
-use module_support::{mocks::MockErc20InfoMapping, ExchangeRate, SwapLimit};
+use module_support::{swap_legacy::SwapLimit, ExchangeRate};
 use module_traits::{parameter_type_with_key, DataFeeder};
 use primitives::{currency::DexShare, Amount, TokenSymbol};
 use sp_core::{H160, H256};
@@ -58,37 +58,20 @@ pub type BlockNumber = u64;
 
 pub const SEU: CurrencyId = CurrencyId::Token(TokenSymbol::SEU);
 pub const SEUSD: CurrencyId = CurrencyId::Token(TokenSymbol::SEUSD);
-pub const LP_SEUSD_SEE: CurrencyId =
+pub const EDF: CurrencyId = CurrencyId::ForeignAsset(0);
+pub const LP_SEUSD_SEU: CurrencyId =
 	CurrencyId::DexShare(DexShare::Token(TokenSymbol::SEUSD), DexShare::Token(TokenSymbol::SEU));
 
 mod prices {
 	pub use super::super::*;
 }
 
+#[derive_impl(frame_system::config_preludes::TestDefaultConfig as frame_system::DefaultConfig)]
 impl frame_system::Config for Runtime {
-	type RuntimeOrigin = RuntimeOrigin;
-	type Nonce = u64;
-	type RuntimeCall = RuntimeCall;
-	type Hash = H256;
-	type Hashing = ::sp_runtime::traits::BlakeTwo256;
 	type AccountId = AccountId;
 	type Lookup = IdentityLookup<Self::AccountId>;
 	type Block = Block;
-	type RuntimeEvent = RuntimeEvent;
-	type BlockHashCount = ConstU64<250>;
-	type BlockWeights = ();
-	type BlockLength = ();
-	type Version = ();
-	type PalletInfo = PalletInfo;
 	type AccountData = ();
-	type OnNewAccount = ();
-	type OnKilledAccount = ();
-	type DbWeight = ();
-	type BaseCallFilter = Everything;
-	type SystemWeightInfo = ();
-	type SS58Prefix = ();
-	type OnSetCode = ();
-	type MaxConsumers = ConstU32<16>;
 }
 
 thread_local! {
@@ -106,12 +89,14 @@ impl DataProvider<CurrencyId, Price> for MockDataProvider {
 			match *currency_id {
 				SEUSD => None,
 				SEU => Some(Price::saturating_from_integer(10)),
+				EDF => Some(Price::saturating_from_integer(200)),
 				_ => None,
 			}
 		} else {
 			match *currency_id {
 				SEUSD => Some(Price::saturating_from_rational(99, 100)),
 				SEU => Some(Price::saturating_from_integer(100)),
+				EDF => None,
 				_ => None,
 			}
 		}
@@ -183,6 +168,15 @@ impl SwapManager<AccountId, Balance, CurrencyId> for MockSwapManager {
 	}
 }
 
+pub type MockDEX = MockSwapManager;
+
+pub struct PricingPegged;
+impl GetByKey<CurrencyId, Option<CurrencyId>> for PricingPegged {
+	fn get(_: &CurrencyId) -> Option<CurrencyId> {
+		None
+	}
+}
+
 parameter_type_with_key! {
 	pub ExistentialDeposits: |_currency_id: CurrencyId| -> Balance {
 		Default::default()
@@ -190,7 +184,6 @@ parameter_type_with_key! {
 }
 
 impl module_tokens::Config for Runtime {
-	type RuntimeEvent = RuntimeEvent;
 	type Balance = Balance;
 	type Amount = Amount;
 	type CurrencyId = CurrencyId;
@@ -222,7 +215,6 @@ impl Config for Runtime {
 	type LockOrigin = EnsureSignedBy<One, AccountId>;
 	type SwapManager = MockSwapManager;
 	type Currency = Tokens;
-	type Erc20InfoMapping = MockErc20InfoMapping;
 	type PricingPegged = PricingPegged;
 	type WeightInfo = ();
 }

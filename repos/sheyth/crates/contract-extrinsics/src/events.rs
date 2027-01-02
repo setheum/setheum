@@ -50,7 +50,7 @@ use contract_transcode::{
 };
 
 use anyhow::Result;
-use ink_env::Environment;
+use sheyth_env::Environment;
 use scale_info::form::PortableForm;
 use std::{
     fmt::{

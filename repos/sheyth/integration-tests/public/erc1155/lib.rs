@@ -37,7 +37,7 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-use ink::{
+use sheyth::{
     prelude::vec::Vec,
     primitives::AccountId,
 };
@@ -62,11 +62,11 @@ const _ON_ERC_1155_BATCH_RECEIVED_SELECTOR: [u8; 4] = [0xBC, 0x19, 0x7C, 0x81];
 /// A type representing the unique IDs of tokens managed by this contract.
 pub type TokenId = u128;
 
-type Balance = <ink::env::DefaultEnvironment as ink::env::Environment>::Balance;
+type Balance = <sheyth::env::DefaultEnvironment as sheyth::env::Environment>::Balance;
 
 // The ERC-1155 error types.
 #[derive(Debug, PartialEq, Eq)]
-#[ink::scale_derive(Encode, Decode, TypeInfo)]
+#[sheyth::scale_derive(Encode, Decode, TypeInfo)]
 pub enum Error {
     /// This token ID has not yet been created by the contract.
     UnexistentToken,
@@ -106,14 +106,14 @@ macro_rules! ensure {
 ///
 /// By tracking multiple assets the ERC-1155 standard is able to support batch transfers,
 /// which make it easy to transfer a mix of multiple tokens at once.
-#[ink::trait_definition]
+#[sheyth::trait_definition]
 pub trait Erc1155 {
     /// Transfer a `value` amount of `token_id` tokens to the `to` account from the `from`
     /// account.
     ///
     /// Note that the call does not have to originate from the `from` account, and may
     /// originate from any account which is approved to transfer `from`'s tokens.
-    #[ink(message)]
+    #[sheyth(message)]
     fn safe_transfer_from(
         &mut self,
         from: AccountId,
@@ -131,7 +131,7 @@ pub trait Erc1155 {
     ///
     /// Note that the call does not have to originate from the `from` account, and may
     /// originate from any account which is approved to transfer `from`'s tokens.
-    #[ink(message)]
+    #[sheyth(message)]
     fn safe_batch_transfer_from(
         &mut self,
         from: AccountId,
@@ -142,7 +142,7 @@ pub trait Erc1155 {
     ) -> Result<()>;
 
     /// Query the balance of a specific token for the provided account.
-    #[ink(message)]
+    #[sheyth(message)]
     fn balance_of(&self, owner: AccountId, token_id: TokenId) -> Balance;
 
     /// Query the balances for a set of tokens for a set of accounts.
@@ -155,7 +155,7 @@ pub trait Erc1155 {
     ///
     /// [Alice Balance of Token ID 1, Alice Balance of Token ID 2, Bob Balance of Token ID
     /// 1, Bob Balance of Token ID 2]
-    #[ink(message)]
+    #[sheyth(message)]
     fn balance_of_batch(
         &self,
         owners: Vec<AccountId>,
@@ -164,12 +164,12 @@ pub trait Erc1155 {
 
     /// Enable or disable a third party, known as an `operator`, to control all tokens on
     /// behalf of the caller.
-    #[ink(message)]
+    #[sheyth(message)]
     fn set_approval_for_all(&mut self, operator: AccountId, approved: bool)
         -> Result<()>;
 
     /// Query if the given `operator` is allowed to control all of `owner`'s tokens.
-    #[ink(message)]
+    #[sheyth(message)]
     fn is_approved_for_all(&self, owner: AccountId, operator: AccountId) -> bool;
 }
 
@@ -181,7 +181,7 @@ pub trait Erc1155 {
 /// default if a contract does not support this interface any transactions originating
 /// from an ERC-1155 compliant contract which attempt to transfer tokens directly to the
 /// contract's address must be reverted.
-#[ink::trait_definition]
+#[sheyth::trait_definition]
 pub trait Erc1155TokenReceiver {
     /// Handle the receipt of a single ERC-1155 token.
     ///
@@ -194,7 +194,7 @@ pub trait Erc1155TokenReceiver {
     ///
     /// Any callers must revert if they receive anything other than
     /// `ON_ERC_1155_RECEIVED_SELECTOR` as a return value.
-    #[ink(message, selector = 0xF23A6E61)]
+    #[sheyth(message, selector = 0xF23A6E61)]
     fn on_received(
         &mut self,
         operator: AccountId,
@@ -215,7 +215,7 @@ pub trait Erc1155TokenReceiver {
     ///
     /// Any callers must revert if they receive anything other than
     /// `BATCH_ON_ERC_1155_RECEIVED_SELECTOR` as a return value.
-    #[ink(message, selector = 0xBC197C81)]
+    #[sheyth(message, selector = 0xBC197C81)]
     fn on_batch_received(
         &mut self,
         operator: AccountId,
@@ -226,11 +226,11 @@ pub trait Erc1155TokenReceiver {
     ) -> Vec<u8>;
 }
 
-#[ink::contract]
+#[sheyth::contract]
 mod erc1155 {
     use super::*;
 
-    use ink::storage::Mapping;
+    use sheyth::storage::Mapping;
 
     type Owner = AccountId;
     type Operator = AccountId;
@@ -238,38 +238,38 @@ mod erc1155 {
     /// Indicate that a token transfer has occured.
     ///
     /// This must be emitted even if a zero value transfer occurs.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct TransferSingle {
-        #[ink(topic)]
+        #[sheyth(topic)]
         operator: Option<AccountId>,
-        #[ink(topic)]
+        #[sheyth(topic)]
         from: Option<AccountId>,
-        #[ink(topic)]
+        #[sheyth(topic)]
         to: Option<AccountId>,
         token_id: TokenId,
         value: Balance,
     }
 
     /// Indicate that an approval event has happened.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct ApprovalForAll {
-        #[ink(topic)]
+        #[sheyth(topic)]
         owner: AccountId,
-        #[ink(topic)]
+        #[sheyth(topic)]
         operator: AccountId,
         approved: bool,
     }
 
     /// Indicate that a token's URI has been updated.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Uri {
-        value: ink::prelude::string::String,
-        #[ink(topic)]
+        value: sheyth::prelude::string::String,
+        #[sheyth(topic)]
         token_id: TokenId,
     }
 
     /// An ERC-1155 contract.
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct Contract {
         /// Tracks the balances of accounts across the different tokens that they might
@@ -285,7 +285,7 @@ mod erc1155 {
 
     impl Contract {
         /// Initialize a default instance of this ERC-1155 implementation.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Default::default()
         }
@@ -298,7 +298,7 @@ mod erc1155 {
         /// Note that as implemented anyone can create tokens. If you were to instantiate
         /// this contract in a production environment you'd probably want to lock down
         /// the addresses that are allowed to create tokens.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn create(&mut self, value: Balance) -> TokenId {
             let caller = self.env().caller();
 
@@ -330,7 +330,7 @@ mod erc1155 {
         /// Note that as implemented anyone can mint tokens. If you were to instantiate
         /// this contract in a production environment you'd probably want to lock down
         /// the addresses that are allowed to mint tokens.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn mint(&mut self, token_id: TokenId, value: Balance) -> Result<()> {
             ensure!(token_id <= self.token_id_nonce, Error::UnexistentToken);
 
@@ -410,7 +410,7 @@ mod erc1155 {
             // being supported (tests end up panicking).
             #[cfg(not(test))]
             {
-                use ink::env::call::{
+                use sheyth::env::call::{
                     build_call,
                     ExecutionInput,
                     Selector,
@@ -435,7 +435,7 @@ mod erc1155 {
 
                 match result {
                     Ok(v) => {
-                        ink::env::debug_println!(
+                        sheyth::env::debug_println!(
                             "Received return value \"{:?}\" from contract {:?}",
                             v.clone().expect(
                                 "Call should be valid, don't expect a `LangError`."
@@ -450,17 +450,17 @@ mod erc1155 {
                         )
                     }
                     Err(e) => {
-                        use ink::env::ReturnErrorCode;
+                        use sheyth::env::ReturnErrorCode;
 
                         match e {
-                            ink::env::Error::ReturnError(
+                            sheyth::env::Error::ReturnError(
                                 ReturnErrorCode::CodeNotFound
                                 | ReturnErrorCode::NotCallable,
                             ) => {
                                 // Our recipient wasn't a smart contract, so there's
                                 // nothing more for
                                 // us to do
-                                ink::env::debug_println!("Recipient at {:?} from is not a smart contract ({:?})", from, e);
+                                sheyth::env::debug_println!("Recipient at {:?} from is not a smart contract ({:?})", from, e);
                             }
                             _ => {
                                 // We got some sort of error from the call to our
@@ -478,7 +478,7 @@ mod erc1155 {
     }
 
     impl super::Erc1155 for Contract {
-        #[ink(message)]
+        #[sheyth(message)]
         fn safe_transfer_from(
             &mut self,
             from: AccountId,
@@ -503,7 +503,7 @@ mod erc1155 {
             Ok(())
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         fn safe_batch_transfer_from(
             &mut self,
             from: AccountId,
@@ -548,12 +548,12 @@ mod erc1155 {
             Ok(())
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         fn balance_of(&self, owner: AccountId, token_id: TokenId) -> Balance {
             self.balances.get((owner, token_id)).unwrap_or(0)
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         fn balance_of_batch(
             &self,
             owners: Vec<AccountId>,
@@ -569,7 +569,7 @@ mod erc1155 {
             output
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         fn set_approval_for_all(
             &mut self,
             operator: AccountId,
@@ -593,14 +593,14 @@ mod erc1155 {
             Ok(())
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         fn is_approved_for_all(&self, owner: AccountId, operator: AccountId) -> bool {
             self.approvals.contains((&owner, &operator))
         }
     }
 
     impl super::Erc1155TokenReceiver for Contract {
-        #[ink(message, selector = 0xF23A6E61)]
+        #[sheyth(message, selector = 0xF23A6E61)]
         fn on_received(
             &mut self,
             _operator: AccountId,
@@ -623,7 +623,7 @@ mod erc1155 {
             unimplemented!("This smart contract does not accept token transfer.")
         }
 
-        #[ink(message, selector = 0xBC197C81)]
+        #[sheyth(message, selector = 0xBC197C81)]
         fn on_batch_received(
             &mut self,
             _operator: AccountId,
@@ -661,11 +661,11 @@ mod erc1155 {
         use crate::Erc1155;
 
         fn set_sender(sender: AccountId) {
-            ink::env::test::set_caller::<Environment>(sender);
+            sheyth::env::test::set_caller::<Environment>(sender);
         }
 
-        fn default_accounts() -> ink::env::test::DefaultAccounts<Environment> {
-            ink::env::test::default_accounts::<Environment>()
+        fn default_accounts() -> sheyth::env::test::DefaultAccounts<Environment> {
+            sheyth::env::test::default_accounts::<Environment>()
         }
 
         fn alice() -> AccountId {
@@ -689,7 +689,7 @@ mod erc1155 {
             erc
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn can_get_correct_balance_of() {
             let erc = init_contract();
 
@@ -699,7 +699,7 @@ mod erc1155 {
             assert_eq!(erc.balance_of(bob(), 2), 0);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn can_get_correct_batch_balance_of() {
             let erc = init_contract();
 
@@ -718,7 +718,7 @@ mod erc1155 {
             );
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn can_send_tokens_between_accounts() {
             let mut erc = init_contract();
 
@@ -731,14 +731,14 @@ mod erc1155 {
             assert_eq!(erc.balance_of(bob(), 2), 5);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn sending_too_many_tokens_fails() {
             let mut erc = init_contract();
             let res = erc.safe_transfer_from(alice(), bob(), 1, 99, vec![]);
             assert_eq!(res.unwrap_err(), Error::InsufficientBalance);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn sending_tokens_to_zero_address_fails() {
             let burn: AccountId = [0; 32].into();
 
@@ -747,7 +747,7 @@ mod erc1155 {
             assert_eq!(res.unwrap_err(), Error::ZeroAddressTransfer);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn can_send_batch_tokens() {
             let mut erc = init_contract();
             assert!(erc
@@ -758,7 +758,7 @@ mod erc1155 {
             assert_eq!(balances, vec![5, 10, 15, 10])
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn rejects_batch_if_lengths_dont_match() {
             let mut erc = init_contract();
             let res = erc.safe_batch_transfer_from(
@@ -771,7 +771,7 @@ mod erc1155 {
             assert_eq!(res.unwrap_err(), Error::BatchTransferMismatch);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn batch_transfers_fail_if_len_is_zero() {
             let mut erc = init_contract();
             let res =
@@ -779,7 +779,7 @@ mod erc1155 {
             assert_eq!(res.unwrap_err(), Error::BatchTransferMismatch);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn operator_can_send_tokens() {
             let mut erc = init_contract();
 
@@ -797,7 +797,7 @@ mod erc1155 {
             assert_eq!(erc.balance_of(charlie(), 1), 5);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn approvals_work() {
             let mut erc = init_contract();
             let owner = alice();
@@ -819,7 +819,7 @@ mod erc1155 {
             assert!(!erc.is_approved_for_all(owner, operator));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn minting_tokens_works() {
             let mut erc = Contract::new();
 
@@ -831,7 +831,7 @@ mod erc1155 {
             assert_eq!(erc.balance_of(alice(), 1), 123);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn minting_not_allowed_for_nonexistent_tokens() {
             let mut erc = Contract::new();
 

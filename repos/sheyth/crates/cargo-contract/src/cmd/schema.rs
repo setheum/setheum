@@ -60,7 +60,7 @@ enum Metadata {
     #[default]
     Outer,
     /// Represents the inner schema format of the contract.
-    /// Contains specification of the ink! contract.
+    /// Contains specification of the sheyth! contract.
     #[clap(name = "inner")]
     Inner,
 }
@@ -76,8 +76,8 @@ pub struct GenerateSchemaCommand {
 impl GenerateSchemaCommand {
     pub fn run(&self) -> Result<String> {
         let schema = match self.metadata {
-            Metadata::Outer => schema_for!(ink_metadata::InkProject),
-            Metadata::Inner => schema_for!(ink_metadata::ConstructorSpec),
+            Metadata::Outer => schema_for!(sheyth_metadata::SheythProject),
+            Metadata::Inner => schema_for!(sheyth_metadata::ConstructorSpec),
         };
         let pretty_string = serde_json::to_string_pretty(&schema)?;
 
@@ -154,7 +154,7 @@ impl VerifySchemaCommand {
 
         // 3. Validate and display error if any
         jsonschema::validate(&schema, &metadata).map_err(|err| {
-            anyhow!(format!("Error during schema validation: {}\n", err))
+            anyhow!(format!("Error during schema validation: {err}\n"))
         })?;
 
         Ok(SchemaVerificationResult {

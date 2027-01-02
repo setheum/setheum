@@ -10,7 +10,7 @@ homepage = "https:/setheum.com"
 license = "GPL-3.0-or-later WITH Classpath-exception-2.0"
 name = "setheum-node"
 repository = "https:/github.com/setheum/setheum"
-version = "1.0.0"
+version = "0.9.81+dev"
 
 [dependencies]
 structopt = "0.3.8"
@@ -19,6 +19,7 @@ structopt = "0.3.8"
 default = [ "cli", "std",]
 cli = [ "std", "sp-core", "sc-cli", "sc-service", "frame-benchmarking-cli",]
 runtime-benchmarks = [ "setheum-runtime/runtime-benchmarks",]
+setheum-native-runtime = [ "setheum-runtime/std",]
 std = [ "setheum-runtime/std",]
 with-ethereum-compatibility = [ "setheum-runtime/with-ethereum-compatibility",]
 
@@ -60,7 +61,7 @@ features = [ "std",]
 
 [dependencies.jsonrpsee]
 workspace = true
-features = [ "server",]
+features = [ "server", "client", "macros" ]
 
 [dependencies.frame-benchmarking]
 workspace = true
@@ -184,7 +185,10 @@ path = "../runtime-modules/oracle/rpc"
 [dependencies.module-nft]
 path = "../runtime-modules/nft"
 
-[dependencies.setheum-primitives]
+[dependencies.primitives]
+workspace = true
+
+[dependencies.sp-io]
 workspace = true
 
 [dependencies.finality-setbft]

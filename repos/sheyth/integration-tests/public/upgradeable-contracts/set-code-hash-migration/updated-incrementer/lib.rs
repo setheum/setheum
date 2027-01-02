@@ -38,7 +38,7 @@
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 #![allow(clippy::new_without_default)]
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod incrementer {
 
     /// Track a counter in storage.
@@ -48,7 +48,7 @@ pub mod incrementer {
     /// We have changed the storage layout:
     /// - `count` is now a `u64` instead of a `u32`.
     /// - We have added a new field `inc_by` which controls how many to increment by.
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Incrementer {
         count: u64,
         inc_by: u8,
@@ -64,7 +64,7 @@ pub mod incrementer {
         /// `AccountId`.
         ///
         /// Because of this we will never actually call the constructor of this contract.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             unreachable!(
                 "Constructors are not called when upgrading using `set_code_hash`."
@@ -77,19 +77,19 @@ pub mod incrementer {
         ///
         /// In this upgraded contract the value is incremented by the value in the
         /// `inc_by` field.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn inc(&mut self) {
             self.count = self.count.checked_add(self.inc_by.into()).unwrap();
         }
 
         /// Set the value by which the counter will be incremented.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn set_inc_by(&mut self, inc_by: u8) {
             self.inc_by = inc_by;
         }
 
         /// Returns the counter value which is stored in this contract's storage.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get(&self) -> u64 {
             self.count
         }
@@ -101,12 +101,12 @@ pub mod incrementer {
         /// any caller can execute this method.
         ///
         /// In a production contract you would do some authorization here!
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn set_code(&mut self, code_hash: Hash) {
             self.env().set_code_hash(&code_hash).unwrap_or_else(|err| {
                 panic!("Failed to `set_code_hash` to {code_hash:?} due to {err:?}")
             });
-            ink::env::debug_println!("Switched code hash to {:?}.", code_hash);
+            sheyth::env::debug_println!("Switched code hash to {:?}.", code_hash);
         }
     }
 }

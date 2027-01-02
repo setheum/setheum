@@ -1,3 +1,4 @@
+#![allow(warnings)]
 // بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
 
@@ -40,7 +41,7 @@ use core::any::Any;
 pub mod api;
 pub mod macros;
 
-pub use frame_metadata::RuntimeMetadataPrefixed;
+pub use frame_support::__private::metadata::RuntimeMetadataPrefixed;
 pub use frame_support::weights::Weight;
 use frame_support::{
     sp_runtime::traits::Dispatchable,

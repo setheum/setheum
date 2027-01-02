@@ -1,4 +1,3 @@
-// بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
 
 // Copyright (C) 2019-Present Afsall Labs.
@@ -39,15 +38,11 @@
 
 use crate as asset_registry;
 use frame_support::{
-	assert_ok, construct_runtime, derive_impl, ord_parameter_types, parameter_types,
-	traits::{ConstU128, ConstU32, ConstU64},
+	construct_runtime, derive_impl, ord_parameter_types,
+	traits::{ConstU128, ConstU32},
 };
 use frame_system::EnsureSignedBy;
-use module_support::{mocks::MockAddressMapping, AddressMapping};
-use primitives::{
-	evm::convert_decimals_to_evm, evm::EvmAddress, AccountId, Balance, CurrencyId, ReserveIdentifier, TokenSymbol,
-};
-use sp_core::{H160, H256, U256};
+use primitives::{evm::EvmAddress, AccountId, Balance, CurrencyId, ReserveIdentifier, TokenSymbol};
 use sp_runtime::BuildStorage;
 use std::str::FromStr;
 
@@ -72,63 +67,21 @@ impl pallet_balances::Config for Runtime {
 	type RuntimeHoldReason = RuntimeHoldReason;
 	type RuntimeFreezeReason = RuntimeFreezeReason;
 	type FreezeIdentifier = ();
-	type MaxHolds = ();
+	type DoneSlashHandler = ();
 	type MaxFreezes = ();
-}
-
-impl pallet_timestamp::Config for Runtime {
-	type Moment = u64;
-	type OnTimestampSet = ();
-	type MinimumPeriod = ConstU64<1000>;
-	type WeightInfo = ();
-}
-
-parameter_types! {
-	pub NetworkContractSource: EvmAddress = alice_evm_addr();
 }
 
 ord_parameter_types! {
 	pub const CouncilAccount: AccountId = AccountId::from([1u8; 32]);
 	pub const TreasuryAccount: AccountId = AccountId::from([2u8; 32]);
-	pub const NetworkContractAccount: AccountId = AccountId::from([0u8; 32]);
-	pub const StorageDepositPerByte: u128 = convert_decimals_to_evm(10);
-}
-
-impl module_evm::Config for Runtime {
-	type AddressMapping = MockAddressMapping;
-	type Currency = Balances;
-	type TransferAll = ();
-	type NewContractExtraBytes = ConstU32<1>;
-	type StorageDepositPerByte = StorageDepositPerByte;
-	type TxFeePerGas = ConstU128<10>;
-	type RuntimeEvent = RuntimeEvent;
-	type PrecompilesType = ();
-	type PrecompilesValue = ();
-	type GasToWeight = ();
-	type ChargeTransactionPayment = module_support::mocks::MockReservedTransactionPayment<Balances>;
-	type NetworkContractOrigin = EnsureSignedBy<NetworkContractAccount, AccountId>;
-	type NetworkContractSource = NetworkContractSource;
-
-	type DeveloperDeposit = ConstU128<1000>;
-	type PublicationFee = ConstU128<200>;
-	type TreasuryAccount = TreasuryAccount;
-	type FreePublicationOrigin = EnsureSignedBy<CouncilAccount, AccountId>;
-
-	type Runner = module_evm::runner::stack::Runner<Self>;
-	type FindAuthor = ();
-	type WeightInfo = ();
-}
-
-impl module_evm_bridge::Config for Runtime {
-	type EVM = EVM;
 }
 
 impl asset_registry::Config for Runtime {
 	type RuntimeEvent = RuntimeEvent;
 	type Currency = Balances;
-	type EVMBridge = module_evm_bridge::EVMBridge<Runtime>;
 	type RegisterOrigin = EnsureSignedBy<CouncilAccount, AccountId>;
 	type WeightInfo = ();
+	type AssetProcessor = ();
 }
 
 type Block = frame_system::mocking::MockBlock<Runtime>;
@@ -138,8 +91,6 @@ construct_runtime!(
 		System: frame_system,
 		Balances: pallet_balances,
 		AssetRegistry: asset_registry,
-		EVM: module_evm,
-		EVMBridge: module_evm_bridge,
 	}
 );
 
@@ -155,94 +106,7 @@ pub fn erc20_address_not_exists() -> EvmAddress {
 	EvmAddress::from_str("0000000000000000000100000000000002000001").unwrap()
 }
 
-pub fn alice() -> AccountId {
-	<Runtime as module_evm::Config>::AddressMapping::get_account_id(&alice_evm_addr())
-}
-
-pub fn alice_evm_addr() -> EvmAddress {
-	EvmAddress::from_str("1000000000000000000000000000000000000001").unwrap()
-}
-
 pub const ALICE_BALANCE: u128 = 100_000_000_000_000_000_000_000u128;
-
-pub fn deploy_contracts() {
-	let json: serde_json::Value =
-		serde_json::from_str(include_str!("../../../ts-tests/build/Erc20DemoContract2.json")).unwrap();
-	let code = hex::decode(json.get("bytecode").unwrap().as_str().unwrap()).unwrap();
-	assert_ok!(EVM::create(
-		RuntimeOrigin::signed(alice()),
-		code,
-		0,
-		2_100_000,
-		10000,
-		vec![]
-	));
-
-	System::assert_last_event(RuntimeEvent::EVM(module_evm::Event::Created {
-		from: alice_evm_addr(),
-		contract: erc20_address(),
-		logs: vec![module_evm::Log {
-			address: H160::from_str("0x5dddfce53ee040d9eb21afbc0ae1bb4dbb0ba643").unwrap(),
-			topics: vec![
-				H256::from_str("0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef").unwrap(),
-				H256::from_str("0x0000000000000000000000000000000000000000000000000000000000000000").unwrap(),
-				H256::from_str("0x0000000000000000000000001000000000000000000000000000000000000001").unwrap(),
-			],
-			data: {
-				let mut buf = [0u8; 32];
-				U256::from(ALICE_BALANCE).to_big_endian(&mut buf);
-				H256::from_slice(&buf).as_bytes().to_vec()
-			},
-		}],
-		used_gas: 1235455,
-		used_storage: 5131,
-	}));
-
-	assert_ok!(EVM::publish_free(
-		RuntimeOrigin::signed(CouncilAccount::get()),
-		erc20_address()
-	));
-}
-
-// Specify contract address
-pub fn deploy_contracts_same_prefix() {
-	let json: serde_json::Value =
-		serde_json::from_str(include_str!("../../../ts-tests/build/Erc20DemoContract2.json")).unwrap();
-	let code = hex::decode(json.get("bytecode").unwrap().as_str().unwrap()).unwrap();
-	assert_ok!(EVM::create_predeploy_contract(
-		RuntimeOrigin::signed(NetworkContractAccount::get()),
-		erc20_address_same_prefix(),
-		code,
-		0,
-		2_100_000,
-		10000,
-		vec![]
-	));
-
-	System::assert_has_event(RuntimeEvent::EVM(module_evm::Event::Created {
-		from: alice_evm_addr(),
-		contract: erc20_address_same_prefix(),
-		logs: vec![module_evm::Log {
-			address: erc20_address_same_prefix(),
-			topics: vec![
-				H256::from_str("0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef").unwrap(),
-				H256::from_str("0x0000000000000000000000000000000000000000000000000000000000000000").unwrap(),
-				H256::from_str("0x0000000000000000000000001000000000000000000000000000000000000001").unwrap(),
-			],
-			data: {
-				let mut buf = [0u8; 32];
-				U256::from(ALICE_BALANCE).to_big_endian(&mut buf);
-				H256::from_slice(&buf).as_bytes().to_vec()
-			},
-		}],
-		used_gas: 1235455,
-		used_storage: 5131,
-	}));
-
-	System::assert_last_event(RuntimeEvent::EVM(module_evm::Event::ContractPublished {
-		contract: erc20_address_same_prefix(),
-	}));
-}
 
 pub struct ExtBuilder {
 	balances: Vec<(AccountId, Balance)>,
@@ -272,14 +136,11 @@ impl ExtBuilder {
 		.unwrap();
 
 		pallet_balances::GenesisConfig::<Runtime> {
-			balances: self.balances.into_iter().collect::<Vec<_>>(),
+			balances: self.balances,
+			..Default::default()
 		}
 		.assimilate_storage(&mut t)
 		.unwrap();
-
-		module_evm::GenesisConfig::<Runtime>::default()
-			.assimilate_storage(&mut t)
-			.unwrap();
 
 		let mut ext = sp_io::TestExternalities::new(t);
 		ext.execute_with(|| System::set_block_number(1));

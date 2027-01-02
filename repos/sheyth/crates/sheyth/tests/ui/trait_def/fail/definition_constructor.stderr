@@ -1,0 +1,6 @@
+error: sheyth! trait definitions must not have constructors
+ --> tests/ui/trait_def/fail/definition_constructor.rs:3:5
+  |
+3 | /     #[sheyth(constructor)]
+4 | |     fn constructor() -> Self;
+  | |_____________________________^

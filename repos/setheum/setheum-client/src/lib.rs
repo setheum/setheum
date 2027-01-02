@@ -71,7 +71,6 @@ use crate::api::runtime_types::setheum_runtime::RuntimeCall as Call;
 mod setheum;
 
 mod connections;
-pub mod contract;
 /// API for pallets.
 pub mod pallets;
 mod runtime_types;
@@ -89,7 +88,7 @@ pub type SetBFTKeyPair = ed25519::Pair;
 /// An alias for a type of a key pair that signs chain transactions.
 pub type RawKeyPair = sr25519::Pair;
 /// An alias for an account id type.
-pub type AccountId = subxt::ext::sp_core::crypto::AccountId32;
+pub type AccountId = subxt::utils::AccountId32;
 /// An alias for a hash type.
 pub type CodeHash = H256;
 /// An alias for a block hash type.
@@ -115,6 +114,7 @@ impl Config for SetBFTConfig {
     type Hasher = <PolkadotConfig as Config>::Hasher;
     type Header = <PolkadotConfig as Config>::Header;
     type ExtrinsicParams = PolkadotExtrinsicParams<Self>;
+    type AssetId = u32;
 }
 type ParamsBuilder = subxt::config::polkadot::PolkadotExtrinsicParamsBuilder<SetBFTConfig>;
 type PairSigner = subxt::tx::PairSigner<SetBFTConfig, RawKeyPair>;
@@ -134,7 +134,7 @@ impl FromStr for KeyPair {
     type Err = anyhow::Error;
     fn from_str(s: &str) -> anyhow::Result<Self> {
         let pair = sr25519::Pair::from_string(s, None)
-            .map_err(|e| anyhow!("Can't create pair from seed value: {:?}", e))?;
+            .map_err(|e| anyhow!("Can't create pair from seed value: {e:?}"))?;
         Ok(KeyPair::new(pair))
     }
 }

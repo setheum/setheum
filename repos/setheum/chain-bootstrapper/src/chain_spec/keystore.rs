@@ -29,6 +29,7 @@ use sc_cli::KeystoreParams;
 use sc_keystore::{Keystore, LocalKeystore};
 use sc_service::{config::KeystoreConfig, BasePath};
 use serde::{Deserialize, Serialize};
+use setheum_runtime::{AuthorityDiscoveryId, ImOnlineId};
 use sp_core::crypto::key_types;
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -36,6 +37,8 @@ pub struct AccountSessionKeys {
 	pub account_id: AccountId,
 	pub aura_key: AuraId,
 	pub setbft_key: AuthorityId,
+	pub im_online_key: ImOnlineId,
+	pub authority_discovery_key: AuthorityDiscoveryId,
 }
 
 /// Returns Aura key; if absent a new key is generated.
@@ -54,6 +57,28 @@ fn create_setbft_key(keystore: &impl Keystore) -> AuthorityId {
 		.pop()
 		.unwrap_or_else(|| {
 			Keystore::ed25519_generate_new(keystore, primitives::KEY_TYPE, None).expect("Could not create SetBFT key")
+		})
+		.into()
+}
+
+/// Returns ImOnline key; if absent a new key is generated.
+fn create_im_online_key(keystore: &impl Keystore) -> ImOnlineId {
+	Keystore::sr25519_public_keys(keystore, key_types::IM_ONLINE)
+		.pop()
+		.unwrap_or_else(|| {
+			Keystore::sr25519_generate_new(keystore, key_types::IM_ONLINE, None)
+				.expect("Could not create ImOnline key")
+		})
+		.into()
+}
+
+/// Returns AuthorityDiscovery key; if absent a new key is generated.
+fn create_authority_discovery_key(keystore: &impl Keystore) -> AuthorityDiscoveryId {
+	Keystore::sr25519_public_keys(keystore, key_types::AUTHORITY_DISCOVERY)
+		.pop()
+		.unwrap_or_else(|| {
+			Keystore::sr25519_generate_new(keystore, key_types::AUTHORITY_DISCOVERY, None)
+				.expect("Could not create AuthorityDiscovery key")
 		})
 		.into()
 }
@@ -83,8 +108,10 @@ pub fn open_keystore(keystore_params: &KeystoreParams, chain_id: &str, base_path
 pub fn create_account_session_keys(keystore: &impl Keystore, account_id: AccountId) -> AccountSessionKeys {
 	let aura_key = create_aura_key(keystore);
 	let setbft_key = create_setbft_key(keystore);
+	let im_online_key = create_im_online_key(keystore);
+	let authority_discovery_key = create_authority_discovery_key(keystore);
 
-	AccountSessionKeys { account_id, aura_key, setbft_key }
+	AccountSessionKeys { account_id, aura_key, setbft_key, im_online_key, authority_discovery_key }
 }
 
 pub fn create_sbft_backup_dir(base_path_with_account_id: &Path, backup_dir: &str) {

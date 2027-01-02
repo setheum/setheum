@@ -36,6 +36,10 @@
 // SOFTWARE.
 
 #![cfg_attr(not(feature = "std"), no_std)]
+#![allow(warnings)]
+#![allow(deprecated)]
+#![allow(unused_imports)]
+#![allow(unused_variables)]
 
 pub use self::pallet::*;
 
@@ -148,55 +152,55 @@ pub mod pallet {
 			new_test_ext().execute_with(|| {
 				let dest_domain_id: DomainID = 0;
 				let another_dest_domain_id: DomainID = 1;
-				let asset_id_a = Concrete(Location::new(1, Here));
+				let asset_id_a = AssetId(Location::new(1, Here));
 				let amount_a = 100u128;
 
-				let asset_id_b = Concrete(Location::new(2, Here));
+				let asset_id_b = AssetId(Location::new(2, Here));
 				let amount_b = 101u128;
 
-				// set fee 100 with assetId asset_id_a for one domain
-				assert_ok!(BasicFeeHandler::set_fee(Origin::root(), dest_domain_id, Box::new(asset_id_a), amount_a));
-				// set fee 200 with assetId asset_id_a for another domain
+				// set fee 100 with assetId asset_id_a.clone() for one domain
+				assert_ok!(BasicFeeHandler::set_fee(Origin::root(), dest_domain_id, Box::new(asset_id_a.clone()), amount_a));
+				// set fee 200 with assetId asset_id_a.clone() for another domain
 				assert_ok!(BasicFeeHandler::set_fee(
 					Origin::root(),
 					another_dest_domain_id,
-					Box::new(asset_id_a),
+					Box::new(asset_id_a.clone()),
 					amount_a * 2
 				));
-				assert_eq!(AssetFees::<Test>::get((dest_domain_id, asset_id_a)).unwrap(), amount_a);
-				assert_eq!(AssetFees::<Test>::get((another_dest_domain_id, asset_id_a)).unwrap(), amount_a * 2);
+				assert_eq!(AssetFees::<Test>::get((dest_domain_id, asset_id_a.clone())).unwrap(), amount_a);
+				assert_eq!(AssetFees::<Test>::get((another_dest_domain_id, asset_id_a.clone())).unwrap(), amount_a * 2);
 
-				// set fee 101 with assetId asset_id_b
-				assert_ok!(BasicFeeHandler::set_fee(Origin::root(), dest_domain_id, Box::new(asset_id_b), amount_b));
-				assert_eq!(AssetFees::<Test>::get((dest_domain_id, asset_id_b)).unwrap(), amount_b);
+				// set fee 101 with assetId asset_id_b.clone()
+				assert_ok!(BasicFeeHandler::set_fee(Origin::root(), dest_domain_id, Box::new(asset_id_b.clone()), amount_b));
+				assert_eq!(AssetFees::<Test>::get((dest_domain_id, asset_id_b.clone())).unwrap(), amount_b);
 
-				// fee of asset_id_a should not be equal to amount_b
-				assert_ne!(AssetFees::<Test>::get((dest_domain_id, asset_id_a)).unwrap(), amount_b);
+				// fee of asset_id_a.clone() should not be equal to amount_b
+				assert_ne!(AssetFees::<Test>::get((dest_domain_id, asset_id_a.clone())).unwrap(), amount_b);
 
-				// fee of asset_id_b should not be equal to amount_a
-				assert_ne!(AssetFees::<Test>::get((dest_domain_id, asset_id_b)).unwrap(), amount_a);
+				// fee of asset_id_b.clone() should not be equal to amount_a
+				assert_ne!(AssetFees::<Test>::get((dest_domain_id, asset_id_b.clone())).unwrap(), amount_a);
 
 				// permission test: unauthorized account should not be able to set fee
 				let unauthorized_account = Origin::from(Some(ALICE));
 				assert_noop!(
-					BasicFeeHandler::set_fee(unauthorized_account, dest_domain_id, Box::new(asset_id_a), amount_a),
+					BasicFeeHandler::set_fee(unauthorized_account, dest_domain_id, Box::new(asset_id_a.clone()), amount_a),
 					basic_fee_handler::Error::<Test>::AccessDenied
 				);
 
 				assert_events(vec![
 					Event::BasicFeeHandler(BasicFeeHandlerEvent::FeeSet {
 						domain: dest_domain_id,
-						asset: asset_id_a,
+						asset: asset_id_a.clone(),
 						amount: amount_a,
 					}),
 					Event::BasicFeeHandler(BasicFeeHandlerEvent::FeeSet {
 						domain: another_dest_domain_id,
-						asset: asset_id_a,
+						asset: asset_id_a.clone(),
 						amount: amount_a * 2,
 					}),
 					Event::BasicFeeHandler(BasicFeeHandlerEvent::FeeSet {
 						domain: dest_domain_id,
-						asset: asset_id_b,
+						asset: asset_id_b.clone(),
 						amount: amount_b,
 					}),
 				]);
@@ -207,11 +211,11 @@ pub mod pallet {
 		fn access_control() {
 			new_test_ext().execute_with(|| {
 				let dest_domain_id: DomainID = 0;
-				let asset_id = Concrete(Location::new(0, Here));
+				let asset_id = AssetId(Location::new(0, Here));
 
-				assert_ok!(BasicFeeHandler::set_fee(Origin::root(), dest_domain_id, Box::new(asset_id), 100),);
+				assert_ok!(BasicFeeHandler::set_fee(Origin::root(), dest_domain_id, Box::new(asset_id.clone()), 100),);
 				assert_noop!(
-					BasicFeeHandler::set_fee(Some(ALICE).into(), dest_domain_id, Box::new(asset_id), 200),
+					BasicFeeHandler::set_fee(Some(ALICE).into(), dest_domain_id, Box::new(asset_id.clone()), 200),
 					basic_fee_handler::Error::<Test>::AccessDenied
 				);
 				// (FeeHandlerPalletIndex:get(), b"set_fee") indicates extrinsic: `set_fee` of this
@@ -232,8 +236,8 @@ pub mod pallet {
 					b"set_fee".to_vec(),
 					Some(ALICE).into()
 				));
-				assert_ok!(BasicFeeHandler::set_fee(Some(ALICE).into(), dest_domain_id, Box::new(asset_id), 200),);
-				assert_eq!(AssetFees::<Test>::get((dest_domain_id, asset_id)).unwrap(), 200);
+				assert_ok!(BasicFeeHandler::set_fee(Some(ALICE).into(), dest_domain_id, Box::new(asset_id.clone()), 200),);
+				assert_eq!(AssetFees::<Test>::get((dest_domain_id, asset_id.clone())).unwrap(), 200);
 			})
 		}
 	}

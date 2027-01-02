@@ -37,40 +37,40 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod flipper {
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Flipper {
         value: bool,
     }
 
     impl Flipper {
         /// Creates a new flipper smart contract initialized with the given value.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(init_value: bool) -> Self {
             Self { value: init_value }
         }
 
         /// Creates a new flipper smart contract initialized to `false`.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new_default() -> Self {
             Self::new(Default::default())
         }
 
         /// Flips the current value of the Flipper's boolean.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn flip(&mut self) {
             self.value = !self.value;
         }
 
         /// Returns the current value of the Flipper's boolean.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get(&self) -> bool {
             self.value
         }
 
         /// Returns the current balance of the Flipper.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_contract_balance(&self) -> Balance {
             self.env().balance()
         }
@@ -79,7 +79,7 @@ pub mod flipper {
     #[cfg(all(test, feature = "e2e-tests"))]
     mod e2e_tests {
         use super::*;
-        use ink_e2e::{
+        use sheyth_e2e::{
             subxt::dynamic::Value,
             ChainBackend,
             ContractsBackend,
@@ -92,7 +92,7 @@ pub mod flipper {
         /// - flip the flipper
         /// - get the flipper's value
         /// - assert that the value is `true`
-        #[ink_e2e::test(backend(runtime_only))]
+        #[sheyth_e2e::test(backend(runtime_only))]
         async fn it_works<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
             // given
             const INITIAL_VALUE: bool = false;
@@ -101,7 +101,7 @@ pub mod flipper {
             let contract = client
                 .instantiate(
                     "e2e-runtime-only-backend",
-                    &ink_e2e::alice(),
+                    &sheyth_e2e::alice(),
                     &mut constructor,
                 )
                 .submit()
@@ -111,13 +111,13 @@ pub mod flipper {
             // when
             let mut call_builder = contract.call_builder::<Flipper>();
             let _flip_res = client
-                .call(&ink_e2e::bob(), &call_builder.flip())
+                .call(&sheyth_e2e::bob(), &call_builder.flip())
                 .submit()
                 .await;
 
             // then
             let get_res = client
-                .call(&ink_e2e::bob(), &call_builder.get())
+                .call(&sheyth_e2e::bob(), &call_builder.get())
                 .dry_run()
                 .await?;
             assert_eq!(get_res.return_value(), !INITIAL_VALUE);
@@ -131,7 +131,7 @@ pub mod flipper {
         /// - transfer some funds to the contract using runtime call
         /// - get the contract's balance again
         /// - assert that the contract's balance increased by the transferred amount
-        #[ink_e2e::test(backend(runtime_only))]
+        #[sheyth_e2e::test(backend(runtime_only))]
         async fn runtime_call_works() -> E2EResult<()> {
             // given
             let mut constructor = FlipperRef::new(false);
@@ -139,7 +139,7 @@ pub mod flipper {
             let contract = client
                 .instantiate(
                     "e2e-runtime-only-backend",
-                    &ink_e2e::alice(),
+                    &sheyth_e2e::alice(),
                     &mut constructor,
                 )
                 .submit()
@@ -148,7 +148,7 @@ pub mod flipper {
             let call_builder = contract.call_builder::<Flipper>();
 
             let old_balance = client
-                .call(&ink_e2e::alice(), &call_builder.get_contract_balance())
+                .call(&sheyth_e2e::alice(), &call_builder.get_contract_balance())
                 .submit()
                 .await
                 .expect("get_contract_balance failed")
@@ -163,7 +163,7 @@ pub mod flipper {
             ];
             client
                 .runtime_call(
-                    &ink_e2e::alice(),
+                    &sheyth_e2e::alice(),
                     "Balances",
                     "transfer_allow_death",
                     call_data,
@@ -173,7 +173,7 @@ pub mod flipper {
 
             // then
             let new_balance = client
-                .call(&ink_e2e::alice(), &call_builder.get_contract_balance())
+                .call(&sheyth_e2e::alice(), &call_builder.get_contract_balance())
                 .submit()
                 .await
                 .expect("get_contract_balance failed")
@@ -184,12 +184,12 @@ pub mod flipper {
         }
 
         /// Just instantiate a contract using non-default runtime.
-        #[ink_e2e::test(backend(runtime_only(sandbox = ink_e2e::DefaultSandbox)))]
+        #[sheyth_e2e::test(backend(runtime_only(sandbox = sheyth_e2e::DefaultSandbox)))]
         async fn custom_runtime<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
             client
                 .instantiate(
                     "e2e-runtime-only-backend",
-                    &ink_e2e::alice(),
+                    &sheyth_e2e::alice(),
                     &mut FlipperRef::new(false),
                 )
                 .submit()

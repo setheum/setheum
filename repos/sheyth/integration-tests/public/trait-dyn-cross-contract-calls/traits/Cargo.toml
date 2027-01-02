@@ -11,8 +11,8 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std",]
+std = [ "sheyth/std",]
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false

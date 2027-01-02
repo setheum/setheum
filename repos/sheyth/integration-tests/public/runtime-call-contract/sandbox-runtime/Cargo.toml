@@ -22,7 +22,7 @@ workspace = true
 [package.repository]
 workspace = true
 
-[dependencies.ink_sandbox]
+[dependencies.sheyth_sandbox]
 workspace = true
 
 [dependencies.pallet-contract-caller]

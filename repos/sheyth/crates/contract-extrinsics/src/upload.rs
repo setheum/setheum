@@ -50,7 +50,7 @@ use crate::{
 };
 use anyhow::Result;
 use contract_transcode::ContractMessageTranscoder;
-use ink_env::Environment;
+use sheyth_env::Environment;
 use scale::Encode;
 use subxt::{
     backend::{

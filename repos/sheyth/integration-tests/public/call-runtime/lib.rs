@@ -37,12 +37,12 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-use ink::primitives::AccountId;
+use sheyth::primitives::AccountId;
 use sp_runtime::MultiAddress;
 
 /// A part of the runtime dispatchable API.
 ///
-/// For now, `ink!` doesn't provide any support for exposing the real `RuntimeCall` enum,
+/// For now, `sheyth!` doesn't provide any support for exposing the real `RuntimeCall` enum,
 /// which fully describes the composed API of all the pallets present in runtime. Hence,
 /// in order to use `call-runtime` functionality, we have to provide at least a partial
 /// object, which correctly encodes the target extrinsic.
@@ -50,7 +50,7 @@ use sp_runtime::MultiAddress;
 /// You can investigate the full `RuntimeCall` definition by either expanding
 /// `construct_runtime!` macro application or by using secondary tools for reading chain
 /// metadata, like `subxt`.
-#[ink::scale_derive(Encode)]
+#[sheyth::scale_derive(Encode)]
 enum RuntimeCall {
     /// This index can be found by investigating runtime configuration. You can check the
     /// pallet order inside `construct_runtime!` block and read the position of your
@@ -62,7 +62,7 @@ enum RuntimeCall {
     Balances(BalancesCall),
 }
 
-#[ink::scale_derive(Encode)]
+#[sheyth::scale_derive(Encode)]
 enum BalancesCall {
     /// This index can be found by investigating the pallet dispatchable API. In your
     /// pallet code, look for `#[pallet::call]` section and check
@@ -76,30 +76,30 @@ enum BalancesCall {
     },
 }
 
-#[ink::contract]
+#[sheyth::contract]
 mod runtime_call {
     use crate::{
         BalancesCall,
         RuntimeCall,
     };
 
-    use ink::env::Error as EnvError;
+    use sheyth::env::Error as EnvError;
 
     /// A trivial contract with a single message, that uses `call-runtime` API for
     /// performing native token transfer.
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct RuntimeCaller;
 
     #[derive(Debug, PartialEq, Eq)]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum RuntimeError {
         CallRuntimeFailed,
     }
 
     impl From<EnvError> for RuntimeError {
         fn from(e: EnvError) -> Self {
-            use ink::env::ReturnErrorCode;
+            use sheyth::env::ReturnErrorCode;
             match e {
                 EnvError::ReturnError(ReturnErrorCode::CallRuntimeFailed) => {
                     RuntimeError::CallRuntimeFailed
@@ -113,7 +113,7 @@ mod runtime_call {
         /// The constructor is `payable`, so that during instantiation it can be given
         /// some tokens that will be further transferred with
         /// `transfer_through_runtime` message.
-        #[ink(constructor, payable)]
+        #[sheyth(constructor, payable)]
         pub fn new() -> Self {
             Default::default()
         }
@@ -126,7 +126,7 @@ mod runtime_call {
         ///    too restrictive)
         ///  - after the transfer, `receiver` doesn't have at least existential deposit
         ///  - the contract doesn't have enough balance
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn transfer_through_runtime(
             &mut self,
             receiver: AccountId,
@@ -145,7 +145,7 @@ mod runtime_call {
         /// # Note
         ///
         /// This message is for testing purposes only.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn call_nonexistent_extrinsic(&mut self) -> Result<(), RuntimeError> {
             self.env().call_runtime(&()).map_err(Into::into)
         }
@@ -154,12 +154,12 @@ mod runtime_call {
     #[cfg(all(test, feature = "e2e-tests"))]
     mod e2e_tests {
         use super::*;
-        use ink_e2e::{
+        use sheyth_e2e::{
             ChainBackend,
             ContractsBackend,
         };
 
-        use ink::{
+        use sheyth::{
             env::{
                 test::default_accounts,
                 DefaultEnvironment,
@@ -190,14 +190,14 @@ mod runtime_call {
         /// Positive case scenario:
         ///  - the call is valid
         ///  - the call execution succeeds
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn transfer_with_call_runtime_works<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             // given
             let mut constructor = RuntimeCallerRef::new();
             let contract = client
-                .instantiate("call-runtime", &ink_e2e::alice(), &mut constructor)
+                .instantiate("call-runtime", &sheyth_e2e::alice(), &mut constructor)
                 .value(CONTRACT_BALANCE)
                 .submit()
                 .await
@@ -220,7 +220,7 @@ mod runtime_call {
                 call_builder.transfer_through_runtime(receiver, TRANSFER_VALUE);
 
             let call_res = client
-                .call(&ink_e2e::alice(), &transfer_message)
+                .call(&sheyth_e2e::alice(), &transfer_message)
                 .submit()
                 .await
                 .expect("call failed");
@@ -252,7 +252,7 @@ mod runtime_call {
         /// Negative case scenario:
         ///  - the call is valid
         ///  - the call execution fails
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn transfer_with_call_runtime_fails_when_execution_fails<
             Client: E2EBackend,
         >(
@@ -261,7 +261,7 @@ mod runtime_call {
             // given
             let mut constructor = RuntimeCallerRef::new();
             let contract = client
-                .instantiate("call-runtime", &ink_e2e::alice(), &mut constructor)
+                .instantiate("call-runtime", &sheyth_e2e::alice(), &mut constructor)
                 .value(CONTRACT_BALANCE)
                 .submit()
                 .await
@@ -275,7 +275,7 @@ mod runtime_call {
                 .transfer_through_runtime(receiver, INSUFFICIENT_TRANSFER_VALUE);
 
             let call_res = client
-                .call(&ink_e2e::alice(), &transfer_message)
+                .call(&sheyth_e2e::alice(), &transfer_message)
                 .dry_run()
                 .await?
                 .return_value();
@@ -288,7 +288,7 @@ mod runtime_call {
 
         /// Negative case scenario:
         ///  - the call is invalid
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn transfer_with_call_runtime_fails_when_call_is_invalid<
             Client: E2EBackend,
         >(
@@ -297,7 +297,7 @@ mod runtime_call {
             // given
             let mut constructor = RuntimeCallerRef::new();
             let contract = client
-                .instantiate("call-runtime", &ink_e2e::alice(), &mut constructor)
+                .instantiate("call-runtime", &sheyth_e2e::alice(), &mut constructor)
                 .value(CONTRACT_BALANCE)
                 .submit()
                 .await
@@ -308,7 +308,7 @@ mod runtime_call {
             let transfer_message = call_builder.call_nonexistent_extrinsic();
 
             let call_res = client
-                .call(&ink_e2e::alice(), &transfer_message)
+                .call(&sheyth_e2e::alice(), &transfer_message)
                 .dry_run()
                 .await;
 

@@ -43,8 +43,8 @@ use contract_transcode::{
     ContractMessageTranscoder,
     Value,
 };
-use ink_env::Environment;
-use ink_metadata::layout::{
+use sheyth_env::Environment;
+use sheyth_metadata::layout::{
     Layout,
     StructLayout,
 };
@@ -451,7 +451,7 @@ impl ContractStorageLayout {
                     root_key,
                 };
                 match type_def.path.to_string().as_str() {
-                    "ink_storage::lazy::mapping::Mapping" => {
+                    "sheyth_storage::lazy::mapping::Mapping" => {
                         let key_type_id = Self::param_type_id(type_def, "K")
                             .ok_or(anyhow!("Param `K` not found in type registry"))?;
                         let value_type_id = Self::param_type_id(type_def, "V")
@@ -464,7 +464,7 @@ impl ContractStorageLayout {
                         )?;
                         Ok(ContractStorageCell::Mapping(Mapping::new(root, value)))
                     }
-                    "ink_storage::lazy::vec::StorageVec" => {
+                    "sheyth_storage::lazy::vec::StorageVec" => {
                         // Sort by the key to get the Vec in the right order.
                         data.sort_by(|a, b| a.0.cmp(&b.0));
                         // First item is the `StorageVec` len.
@@ -482,7 +482,7 @@ impl ContractStorageLayout {
                             root, len, value,
                         )))
                     }
-                    "ink_storage::lazy::Lazy" => {
+                    "sheyth_storage::lazy::Lazy" => {
                         let value_type_id = Self::param_type_id(type_def, "V")
                             .ok_or(anyhow!("Param `V` not found in type registry"))?;
                         let raw_value =

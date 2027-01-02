@@ -36,7 +36,7 @@
 // SOFTWARE.
 
 use crate::Rate;
-use parity_scale_codec::{Decode, Encode};
+use parity_scale_codec::{Decode, DecodeWithMemTracking, Encode};
 use primitives::CurrencyId;
 use scale_info::TypeInfo;
 use sp_runtime::{DispatchResult, RuntimeDebug};
@@ -46,7 +46,7 @@ use sp_std::prelude::*;
 // Pool types:
 // 2. UssdLiquidityRewards: record the shares and rewards for Setheum USD (SEUSD) users who are staking LP tokens.
 // 3. LiquidityRewards: record the shares and rewards for  makers who are staking LP token.
-#[derive(Encode, Decode, Clone, Copy, PartialEq, Eq, RuntimeDebug, TypeInfo)]
+#[derive(Encode, Decode, DecodeWithMemTracking, Clone, Copy, PartialEq, Eq, RuntimeDebug, TypeInfo)]
 pub enum PoolId {
 	SetrLiquidityRewards(CurrencyId),
 
@@ -69,7 +69,7 @@ pub trait IncentivesManager<AccountId, Balance, CurrencyId, PoolId> {
 	fn withdraw_share(who: &AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult;
 	/// Claim all available rewards for specific `PoolId`
 	fn claim_rewards(who: AccountId, pool_id: PoolId) -> DispatchResult;
-	/// Gets deduction reate for claiming reward early
+	/// Gets deduction create for claiming reward early
 	fn get_claim_reward_deduction_rate(pool_id: PoolId) -> Rate;
 	/// Gets the pending rewards for a pool, for an account
 	fn get_pending_rewards(pool_id: PoolId, who: AccountId, reward_currency: Vec<CurrencyId>) -> Vec<Balance>;

@@ -36,6 +36,10 @@
 // SOFTWARE.
 
 #![cfg_attr(not(feature = "std"), no_std)]
+#![allow(warnings)]
+#![allow(deprecated)]
+#![allow(unused_imports)]
+#![allow(unused_variables)]
 
 pub use self::pallet::*;
 
@@ -74,7 +78,7 @@ pub mod pallet {
 	impl<T: Config> TransactorForwarder for Pallet<T> {
 		fn xcm_transactor_forwarder(origin: [u8; 32], what: Asset, dest: Location) -> DispatchResult {
 			let cap_weight: Weight = Weight::from_all(u64::MAX);
-			T::XCMBridge::transfer(origin, what.clone(), dest, Some(cap_weight))?;
+			T::XCMBridge::transfer(origin, what.clone(), dest.clone(), Some(cap_weight))?;
 
 			let origin_location: Location = Junction::AccountId32 { network: None, id: origin }.into();
 
@@ -84,7 +88,7 @@ pub mod pallet {
 		}
 
 		fn other_world_transactor_forwarder(origin: [u8; 32], what: Asset, dest: Location) -> DispatchResult {
-			T::Bridge::transfer(origin, what.clone(), dest, None)?;
+			T::Bridge::transfer(origin, what.clone(), dest.clone(), None)?;
 
 			let origin_location: Location = Junction::AccountId32 { network: None, id: origin }.into();
 
@@ -99,10 +103,7 @@ pub mod pallet {
 		use codec::Encode;
 		use frame_support::{assert_ok, traits::tokens::fungibles::Create as FungibleCerate};
 		use hex_literal::hex;
-		use xcm::latest::{Junction, XcmContext};
-		use xcm::prelude::{AccountId32, Concrete, Fungible, GeneralKey, Here, Parachain, X1, X2, X3, X4};
-		use xcm::v3::Junction::GeneralIndex;
-		use xcm::v3::{Asset, Location};
+		use xcm::latest::prelude::*;
 		use xcm_executor::traits::TransactAsset;
 
 		use module_bridge_traits::{AssetTypeIdentifier, TransactorForwarder};
@@ -117,10 +118,10 @@ pub mod pallet {
 		#[test]
 		fn test_xcm_transactor_forwarder() {
 			new_test_ext().execute_with(|| {
-				let asset: Asset = (Concrete(Location::new(0, Here)), Fungible(10u128)).into();
-				let dest: Location = Location::new(1, X2(Parachain(1), GeneralIndex(1u128)));
+				let asset: Asset = (AssetId(Location::new(0, Here)), Fungible(10u128)).into();
+				let dest: Location = Location::new(1, [Parachain(1), GeneralIndex(1u128)]);
 
-				assert_ok!(BridgeForwarder::xcm_transactor_forwarder(ALICE.into(), asset.clone(), dest));
+				assert_ok!(BridgeForwarder::xcm_transactor_forwarder(ALICE.into(), asset.clone(), dest.clone()));
 
 				assert_events(vec![RuntimeEvent::BridgeForwarder(BridgeForwarderEvent::XCMTransferForward {
 					asset,
@@ -133,10 +134,10 @@ pub mod pallet {
 		#[test]
 		fn test_other_world_transactor_forwarder() {
 			new_test_ext().execute_with(|| {
-				let asset: Asset = (Concrete(Location::new(0, Here)), Fungible(10u128)).into();
-				let dest: Location = Location::new(1, X2(Parachain(1), GeneralIndex(1u128)));
+				let asset: Asset = (AssetId(Location::new(0, Here)), Fungible(10u128)).into();
+				let dest: Location = Location::new(1, [Parachain(1), GeneralIndex(1u128)]);
 
-				assert_ok!(BridgeForwarder::other_world_transactor_forwarder(ALICE.into(), asset.clone(), dest));
+				assert_ok!(BridgeForwarder::other_world_transactor_forwarder(ALICE.into(), asset.clone(), dest.clone()));
 
 				assert_events(vec![RuntimeEvent::BridgeForwarder(BridgeForwarderEvent::OtherWorldTransferForward {
 					asset,
@@ -149,16 +150,16 @@ pub mod pallet {
 		#[test]
 		fn test_asset_type_identifier_native_asset() {
 			new_test_ext().execute_with(|| {
-				let asset_local_native: Asset = (Concrete(Location::new(0, Here)), Fungible(10u128)).into();
+				let asset_local_native: Asset = (AssetId(Location::new(0, Here)), Fungible(10u128)).into();
 				assert!(NativeAssetTypeIdentifier::<ParachainInfo>::is_native_asset(&asset_local_native));
 
 				// ParachainInfo is given parachain ID as 100
 				let asset_foreign_native: Asset =
-					(Concrete(Location::new(1, X1(Parachain(100)))), Fungible(10u128)).into();
+					(AssetId(Location::new(1, [Parachain(100)])), Fungible(10u128)).into();
 				assert!(NativeAssetTypeIdentifier::<ParachainInfo>::is_native_asset(&asset_foreign_native));
 
 				let asset_foreign_asset: Asset =
-					(Concrete(Location::new(0, X1(Parachain(100)))), Fungible(10u128)).into();
+					(AssetId(Location::new(0, [Parachain(100)])), Fungible(10u128)).into();
 				assert!(!NativeAssetTypeIdentifier::<ParachainInfo>::is_native_asset(&asset_foreign_asset));
 			})
 		}
@@ -166,17 +167,17 @@ pub mod pallet {
 		#[test]
 		fn test_xcm_asset_transactor_local() {
 			new_test_ext().execute_with(|| {
-				let local_recipient: Location = Location::new(0, X1(AccountId32 { network: None, id: BOB.into() }));
+				let local_recipient: Location = Location::new(0, [AccountId32 { network: None, id: BOB.into() }]);
 
 				// send native asset to local parachain
-				let local_native_asset: Asset = (Concrete(Location::new(0, Here)), Fungible(10u128)).into();
+				let local_native_asset: Asset = (AssetId(Location::new(0, Here)), Fungible(10u128)).into();
 				assert_ok!(XCMAssetTransactor::<
 					CurrencyTransactor,
 					FungiblesTransactor,
 					NativeAssetTypeIdentifier<ParachainInfo>,
 					ForwarderImplRuntime,
 				>::deposit_asset(
-					&local_native_asset, &local_recipient, &XcmContext::with_message_id([0; 32])
+					&local_native_asset, &local_recipient, Some(&XcmContext::with_message_id([0; 32]))
 				));
 				assert_eq!(Balances::free_balance(BOB), 10u128);
 
@@ -186,14 +187,14 @@ pub mod pallet {
 				>>::create(UsdtAssetId::get(), ASSET_OWNER, true, 1,));
 
 				// send foreign asset to local parachain
-				let local_foreign_asset: Asset = (Concrete(UsdtLocation::get()), Fungible(10u128)).into();
+				let local_foreign_asset: Asset = (AssetId(UsdtLocation::get()), Fungible(10u128)).into();
 				assert_ok!(XCMAssetTransactor::<
 					CurrencyTransactor,
 					FungiblesTransactor,
 					NativeAssetTypeIdentifier<ParachainInfo>,
 					ForwarderImplRuntime,
 				>::deposit_asset(
-					&local_foreign_asset, &local_recipient, &XcmContext::with_message_id([0; 32])
+					&local_foreign_asset, &local_recipient, Some(&XcmContext::with_message_id([0; 32]))
 				));
 				assert_eq!(Assets::balance(UsdtAssetId::get(), &BOB), 10u128);
 			})
@@ -205,31 +206,22 @@ pub mod pallet {
 				let dest_domain_id = 1;
 				let outer_recipient: Location = Location::new(
 					1,
-					X4(
-						GeneralKey {
-							length: 5,
-							data: hex!["7379676d61000000000000000000000000000000000000000000000000000000"],
-						},
-						GeneralKey {
-							length: 12,
-							data: hex!["7379676d612d6272696467650000000000000000000000000000000000000000"],
-						},
-						GeneralIndex(dest_domain_id),
-						slice_to_generalkey(b"ethereum recipient"),
-					),
+					[GeneralKey {
+							length: 5, data: hex!["7379676d61000000000000000000000000000000000000000000000000000000"], }, GeneralKey {
+							length: 12, data: hex!["7379676d612d6272696467650000000000000000000000000000000000000000"], }, GeneralIndex(dest_domain_id), slice_to_generalkey(b"ethereum recipient"), ],
 				);
 
 				// send native asset to the outer world
-				let native_asset: Asset = (Concrete(Location::new(0, Here)), Fungible(10u128)).into();
+				let native_asset: Asset = (AssetId(Location::new(0, Here)), Fungible(10u128)).into();
 				assert_ok!(XCMAssetTransactor::<
 					CurrencyTransactor,
 					FungiblesTransactor,
 					NativeAssetTypeIdentifier<ParachainInfo>,
 					ForwarderImplRuntime,
-				>::deposit_asset(&native_asset, &outer_recipient, &XcmContext::with_message_id([0; 32])));
+				>::deposit_asset(&native_asset, &outer_recipient, Some(&XcmContext::with_message_id([0; 32]))));
 				// asset tmp holder for outer world transfer
 				let tmp_account = sp_io::hashing::blake2_256(
-					&Location::new(0, X1(GeneralKey { length: 8, data: [1u8; 32] })).encode(),
+					&Location::new(0, [GeneralKey { length: 8, data: [1u8; 32] }]).encode(),
 				);
 				assert_eq!(Balances::free_balance(sp_runtime::AccountId32::from(tmp_account)), 10u128);
 
@@ -239,18 +231,18 @@ pub mod pallet {
 				>>::create(UsdtAssetId::get(), ASSET_OWNER, true, 1,));
 
 				// send foreign asset to the outer world
-				let foreign_asset: Asset = (Concrete(UsdtLocation::get()), Fungible(10u128)).into();
+				let foreign_asset: Asset = (AssetId(UsdtLocation::get()), Fungible(10u128)).into();
 				assert_ok!(XCMAssetTransactor::<
 					CurrencyTransactor,
 					FungiblesTransactor,
 					NativeAssetTypeIdentifier<ParachainInfo>,
 					ForwarderImplRuntime,
 				>::deposit_asset(
-					&foreign_asset, &outer_recipient, &XcmContext::with_message_id([0; 32])
+					&foreign_asset, &outer_recipient, Some(&XcmContext::with_message_id([0; 32]))
 				));
 				// asset tmp holder for outer world transfer
 				let tmp_account = sp_io::hashing::blake2_256(
-					&Location::new(0, X1(GeneralKey { length: 8, data: [1u8; 32] })).encode(),
+					&Location::new(0, [GeneralKey { length: 8, data: [1u8; 32] }]).encode(),
 				);
 				assert_eq!(Assets::balance(UsdtAssetId::get(), sp_runtime::AccountId32::from(tmp_account)), 10u128);
 			})
@@ -260,21 +252,21 @@ pub mod pallet {
 		fn test_xcm_asset_transactor_substrate() {
 			new_test_ext().execute_with(|| {
 				let substrate_recipient: Location =
-					Location::new(1, X2(Parachain(2005), slice_to_generalkey(b"substrate recipient")));
+					Location::new(1, [Parachain(2005), slice_to_generalkey(b"substrate recipient")]);
 
 				// send native asset to the substrate world
-				let native_asset: Asset = (Concrete(Location::new(0, Here)), Fungible(10u128)).into();
+				let native_asset: Asset = (AssetId(Location::new(0, Here)), Fungible(10u128)).into();
 				assert_ok!(XCMAssetTransactor::<
 					CurrencyTransactor,
 					FungiblesTransactor,
 					NativeAssetTypeIdentifier<ParachainInfo>,
 					ForwarderImplRuntime,
 				>::deposit_asset(
-					&native_asset, &substrate_recipient, &XcmContext::with_message_id([0; 32])
+					&native_asset, &substrate_recipient, Some(&XcmContext::with_message_id([0; 32]))
 				));
 				// asset tmp holder for substrate world transfer
 				let tmp_account = sp_io::hashing::blake2_256(
-					&Location::new(0, X1(GeneralKey { length: 8, data: [2u8; 32] })).encode(),
+					&Location::new(0, [GeneralKey { length: 8, data: [2u8; 32] }]).encode(),
 				);
 				assert_eq!(Balances::free_balance(sp_runtime::AccountId32::from(tmp_account)), 10u128);
 
@@ -284,18 +276,18 @@ pub mod pallet {
 				>>::create(UsdtAssetId::get(), ASSET_OWNER, true, 1,));
 
 				// send foreign asset to the outer world
-				let foreign_asset: Asset = (Concrete(UsdtLocation::get()), Fungible(10u128)).into();
+				let foreign_asset: Asset = (AssetId(UsdtLocation::get()), Fungible(10u128)).into();
 				assert_ok!(XCMAssetTransactor::<
 					CurrencyTransactor,
 					FungiblesTransactor,
 					NativeAssetTypeIdentifier<ParachainInfo>,
 					ForwarderImplRuntime,
 				>::deposit_asset(
-					&foreign_asset, &substrate_recipient, &XcmContext::with_message_id([0; 32])
+					&foreign_asset, &substrate_recipient, Some(&XcmContext::with_message_id([0; 32]))
 				));
 				// asset tmp holder for substrate world transfer
 				let tmp_account = sp_io::hashing::blake2_256(
-					&Location::new(0, X1(GeneralKey { length: 8, data: [2u8; 32] })).encode(),
+					&Location::new(0, [GeneralKey { length: 8, data: [2u8; 32] }]).encode(),
 				);
 				assert_eq!(Assets::balance(UsdtAssetId::get(), sp_runtime::AccountId32::from(tmp_account)), 10u128);
 			})
@@ -306,29 +298,25 @@ pub mod pallet {
 			new_test_ext().execute_with(|| {
 				let other_recipient: Location = Location::new(
 					2,
-					X3(
-						Parachain(2005),
-						slice_to_generalkey(b"substrate recipient"),
-						AccountId32 { network: None, id: BOB.into() },
-					),
+					[Parachain(2005), slice_to_generalkey(b"substrate recipient"), AccountId32 { network: None, id: BOB.into() }, ],
 				);
 
 				// send native asset to non-supported world
-				let native_asset: Asset = (Concrete(Location::new(0, Here)), Fungible(10u128)).into();
+				let native_asset: Asset = (AssetId(Location::new(0, Here)), Fungible(10u128)).into();
 				assert_ok!(XCMAssetTransactor::<
 					CurrencyTransactor,
 					FungiblesTransactor,
 					NativeAssetTypeIdentifier<ParachainInfo>,
 					ForwarderImplRuntime,
-				>::deposit_asset(&native_asset, &other_recipient, &XcmContext::with_message_id([0; 32])));
+				>::deposit_asset(&native_asset, &other_recipient, Some(&XcmContext::with_message_id([0; 32]))));
 
 				// asset tmp holder for substrate world and outer world transfer, should not receive any token
 				let tmp_account_outer = sp_io::hashing::blake2_256(
-					&Location::new(0, X1(GeneralKey { length: 8, data: [1u8; 32] })).encode(),
+					&Location::new(0, [GeneralKey { length: 8, data: [1u8; 32] }]).encode(),
 				);
 				assert_eq!(Balances::free_balance(sp_runtime::AccountId32::from(tmp_account_outer)), 0u128);
 				let tmp_account_substrate = sp_io::hashing::blake2_256(
-					&Location::new(0, X1(GeneralKey { length: 8, data: [2u8; 32] })).encode(),
+					&Location::new(0, [GeneralKey { length: 8, data: [2u8; 32] }]).encode(),
 				);
 				assert_eq!(Balances::free_balance(sp_runtime::AccountId32::from(tmp_account_substrate)), 10u128);
 			})
@@ -337,10 +325,10 @@ pub mod pallet {
 		#[test]
 		fn test_xcm_asset_transactor_withdraw() {
 			new_test_ext().execute_with(|| {
-				let from_account: Location = Location::new(0, X1(AccountId32 { network: None, id: ALICE.into() }));
+				let from_account: Location = Location::new(0, [AccountId32 { network: None, id: ALICE.into() }]);
 
 				// withdraw native asset from Alice
-				let native_asset: Asset = (Concrete(Location::new(0, Here)), Fungible(10u128)).into();
+				let native_asset: Asset = (AssetId(Location::new(0, Here)), Fungible(10u128)).into();
 				assert_ok!(XCMAssetTransactor::<
 					CurrencyTransactor,
 					FungiblesTransactor,
@@ -360,7 +348,7 @@ pub mod pallet {
 				assert_eq!(Assets::balance(UsdtAssetId::get(), &ALICE), ENDOWED_BALANCE);
 
 				// withdraw foreign asset from Alice
-				let foreign_asset: Asset = (Concrete(UsdtLocation::get()), Fungible(10u128)).into();
+				let foreign_asset: Asset = (AssetId(UsdtLocation::get()), Fungible(10u128)).into();
 				assert_ok!(XCMAssetTransactor::<
 					CurrencyTransactor,
 					FungiblesTransactor,

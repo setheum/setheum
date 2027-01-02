@@ -35,7 +35,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use ink_env::{
+use sheyth_env::{
     DefaultEnvironment,
     Environment,
 };

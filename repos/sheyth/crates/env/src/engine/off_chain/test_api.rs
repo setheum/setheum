@@ -44,11 +44,11 @@ use crate::{
     Result,
 };
 use core::fmt::Debug;
-use ink_engine::test_api::RecordedDebugMessages;
+use sheyth_engine::test_api::RecordedDebugMessages;
 use std::panic::UnwindSafe;
 
 pub use super::call_data::CallData;
-pub use ink_engine::{
+pub use sheyth_engine::{
     ext::ChainSpec,
     ChainExtension,
 };
@@ -124,7 +124,7 @@ where
 /// Registers a new chain extension.
 pub fn register_chain_extension<E>(extension: E)
 where
-    E: ink_engine::ChainExtension + 'static,
+    E: sheyth_engine::ChainExtension + 'static,
 {
     <EnvInstance as OnInstance>::on_instance(|instance| {
         instance
@@ -406,7 +406,7 @@ pub fn recorded_events() -> impl Iterator<Item = EmittedEvent> {
         instance
             .engine
             .get_emitted_events()
-            .map(|evt: ink_engine::test_api::EmittedEvent| evt.into())
+            .map(|evt: sheyth_engine::test_api::EmittedEvent| evt.into())
     })
 }
 
@@ -425,7 +425,7 @@ pub fn recorded_events() -> impl Iterator<Item = EmittedEvent> {
 ///
 /// ```no_compile
 /// let should_terminate = move || your_contract.fn_which_should_terminate();
-/// ink_env::test::assert_contract_termination::<ink_env::DefaultEnvironment, _>(
+/// sheyth_env::test::assert_contract_termination::<sheyth_env::DefaultEnvironment, _>(
 ///     should_terminate,
 ///     expected_beneficiary,
 ///     expected_value_transferred_to_beneficiary

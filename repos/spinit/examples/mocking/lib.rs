@@ -38,11 +38,11 @@
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
 /// This is a fixed selector of the `callee` message.
-const CALLEE_SELECTOR: [u8; 4] = ink::selector_bytes!("callee");
+const CALLEE_SELECTOR: [u8; 4] = sheyth::selector_bytes!("callee");
 
-#[ink::contract]
+#[sheyth::contract]
 mod proxy {
-    use ink::{
+    use sheyth::{
         env::{
             call::{build_call, ExecutionInput},
             DefaultEnvironment,
@@ -52,18 +52,18 @@ mod proxy {
 
     use crate::CALLEE_SELECTOR;
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Proxy {}
 
     impl Proxy {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         #[allow(clippy::new_without_default)]
         pub fn new() -> Self {
             Self {}
         }
 
         /// Calls `callee` with the selector `CALLEE_SELECTOR` and forwards the result.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn forward_call(&self, callee: H160) -> (u8, u8) {
             build_call::<DefaultEnvironment>()
                 .call(callee)

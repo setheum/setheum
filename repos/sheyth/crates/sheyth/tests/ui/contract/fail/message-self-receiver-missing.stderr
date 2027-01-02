@@ -1,0 +1,6 @@
+error: sheyth! messages must have `&self` or `&mut self` receiver
+  --> tests/ui/contract/fail/message-self-receiver-missing.rs:12:9
+   |
+12 | /         #[sheyth(message)]
+13 | |         pub fn message() {}
+   | |___________________________^

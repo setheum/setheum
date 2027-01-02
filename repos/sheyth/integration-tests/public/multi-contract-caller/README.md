@@ -18,11 +18,11 @@ If you want to test it locally, our [`substrate-contracts-node`](https://use.ink
 is an easy way to get a local smart contract chain running.
 
 1. Compile all contracts using the `./build-all.sh` script.
-   You will receive the respective `.contract` bundles for all the smart contracts in the `target/ink/` folder:
-   * `target/ink/multi_contract_caller.contract`
-   * `target/ink/adder/adder.contract`
-   * `target/ink/subber/subber.contract`
-   * `target/ink/accumulator/accumulator.contract`
+   You will receive the respective `.contract` bundles for all the smart contracts in the `target/sheyth/` folder:
+   * `target/sheyth/multi_contract_caller.contract`
+   * `target/sheyth/adder/adder.contract`
+   * `target/sheyth/subber/subber.contract`
+   * `target/sheyth/accumulator/accumulator.contract`
 1. Upload the `.contract` bundle of Accumulator, Adder and Subber to the chain.
 1. Note down the respective code hashes of the uploaded contracts. You can
    copy the contract hashes [from the page of uploaded contracts](https://contracts-ui.substrate.io/):<br/>

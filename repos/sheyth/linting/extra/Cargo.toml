@@ -31,11 +31,11 @@ name = "non_fallible_api_fail"
 path = "ui/fail/non_fallible_api.rs"
 
 [package]
-name = "ink_linting"
+name = "sheyth_linting"
 license = "Apache-2.0 OR MIT"
 readme = "README.md"
 documentation = "https://docs.rs/ink_linting"
-description = "Extra ink! linting rules"
+description = "Extra sheyth! linting rules"
 include = [ "Cargo.toml", "*.rs", "LICENSE",]
 
 [lib]
@@ -51,8 +51,8 @@ dylint_testing = "3.2.0"
 
 [features]
 default = [ "std",]
-std = [ "ink_metadata/std", "ink_env/std", "ink_storage/std", "ink_primitives/std", "scale/std", "scale-info/std",]
-ink-as-dependency = []
+std = [ "sheyth_metadata/std", "sheyth_env/std", "sheyth_storage/std", "sheyth_primitives/std", "scale/std", "scale-info/std",]
+sheyth-as-dependency = []
 
 [package.version]
 workspace = true
@@ -75,27 +75,27 @@ workspace = true
 [dependencies.log]
 workspace = true
 
-[dependencies.ink_linting_utils]
+[dependencies.sheyth_linting_utils]
 workspace = true
 
-[dependencies.ink_env]
+[dependencies.sheyth_env]
 workspace = true
 default-features = false
 
-[dev-dependencies.ink]
+[dev-dependencies.sheyth]
 workspace = true
 features = [ "std",]
 default-features = false
 
-[dev-dependencies.ink_metadata]
+[dev-dependencies.sheyth_metadata]
 workspace = true
 default-features = false
 
-[dev-dependencies.ink_primitives]
+[dev-dependencies.sheyth_primitives]
 workspace = true
 default-features = false
 
-[dev-dependencies.ink_storage]
+[dev-dependencies.sheyth_storage]
 workspace = true
 default-features = false
 

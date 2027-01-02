@@ -1,4 +1,4 @@
-[package]
+﻿[package]
 name = "spinit"
 authors.workspace = true
 edition.workspace = true
@@ -16,6 +16,8 @@ frame-support = { workspace = true }
 frame-system = { workspace = true }
 parity-scale-codec = { workspace = true }
 sp-runtime = { workspace = true }
+sp-core = { workspace = true }
+sheyth-vm = { workspace = true }
 sheyth-vm-uapi = { workspace = true }
 
 scale-info = { workspace = true }

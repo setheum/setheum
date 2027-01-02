@@ -267,7 +267,7 @@ mod tests {
 
     #[test]
     fn transcode_str() -> Result<()> {
-        transcode_roundtrip::<String>("\"ink!\"", Value::String("ink!".to_string()))
+        transcode_roundtrip::<String>("\"sheyth!\"", Value::String("sheyth!".to_string()))
     }
 
     #[test]
@@ -392,12 +392,12 @@ mod tests {
     #[test]
     fn transcode_tuple() -> Result<()> {
         transcode_roundtrip::<(u32, String, [u8; 4])>(
-            r#"(1, "ink!", 0xDEADBEEF)"#,
+            r#"(1, "sheyth!", 0xDEADBEEF)"#,
             Value::Tuple(Tuple::new(
                 None,
                 vec![
                     Value::UInt(1),
-                    Value::String("ink!".to_string()),
+                    Value::String("sheyth!".to_string()),
                     Value::Seq(
                         vec![
                             Value::UInt(0xDE),
@@ -425,13 +425,13 @@ mod tests {
         }
 
         transcode_roundtrip::<S>(
-            r#"S(a: 1, b: "ink!", c: 0xDEADBEEF, d: [S(a: 2, b: "ink!", c: 0xDEADBEEF, d: [])])"#,
+            r#"S(a: 1, b: "sheyth!", c: 0xDEADBEEF, d: [S(a: 2, b: "sheyth!", c: 0xDEADBEEF, d: [])])"#,
             Value::Map(
                 vec![
                     (Value::String("a".to_string()), Value::UInt(1)),
                     (
                         Value::String("b".to_string()),
-                        Value::String("ink!".to_string()),
+                        Value::String("sheyth!".to_string()),
                     ),
                     (
                         Value::String("c".to_string()),
@@ -453,7 +453,7 @@ mod tests {
                                     (Value::String("a".to_string()), Value::UInt(2)),
                                     (
                                         Value::String("b".to_string()),
-                                        Value::String("ink!".to_string()),
+                                        Value::String("sheyth!".to_string()),
                                     ),
                                     (
                                         Value::String("c".to_string()),
@@ -530,13 +530,13 @@ mod tests {
         }
 
         transcode_roundtrip::<S>(
-            r#"S(b: "ink!", a: 1,  c: 0xDEADBEEF)"#,
+            r#"S(b: "sheyth!", a: 1,  c: 0xDEADBEEF)"#,
             Value::Map(
                 vec![
                     (Value::String("a".to_string()), Value::UInt(1)),
                     (
                         Value::String("b".to_string()),
-                        Value::String("ink!".to_string()),
+                        Value::String("sheyth!".to_string()),
                     ),
                     (
                         Value::String("c".to_string()),
@@ -564,12 +564,12 @@ mod tests {
         struct S(u32, String, [u8; 4]);
 
         transcode_roundtrip::<S>(
-            r#"S(1, "ink!", 0xDEADBEEF)"#,
+            r#"S(1, "sheyth!", 0xDEADBEEF)"#,
             Value::Tuple(Tuple::new(
                 Some("S"),
                 vec![
                     Value::UInt(1),
-                    Value::String("ink!".to_string()),
+                    Value::String("sheyth!".to_string()),
                     Value::Seq(
                         vec![
                             Value::UInt(0xDE),

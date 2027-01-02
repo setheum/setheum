@@ -45,7 +45,7 @@
 //!
 //! See the included End-to-End tests an example update workflow.
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod incrementer {
 
     /// Track a counter in storage.
@@ -57,7 +57,7 @@ pub mod incrementer {
     ///
     /// If you change the storage layout in your storage struct you may introduce
     /// undefined behavior to your contract!
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct Incrementer {
         count: u32,
@@ -65,23 +65,23 @@ pub mod incrementer {
 
     impl Incrementer {
         /// Creates a new counter smart contract initialized with the given base value.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Default::default()
         }
 
         /// Increments the counter value which is stored in the contract's storage.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn inc(&mut self) {
             self.count = self.count.checked_add(1).unwrap();
-            ink::env::debug_println!(
+            sheyth::env::debug_println!(
                 "The new count is {}, it was modified using the original contract code.",
                 self.count
             );
         }
 
         /// Returns the counter value which is stored in this contract's storage.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get(&self) -> u32 {
             self.count
         }
@@ -93,51 +93,51 @@ pub mod incrementer {
         /// any caller can execute this method.
         ///
         /// In a production contract you would do some authorization here!
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn set_code(&mut self, code_hash: Hash) {
             self.env().set_code_hash(&code_hash).unwrap_or_else(|err| {
                 panic!("Failed to `set_code_hash` to {code_hash:?} due to {err:?}")
             });
-            ink::env::debug_println!("Switched code hash to {:?}.", code_hash);
+            sheyth::env::debug_println!("Switched code hash to {:?}.", code_hash);
         }
     }
 
     #[cfg(all(test, feature = "e2e-tests"))]
     mod e2e_tests {
         use super::*;
-        use ink_e2e::ContractsBackend;
+        use sheyth_e2e::ContractsBackend;
 
         type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn set_code_works<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
             // Given
             let mut constructor = IncrementerRef::new();
             let contract = client
-                .instantiate("incrementer", &ink_e2e::alice(), &mut constructor)
+                .instantiate("incrementer", &sheyth_e2e::alice(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
             let mut call_builder = contract.call_builder::<Incrementer>();
 
             let get = call_builder.get();
-            let get_res = client.call(&ink_e2e::alice(), &get).dry_run().await?;
+            let get_res = client.call(&sheyth_e2e::alice(), &get).dry_run().await?;
             assert!(matches!(get_res.return_value(), 0));
 
             let inc = call_builder.inc();
             let _inc_result = client
-                .call(&ink_e2e::alice(), &inc)
+                .call(&sheyth_e2e::alice(), &inc)
                 .submit()
                 .await
                 .expect("`inc` failed");
 
             let get = call_builder.get();
-            let get_res = client.call(&ink_e2e::alice(), &get).dry_run().await?;
+            let get_res = client.call(&sheyth_e2e::alice(), &get).dry_run().await?;
             assert!(matches!(get_res.return_value(), 1));
 
             // When
             let new_code_hash = client
-                .upload("updated_incrementer", &ink_e2e::alice())
+                .upload("updated_incrementer", &sheyth_e2e::alice())
                 .submit()
                 .await
                 .expect("uploading `updated_incrementer` failed")
@@ -147,7 +147,7 @@ pub mod incrementer {
             let set_code = call_builder.set_code(new_code_hash);
 
             let _set_code_result = client
-                .call(&ink_e2e::alice(), &set_code)
+                .call(&sheyth_e2e::alice(), &set_code)
                 .submit()
                 .await
                 .expect("`set_code` failed");
@@ -158,13 +158,13 @@ pub mod incrementer {
             let inc = call_builder.inc();
 
             let _inc_result = client
-                .call(&ink_e2e::alice(), &inc)
+                .call(&sheyth_e2e::alice(), &inc)
                 .submit()
                 .await
                 .expect("`inc` failed");
 
             let get = call_builder.get();
-            let get_res = client.call(&ink_e2e::alice(), &get).dry_run().await?;
+            let get_res = client.call(&sheyth_e2e::alice(), &get).dry_run().await?;
 
             // Remember, we updated our incrementer contract to increment by `4`.
             assert!(matches!(get_res.return_value(), 5));

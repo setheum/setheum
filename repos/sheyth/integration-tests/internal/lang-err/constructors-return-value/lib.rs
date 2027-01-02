@@ -43,26 +43,26 @@ pub use self::constructors_return_value::{
     ConstructorsReturnValueRef,
 };
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod constructors_return_value {
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct ConstructorsReturnValue {
         value: bool,
     }
 
     #[derive(Debug)]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub struct ConstructorError;
 
     impl ConstructorsReturnValue {
         /// Infallible constructor
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(init_value: bool) -> Self {
             Self { value: init_value }
         }
 
         /// Fallible constructor
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn try_new(succeed: bool) -> Result<Self, ConstructorError> {
             if succeed {
                 Ok(Self::new(true))
@@ -73,31 +73,31 @@ pub mod constructors_return_value {
 
         /// A constructor which reverts and fills the output buffer with an erroneously
         /// encoded return value.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn revert_new(_init_value: bool) -> Self {
-            ink::env::return_value::<ink::ConstructorResult<AccountId>>(
-                ink::env::ReturnFlags::REVERT,
+            sheyth::env::return_value::<sheyth::ConstructorResult<AccountId>>(
+                sheyth::env::ReturnFlags::REVERT,
                 &Ok(AccountId::from([0u8; 32])),
             )
         }
 
         /// A constructor which reverts and fills the output buffer with an erroneously
         /// encoded return value.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn try_revert_new(init_value: bool) -> Result<Self, ConstructorError> {
             let value = if init_value {
                 Ok(Ok(AccountId::from([0u8; 32])))
             } else {
-                Err(ink::LangError::CouldNotReadInput)
+                Err(sheyth::LangError::CouldNotReadInput)
             };
 
-            ink::env::return_value::<
-                ink::ConstructorResult<Result<AccountId, ConstructorError>>,
-            >(ink::env::ReturnFlags::REVERT, &value)
+            sheyth::env::return_value::<
+                sheyth::ConstructorResult<Result<AccountId, ConstructorError>>,
+            >(sheyth::env::ReturnFlags::REVERT, &value)
         }
 
         /// Returns the current value of the contract storage.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_value(&self) -> bool {
             self.value
         }
@@ -111,14 +111,14 @@ pub mod constructors_return_value {
         #[test]
         #[allow(clippy::assertions_on_constants)]
         fn infallible_constructor_reflection() {
-            const ID: u32 = ::ink::selector_id!("new");
+            const ID: u32 = ::sheyth::selector_id!("new");
 
             assert!(
-                !<Contract as ::ink::reflect::DispatchableConstructorInfo<ID>>::IS_RESULT,
+                !<Contract as ::sheyth::reflect::DispatchableConstructorInfo<ID>>::IS_RESULT,
             );
             assert_eq!(
                 TypeId::of::<
-                    <Contract as ::ink::reflect::DispatchableConstructorInfo<ID>>::Error,
+                    <Contract as ::sheyth::reflect::DispatchableConstructorInfo<ID>>::Error,
                 >(),
                 TypeId::of::<&()>(),
             )
@@ -127,14 +127,14 @@ pub mod constructors_return_value {
         #[test]
         #[allow(clippy::assertions_on_constants)]
         fn fallible_constructor_reflection() {
-            const ID: u32 = ::ink::selector_id!("try_new");
+            const ID: u32 = ::sheyth::selector_id!("try_new");
 
             assert!(
-                <Contract as ::ink::reflect::DispatchableConstructorInfo<ID>>::IS_RESULT,
+                <Contract as ::sheyth::reflect::DispatchableConstructorInfo<ID>>::IS_RESULT,
             );
             assert_eq!(
                 TypeId::of::<
-                    <Contract as ::ink::reflect::DispatchableConstructorInfo<ID>>::Error,
+                    <Contract as ::sheyth::reflect::DispatchableConstructorInfo<ID>>::Error,
                 >(),
                 TypeId::of::<super::ConstructorError>(),
             )
@@ -144,11 +144,11 @@ pub mod constructors_return_value {
     #[cfg(all(test, feature = "e2e-tests"))]
     mod e2e_tests {
         use super::*;
-        use ink_e2e::ContractsBackend;
+        use sheyth_e2e::ContractsBackend;
 
         type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_infallible_constructor<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
@@ -156,7 +156,7 @@ pub mod constructors_return_value {
             let infallible_constructor_result = client
                 .instantiate(
                     "constructors_return_value",
-                    &ink_e2e::alice(),
+                    &sheyth_e2e::alice(),
                     &mut constructor,
                 )
                 .dry_run()
@@ -172,7 +172,7 @@ pub mod constructors_return_value {
             let success = client
                 .instantiate(
                     "constructors_return_value",
-                    &ink_e2e::alice(),
+                    &sheyth_e2e::alice(),
                     &mut constructor,
                 )
                 .submit()
@@ -184,7 +184,7 @@ pub mod constructors_return_value {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_fallible_constructor_succeed<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
@@ -192,7 +192,7 @@ pub mod constructors_return_value {
             let result = client
                 .instantiate(
                     "constructors_return_value",
-                    &ink_e2e::bob(),
+                    &sheyth_e2e::bob(),
                     &mut constructor,
                 )
                 .dry_run()
@@ -215,7 +215,7 @@ pub mod constructors_return_value {
             let contract = client
                 .instantiate(
                     "constructors_return_value",
-                    &ink_e2e::bob(),
+                    &sheyth_e2e::bob(),
                     &mut constructor,
                 )
                 .submit()
@@ -225,7 +225,7 @@ pub mod constructors_return_value {
 
             let get = call_builder.get_value();
             let value = client
-                .call(&ink_e2e::bob(), &get)
+                .call(&sheyth_e2e::bob(), &get)
                 .dry_run()
                 .await?
                 .return_value();
@@ -238,7 +238,7 @@ pub mod constructors_return_value {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_fallible_constructor_fails<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
@@ -247,7 +247,7 @@ pub mod constructors_return_value {
             let result = client
                 .instantiate(
                     "constructors_return_value",
-                    &ink_e2e::charlie(),
+                    &sheyth_e2e::charlie(),
                     &mut constructor,
                 )
                 .dry_run()
@@ -270,14 +270,14 @@ pub mod constructors_return_value {
             let result = client
                 .instantiate(
                     "constructors_return_value",
-                    &ink_e2e::charlie(),
+                    &sheyth_e2e::charlie(),
                     &mut constructor,
                 )
                 .submit()
                 .await;
 
             assert!(
-                matches!(result, Err(ink_e2e::Error::InstantiateExtrinsic(_))),
+                matches!(result, Err(sheyth_e2e::Error::InstantiateExtrinsic(_))),
                 "Constructor should fail"
             );
 

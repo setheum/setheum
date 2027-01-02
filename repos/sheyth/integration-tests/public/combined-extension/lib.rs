@@ -37,7 +37,7 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-use ink::env::{
+use sheyth::env::{
     DefaultEnvironment,
     Environment,
 };
@@ -47,7 +47,7 @@ use rand_extension::{
     RandomReadErr,
 };
 
-ink::combine_extensions! {
+sheyth::combine_extensions! {
     /// This extension combines the [`FetchRandom`] and [`Psp22Extension`] extensions.
     /// It is possible to combine any number of extensions in this way.
     ///
@@ -66,7 +66,7 @@ ink::combine_extensions! {
 
 /// An environment using default ink environment types, with PSP-22 extension included
 #[derive(Debug, Clone, PartialEq, Eq)]
-#[ink::scale_derive(TypeInfo)]
+#[sheyth::scale_derive(TypeInfo)]
 pub enum CustomEnvironment {}
 
 /// We use the same types and values as for [`DefaultEnvironment`] except the
@@ -87,7 +87,7 @@ impl Environment for CustomEnvironment {
     type ChainExtension = CombinedChainExtension;
 }
 
-#[ink::contract(env = crate::CustomEnvironment)]
+#[sheyth::contract(env = crate::CustomEnvironment)]
 mod combined_extension {
     use super::*;
     use psp22_extension::Psp22Error;
@@ -96,25 +96,25 @@ mod combined_extension {
     ///
     /// The example shows how to call each extension and test it,
     /// so we don't need any state to save.
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct CombinedExtensionContract;
 
     impl CombinedExtensionContract {
         /// Constructor that initializes empty storage.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {}
         }
 
         /// Returns the random value from extension.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_rand(&self) -> Result<[u8; 32], RandomReadErr> {
             self.env().extension().rand.fetch_random([0; 32] /* seed */)
         }
 
         /// Returns the total supply from PSP22 extension.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_total_supply(&self) -> Result<Balance, Psp22Error> {
             self.env().extension().psp22.total_supply(0)
         }
@@ -130,7 +130,7 @@ mod combined_extension {
 
         /// Mocking the random extension to return results that we want in the tests.
         struct MockedRandExtension;
-        impl ink::env::test::ChainExtension for MockedRandExtension {
+        impl sheyth::env::test::ChainExtension for MockedRandExtension {
             fn ext_id(&self) -> u16 {
                 // It is identifier used by [`rand_extension::FetchRandom`] extension.
                 666
@@ -142,12 +142,12 @@ mod combined_extension {
                 _input: &[u8],
                 output: &mut Vec<u8>,
             ) -> u32 {
-                ink::scale::Encode::encode_to(&RANDOM_VALUE, output);
+                sheyth::scale::Encode::encode_to(&RANDOM_VALUE, output);
                 0
             }
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn rand_chain_extension_works() {
             let contract = CombinedExtensionContract::new();
 
@@ -157,7 +157,7 @@ mod combined_extension {
             assert!(result.is_err());
 
             // when
-            ink::env::test::register_chain_extension(MockedRandExtension);
+            sheyth::env::test::register_chain_extension(MockedRandExtension);
 
             // then
             assert_eq!(contract.get_rand(), Ok(RANDOM_VALUE));
@@ -171,7 +171,7 @@ mod combined_extension {
         /// them:
         /// - `total_supply` with corresponding `func_id` - `0x162d`.
         struct MockedPSP22Extension;
-        impl ink::env::test::ChainExtension for MockedPSP22Extension {
+        impl sheyth::env::test::ChainExtension for MockedPSP22Extension {
             fn ext_id(&self) -> u16 {
                 // It is identifier used by [`psp22_extension::Psp22Extension`] extension.
                 13
@@ -180,7 +180,7 @@ mod combined_extension {
             fn call(&mut self, func_id: u16, _input: &[u8], output: &mut Vec<u8>) -> u32 {
                 match func_id {
                     0x162d /* `func_id` of the `total_supply` function */ => {
-                        ink::scale::Encode::encode_to(&TOTAL_SUPPLY, output);
+                        sheyth::scale::Encode::encode_to(&TOTAL_SUPPLY, output);
                         0
                     }
                     _ => {
@@ -190,7 +190,7 @@ mod combined_extension {
             }
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn psp22_chain_extension_works() {
             let contract = CombinedExtensionContract::new();
 
@@ -200,13 +200,13 @@ mod combined_extension {
             assert!(result.is_err());
 
             // when
-            ink::env::test::register_chain_extension(MockedPSP22Extension);
+            sheyth::env::test::register_chain_extension(MockedPSP22Extension);
 
             // then
             assert_eq!(contract.get_total_supply(), Ok(TOTAL_SUPPLY));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn both_chain_extensions_work() {
             let contract = CombinedExtensionContract::new();
 
@@ -215,8 +215,8 @@ mod combined_extension {
             assert!(std::panic::catch_unwind(|| { contract.get_total_supply() }).is_err());
 
             // when
-            ink::env::test::register_chain_extension(MockedRandExtension);
-            ink::env::test::register_chain_extension(MockedPSP22Extension);
+            sheyth::env::test::register_chain_extension(MockedRandExtension);
+            sheyth::env::test::register_chain_extension(MockedPSP22Extension);
 
             // then
             assert_eq!(contract.get_rand(), Ok(RANDOM_VALUE));

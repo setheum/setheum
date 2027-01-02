@@ -86,9 +86,5 @@ workspace = true
 features = [ "short_session",]
 default-features = false
 
-[dependencies.pallet-elections]
-path = "../runtime-modules/elections"
-package = "module-elections"
-
 [dependencies.synthetic-link]
 workspace = true

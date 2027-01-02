@@ -11,11 +11,11 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std", "pallet-balances/std", "frame-support/std",]
-ink-as-dependency = []
+std = [ "sheyth/std", "pallet-balances/std", "frame-support/std",]
+sheyth-as-dependency = []
 e2e-tests = []
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false
 
@@ -27,6 +27,6 @@ default-features = false
 workspace = true
 default-features = false
 
-[dev-dependencies.ink_e2e]
+[dev-dependencies.sheyth_e2e]
 workspace = true
 features = [ "sandbox",]

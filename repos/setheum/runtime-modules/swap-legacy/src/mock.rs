@@ -1,4 +1,3 @@
-// بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
 
 // Copyright (C) 2019-Present Afsall Labs.
@@ -43,10 +42,11 @@ use frame_support::{
 	traits::{ConstU32, ConstU64, Nothing},
 };
 use frame_system::EnsureSignedBy;
-use module_support::{mocks::MockErc20InfoMapping, SpecificJointsSwap};
+use module_support::{swap_legacy::SpecificJointsSwap, CurrencyIdMapping};
 use module_traits::{parameter_type_with_key, MultiReservableCurrency};
+use primitives::evm::{EvmAddress, H160_POSITION_TOKEN};
 use primitives::{Amount, TokenSymbol};
-use sp_runtime::{traits::IdentityLookup, BuildStorage};
+use sp_runtime::{traits::IdentityLookup, BuildStorage, DispatchResult};
 use sp_std::cell::RefCell;
 
 pub type BlockNumber = u64;
@@ -56,11 +56,14 @@ pub const ALICE: AccountId = 1;
 pub const BOB: AccountId = 2;
 pub const CAROL: AccountId = 3;
 pub const SEUSD: CurrencyId = CurrencyId::Token(TokenSymbol::SEUSD);
-pub const WBTC: CurrencyId = CurrencyId::Token(TokenSymbol::FA_WBTC);
 pub const SEU: CurrencyId = CurrencyId::Token(TokenSymbol::SEU);
+pub const WBTC: CurrencyId = CurrencyId::ForeignAsset(0);
+pub const SEE: CurrencyId = CurrencyId::ForeignAsset(1);
 
 parameter_types! {
 	pub static SEUSDWBTCPair: TradingPair = TradingPair::from_currency_ids(SEUSD, WBTC).unwrap();
+	pub static SEUSEUSDPair: TradingPair = TradingPair::from_currency_ids(SEU, SEUSD).unwrap();
+	pub static SEUWBTCPair: TradingPair = TradingPair::from_currency_ids(SEU, WBTC).unwrap();
 }
 
 mod swap_legacy {
@@ -82,7 +85,6 @@ parameter_type_with_key! {
 }
 
 impl module_tokens::Config for Runtime {
-	type RuntimeEvent = RuntimeEvent;
 	type Balance = Balance;
 	type Amount = Amount;
 	type CurrencyId = CurrencyId;
@@ -95,13 +97,55 @@ impl module_tokens::Config for Runtime {
 	type DustRemovalWhitelist = Nothing;
 }
 
+pub struct MockErc20InfoMapping;
+
+impl CurrencyIdMapping for MockErc20InfoMapping {
+	fn name(currency_id: CurrencyId) -> Option<Vec<u8>> {
+		match currency_id {
+			CurrencyId::Token(TokenSymbol::SEU) => Some(b"Setheum".to_vec()),
+			CurrencyId::Token(TokenSymbol::SEUSD) => Some(b"Setheum USD".to_vec()),
+			_ => None,
+		}
+	}
+
+	fn symbol(currency_id: CurrencyId) -> Option<Vec<u8>> {
+		match currency_id {
+			CurrencyId::Token(TokenSymbol::SEU) => Some(b"SEU".to_vec()),
+			CurrencyId::Token(TokenSymbol::SEUSD) => Some(b"SEUSD".to_vec()),
+			_ => None,
+		}
+	}
+
+	fn decimals(currency_id: CurrencyId) -> Option<u8> {
+		match currency_id {
+			CurrencyId::Token(TokenSymbol::SEU) => Some(18),
+			CurrencyId::Token(TokenSymbol::SEUSD) => Some(18),
+			_ => None,
+		}
+	}
+
+	fn encode_evm_address(currency_id: CurrencyId) -> Option<EvmAddress> {
+		EvmAddress::try_from(currency_id).ok()
+	}
+
+	fn decode_evm_address(address: EvmAddress) -> Option<CurrencyId> {
+		let token = address.as_bytes()[H160_POSITION_TOKEN]
+			.try_into()
+			.map(CurrencyId::Token)
+			.ok()?;
+		EvmAddress::try_from(token)
+			.map(|addr| if addr == address { Some(token) } else { None })
+			.ok()?
+	}
+}
+
 pub struct MockIncentives;
 impl Incentives<AccountId, CurrencyId, Balance> for MockIncentives {
-	fn do_deposit_dex_share(who: &AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult {
+	fn do_deposit_share(who: &AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult {
 		Tokens::reserve(lp_currency_id, who, amount)
 	}
 
-	fn do_withdraw_dex_share(who: &AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult {
+	fn do_withdraw_share(who: &AccountId, lp_currency_id: CurrencyId, amount: Balance) -> DispatchResult {
 		let _ = Tokens::unreserve(lp_currency_id, who, amount);
 		Ok(())
 	}
@@ -114,16 +158,19 @@ ord_parameter_types! {
 parameter_types! {
 	pub const GetExchangeFee: (u32, u32) = (1, 100);
 	pub const SwapPalletId: PalletId = PalletId(*b"set/swap");
-	pub AlternativeSwapPathJointList: Vec<Vec<CurrencyId>> = vec![
-	];
 }
 
-thread_local! {}
+thread_local! {
+	pub static SEUSD_SEU_POOL_RECORD: RefCell<(Balance, Balance)> = RefCell::new((0, 0));
+}
 
 pub struct MockOnLiquidityPoolUpdated;
 impl Happened<(TradingPair, Balance, Balance)> for MockOnLiquidityPoolUpdated {
 	fn happened(info: &(TradingPair, Balance, Balance)) {
 		let (trading_pair, new_pool_0, new_pool_1) = info;
+		if *trading_pair == SEUSEUSDPair::get() {
+			SEUSD_SEU_POOL_RECORD.with(|v| *v.borrow_mut() = (*new_pool_0, *new_pool_1));
+		}
 	}
 }
 
@@ -143,11 +190,11 @@ impl Config for Runtime {
 
 parameter_types! {
 	pub SEUSDJoint: Vec<Vec<CurrencyId>> = vec![vec![SEUSD]];
-	pub SEUJoint: Vec<Vec<CurrencyId>> = vec![vec![SEU]];
+	pub SEEJoint: Vec<Vec<CurrencyId>> = vec![vec![SEE]];
 }
 
 pub type SEUSDJointSwap = SpecificJointsSwap<SwapLegacyModule, SEUSDJoint>;
-pub type SEUJointSwap = SpecificJointsSwap<SwapLegacyModule, SEUJoint>;
+pub type SEEJointSwap = SpecificJointsSwap<SwapLegacyModule, SEEJoint>;
 
 type Block = frame_system::mocking::MockBlock<Runtime>;
 
@@ -176,6 +223,8 @@ impl Default for ExtBuilder {
 				(BOB, SEUSD, 1_000_000_000_000_000_000u128),
 				(ALICE, WBTC, 1_000_000_000_000_000_000u128),
 				(BOB, WBTC, 1_000_000_000_000_000_000u128),
+				(ALICE, SEE, 1_000_000_000_000_000_000u128),
+				(BOB, SEE, 1_000_000_000_000_000_000u128),
 			],
 			initial_listing_trading_pairs: vec![],
 			initial_enabled_trading_pairs: vec![],
@@ -186,20 +235,32 @@ impl Default for ExtBuilder {
 
 impl ExtBuilder {
 	pub fn initialize_enabled_trading_pairs(mut self) -> Self {
+		self.initial_enabled_trading_pairs = vec![SEUSEUSDPair::get(), SEUSDWBTCPair::get(), SEUWBTCPair::get()];
 		self
 	}
 
 	pub fn initialize_added_liquidity_pools(mut self, who: AccountId) -> Self {
-		self.initial_added_liquidity_pools = vec![(who, vec![(SEUSDWBTCPair::get(), (1_000_000u128, 2_000_000u128))])];
+		self.initial_added_liquidity_pools = vec![(
+			who,
+			vec![
+				(SEUSEUSDPair::get(), (1_000_000u128, 2_000_000u128)),
+				(SEUSDWBTCPair::get(), (1_000_000u128, 2_000_000u128)),
+				(SEUWBTCPair::get(), (1_000_000u128, 2_000_000u128)),
+			],
+		)];
 		self
 	}
 
 	pub fn build(self) -> sp_io::TestExternalities {
-		let mut t = frame_system::GenesisConfig::<Runtime>::default().build_storage().unwrap();
-
-		module_tokens::GenesisConfig::<Runtime> { balances: self.balances }
-			.assimilate_storage(&mut t)
+		let mut t = frame_system::GenesisConfig::<Runtime>::default()
+			.build_storage()
 			.unwrap();
+
+		module_tokens::GenesisConfig::<Runtime> {
+			balances: self.balances,
+		}
+		.assimilate_storage(&mut t)
+		.unwrap();
 
 		swap_legacy::GenesisConfig::<Runtime> {
 			initial_listing_trading_pairs: self.initial_listing_trading_pairs,

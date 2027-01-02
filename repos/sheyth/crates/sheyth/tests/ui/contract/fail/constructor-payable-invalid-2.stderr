@@ -1,0 +1,5 @@
+error: encountered unknown sheyth! attribute argument: payable
+ --> tests/ui/contract/fail/constructor-payable-invalid-2.rs:7:28
+  |
+7 |         #[sheyth(constructor, payable = false)]
+  |                            ^^^^^^^

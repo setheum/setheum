@@ -39,24 +39,15 @@
 pub mod author;
 /// Pallet balances API
 pub mod balances;
-/// Pallet committee-management API
-pub mod committee_management;
-/// Pallet contracts API
-pub mod contract;
-/// Pallet elections API
-pub mod elections;
-/// Pallet feature control API
-pub mod feature_control;
 /// Pallet transaction payment API
 pub mod fee;
 /// Pallet multisig API
 pub mod multisig;
 /// Pallet Proxy API
 pub mod proxy;
-/// Pallet safe mode API
-
 /// Pallet session API
 pub mod session;
+/// Pallet setbft API
 pub mod setbft;
 /// Pallet staking API
 pub mod staking;
@@ -70,5 +61,3 @@ pub mod treasury;
 pub mod utility;
 /// Pallet vesting API
 pub mod vesting;
-/// Pallet vk storage API
-pub mod vk_storage;

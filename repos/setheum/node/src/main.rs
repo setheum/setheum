@@ -26,9 +26,10 @@ use sc_service::Configuration;
 use setheum_node::{new_authority, new_partial, Cli, ConfigValidator, ServiceComponents, Subcommand};
 
 fn enforce_heap_pages(config: &mut Configuration) {
-	config.default_heap_pages = Some(HEAP_PAGES);
+    config.executor.default_heap_pages = Some(HEAP_PAGES);
 }
 
+#[allow(clippy::result_large_err)]
 fn main() -> sc_cli::Result<()> {
 	let mut cli = Cli::parse();
 
@@ -106,7 +107,7 @@ fn main() -> sc_cli::Result<()> {
 						panic!("A non-validator node cannot be run with external addresses specified.");
 					}
 					// We ensure that external addresses for non-validator nodes are set, but to a
-					// value that is not routable. This will no longer be neccessary once we have
+					// value that is not routable. This will no longer be necessary once we have
 					// proper support for non-validator nodes, but this requires a major
 					// refactor.
 					info!("Running as a non-validator node, setting dummy addressing configuration.");

@@ -22,6 +22,12 @@
 //! * `WasmExecutor`, for production and test build (when no local debugging is required)
 //! * `NativeElseWasmExecutor` for `runtime-benchmarks` and local debugging builds
 
+#![allow(clippy::module_inception)]
+
+#![allow(clippy::module_inception)]
+
+#![allow(clippy::module_inception)]
+
 use sc_service::Configuration;
 
 #[cfg(not(any(feature = "runtime-benchmarks", feature = "setheum-native-runtime",)))]
@@ -34,7 +40,7 @@ pub mod executor {
 	pub type Executor = WasmExecutor<ExtendHostFunctions>;
 
 	pub fn get_executor(config: &Configuration) -> Executor {
-		sc_service::new_wasm_executor(config)
+		sc_service::new_wasm_executor(&config.executor)
 	}
 }
 

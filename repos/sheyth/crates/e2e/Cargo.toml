@@ -1,9 +1,9 @@
 [package]
-name = "ink_e2e"
+name = "sheyth_e2e"
 license = "Apache-2.0 OR MIT"
 readme = "README.md"
 documentation = "https://docs.rs/ink_e2e/"
-description = "[ink!] End-to-end testing framework for smart contracts."
+description = "[sheyth!] End-to-end testing framework for smart contracts."
 include = [ "/Cargo.toml", "src/**/*.rs", "/README.md", "/LICENSE",]
 
 [dependencies]
@@ -11,8 +11,8 @@ regex = "1.11.1"
 
 [features]
 default = [ "std",]
-std = [ "impl-serde/std", "ink_e2e_macro/std", "pallet-contracts/std", "scale-info/std", "scale/std", "serde/std", "sp-core/std", "sp-keyring/std", "sp-runtime/std", "sp-weights/std", "ink_e2e_macro/std", "ink_sandbox/std", "frame-support/std", "pallet-contracts-mock-network?/std",]
-sandbox = [ "dep:ink_sandbox", "subxt-metadata", "pallet-contracts-mock-network", "ink_e2e_macro/sandbox",]
+std = [ "impl-serde/std", "sheyth_e2e_macro/std", "pallet-contracts/std", "scale-info/std", "scale/std", "serde/std", "sp-core/std", "sp-keyring/std", "sp-runtime/std", "sp-weights/std", "sheyth_e2e_macro/std", "sheyth_sandbox/std", "frame-support/std", "pallet-contracts-mock-network?/std",]
+sandbox = [ "dep:sheyth_sandbox", "subxt-metadata", "pallet-contracts-mock-network", "sheyth_e2e_macro/sandbox",]
 
 [package.version]
 workspace = true
@@ -35,19 +35,19 @@ workspace = true
 [package.categories]
 workspace = true
 
-[dependencies.ink_e2e_macro]
+[dependencies.sheyth_e2e_macro]
 workspace = true
 default-features = true
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = true
 
-[dependencies.ink_env]
+[dependencies.sheyth_env]
 workspace = true
 default-features = true
 
-[dependencies.ink_primitives]
+[dependencies.sheyth_primitives]
 workspace = true
 default-features = true
 
@@ -57,7 +57,7 @@ workspace = true
 [dependencies.contract-build]
 workspace = true
 
-[dependencies.ink_sandbox]
+[dependencies.sheyth_sandbox]
 workspace = true
 optional = true
 

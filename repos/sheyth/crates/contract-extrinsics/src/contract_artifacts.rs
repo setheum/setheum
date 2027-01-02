@@ -46,7 +46,7 @@ use anyhow::{
     Result,
 };
 use colored::Colorize;
-use ink_metadata::InkProject;
+use sheyth_metadata::SheythProject;
 use std::path::{
     Path,
     PathBuf,
@@ -133,7 +133,7 @@ impl ContractArtifacts {
             };
 
         if let Some(contract_metadata) = metadata.as_ref() {
-            if let Err(e) = contract_metadata.check_ink_compatibility() {
+            if let Err(e) = contract_metadata.check_sheyth_compatibility() {
                 eprintln!("{} {}", "warning:".yellow().bold(), e.to_string().bold());
             }
         }
@@ -164,18 +164,18 @@ impl ContractArtifacts {
         })
     }
 
-    /// Get the deserialized [`InkProject`] metadata.
+    /// Get the deserialized [`SheythProject`] metadata.
     ///
     /// ## Errors
     /// - No contract metadata could be found.
     /// - Invalid contract metadata.
-    pub fn ink_project_metadata(&self) -> Result<InkProject> {
+    pub fn sheyth_project_metadata(&self) -> Result<SheythProject> {
         let metadata = self.metadata()?;
-        let ink_project = serde_json::from_value(serde_json::Value::Object(metadata.abi))
+        let sheyth_project = serde_json::from_value(serde_json::Value::Object(metadata.abi))
             .context(
-                "Failed to deserialize ink project metadata from contract metadata",
+                "Failed to deserialize sheyth project metadata from contract metadata",
             )?;
-        Ok(ink_project)
+        Ok(sheyth_project)
     }
 
     /// Get the code hash from the contract metadata.
@@ -188,7 +188,7 @@ impl ContractArtifacts {
     pub fn contract_transcoder(&self) -> Result<ContractMessageTranscoder> {
         let metadata = self.metadata()?;
         ContractMessageTranscoder::try_from(metadata)
-            .context("Failed to deserialize ink project metadata from contract metadata")
+            .context("Failed to deserialize sheyth project metadata from contract metadata")
     }
 
     /// Returns `true` if the image is verifiable.

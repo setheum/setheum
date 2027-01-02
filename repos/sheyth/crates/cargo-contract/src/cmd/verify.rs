@@ -155,8 +155,8 @@ impl VerifyCommand {
                 found at {}.\n Expected {}, found {}",
                 format!("`{}`", path.display()).bright_white(),
                 format!("`{}`", built_wasm_path.display()).bright_white(),
-                format!("{}", reference_code_hash).bright_white(),
-                format!("{}", output_code_hash).bright_white())
+                format!("{reference_code_hash}").bright_white(),
+                format!("{output_code_hash}").bright_white())
             );
         }
 
@@ -400,7 +400,7 @@ fn validate_toolchain_name(toolchain: &str) -> Result<()> {
     if re.is_match(toolchain) {
         return Ok(());
     }
-    anyhow::bail!("Invalid toolchain name: {}", toolchain)
+    anyhow::bail!("Invalid toolchain name: {toolchain}")
 }
 
 #[cfg(test)]

@@ -411,7 +411,7 @@ impl Display for DenominatedBalance {
 
 #[cfg(test)]
 mod tests {
-    use ink_env::{
+    use sheyth_env::{
         DefaultEnvironment,
         Environment,
     };
