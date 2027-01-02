@@ -39,10 +39,8 @@
 
 use super::*;
 
-use crate as nft;
-use crate as module_nft;
 use frame_support::{
-	construct_runtime, ord_parameter_types, parameter_types,
+	construct_runtime, derive_impl, ord_parameter_types, parameter_types,
 	traits::{ConstU128, ConstU32, ConstU64, Contains, InstanceFilter, Nothing},
 };
 use frame_system::EnsureSignedBy;
@@ -61,7 +59,7 @@ type Block = frame_system::mocking::MockBlock<Runtime>;
 construct_runtime!(
 	pub enum Runtime {
 		System: frame_system,
-		NFTModule: nft,
+		NFTModule: module_nft,
 		Balances: pallet_balances,
 		Proxy: pallet_proxy,
 		Utility: pallet_utility,
@@ -72,9 +70,11 @@ construct_runtime!(
 
 pub type AccountId = AccountId32;
 
-#[frame_support::derive_impl(frame_system::config_preludes::TestDefaultConfig as frame_system::DefaultConfig)]
+#[derive_impl(frame_system::config_preludes::TestDefaultConfig as frame_system::DefaultConfig)]
 impl frame_system::Config for Runtime {
 	type BaseCallFilter = frame_support::traits::Everything;
+	type AccountId = AccountId;
+	type Lookup = IdentityLookup<Self::AccountId>;
 	type Block = Block;
 	type AccountData = pallet_balances::AccountData<Balance>;
 }
