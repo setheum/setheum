@@ -263,7 +263,7 @@ pub trait SudoCall {
 #[async_trait::async_trait]
 impl SudoCall for RootConnection {
     async fn sudo_unchecked(&self, call: Call, status: TxStatus) -> anyhow::Result<TxInfo> {
-        info!(target: "setheum-client", "sending call as sudo_unchecked {:?}", call);
+        info!(target: "setheum-client", "sending call as sudo_unchecked {call:?}");
         let sudo = api::tx().sudo().sudo_unchecked_weight(
             call,
             Weight {
@@ -276,7 +276,7 @@ impl SudoCall for RootConnection {
     }
 
     async fn sudo(&self, call: Call, status: TxStatus) -> anyhow::Result<TxInfo> {
-        info!(target: "setheum-client", "sending call as sudo {:?}", call);
+        info!(target: "setheum-client", "sending call as sudo {call:?}");
         let sudo = api::tx().sudo().sudo(call);
 
         self.as_signed().send_tx(sudo, status).await

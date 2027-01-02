@@ -174,7 +174,7 @@ impl<S: SignedConnectionApi> BalanceUserApi for S {
     ) -> anyhow::Result<TxInfo> {
         let tx = api::tx()
             .balances()
-            .transfer_keep_alive(MultiAddress::Id(dest.into()), amount);
+            .transfer_keep_alive(MultiAddress::Id(dest), amount);
         self.send_tx(tx, status).await
     }
 
@@ -187,7 +187,7 @@ impl<S: SignedConnectionApi> BalanceUserApi for S {
     ) -> anyhow::Result<TxInfo> {
         let tx = api::tx()
             .balances()
-            .transfer_keep_alive(MultiAddress::Id(dest.into()), amount);
+            .transfer_keep_alive(MultiAddress::Id(dest), amount);
 
         self.send_tx_with_params(tx, ParamsBuilder::new().tip(tip), status)
             .await
@@ -206,7 +206,7 @@ impl<S: SignedConnectionApi> BalanceUserBatchExtApi for S {
             .iter()
             .map(|dest| {
                 Balances(transfer_keep_alive {
-                    dest: MultiAddress::Id(dest.clone().into()),
+                    dest: MultiAddress::Id(dest.clone()),
                     value: amount,
                 })
             })

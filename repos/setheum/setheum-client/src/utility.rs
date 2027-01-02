@@ -131,7 +131,7 @@ impl<C: AsConnection + Sync> BlocksApi for C {
     }
 
     async fn get_block_hash(&self, block: BlockNumber) -> anyhow::Result<Option<BlockHash>> {
-        debug!(target: "setheum-client", "querying block hash for number #{}", block);
+        debug!(target: "setheum-client", "querying block hash for number #{block}");
         let rpc = subxt::backend::legacy::LegacyRpcMethods::<SetBFTConfig>::new(
             self.as_connection().rpc.clone(),
         );

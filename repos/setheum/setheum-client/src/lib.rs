@@ -134,7 +134,7 @@ impl FromStr for KeyPair {
     type Err = anyhow::Error;
     fn from_str(s: &str) -> anyhow::Result<Self> {
         let pair = sr25519::Pair::from_string(s, None)
-            .map_err(|e| anyhow!("Can't create pair from seed value: {:?}", e))?;
+            .map_err(|e| anyhow!("Can't create pair from seed value: {e:?}"))?;
         Ok(KeyPair::new(pair))
     }
 }

@@ -84,7 +84,7 @@ impl<S: SignedConnectionApi> ProxyUserApi for S {
     ) -> anyhow::Result<TxInfo> {
         let tx = api::tx()
             .proxy()
-            .proxy(MultiAddress::Id(real.into()), None, call);
+            .proxy(MultiAddress::Id(real), None, call);
 
         self.send_tx(tx, status).await
     }
@@ -97,7 +97,7 @@ impl<S: SignedConnectionApi> ProxyUserApi for S {
     ) -> anyhow::Result<TxInfo> {
         let tx = api::tx()
             .proxy()
-            .add_proxy(MultiAddress::Id(delegate.into()), proxy_type, delay);
+            .add_proxy(MultiAddress::Id(delegate), proxy_type, delay);
 
         self.send_tx(tx, status).await
     }
@@ -111,7 +111,7 @@ impl<S: SignedConnectionApi> ProxyUserApi for S {
         let tx =
             api::tx()
                 .proxy()
-                .remove_proxy(MultiAddress::Id(delegate.into()), proxy_type, delay);
+                .remove_proxy(MultiAddress::Id(delegate), proxy_type, delay);
 
         self.send_tx(tx, status).await
     }
