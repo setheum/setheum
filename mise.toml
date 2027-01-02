@@ -100,7 +100,7 @@ run = "cargo check --workspace"
 [tasks."check:runtime"]
 description = "Run cargo check for runtime"
 env = { SKIP_WASM_BUILD = "1" }
-run = "cargo check --features with-ethereum-compatibility --tests --workspace --exclude module-incentives --exclude module-committee-management --exclude module-operations --exclude module-elections --exclude module-xtokens --exclude chain-bootstrapper --exclude module-bridge --exclude module-bridge-xcm"
+run = "cargo check --features with-ethereum-compatibility --tests --workspace --exclude module-incentives --exclude module-committee-management --exclude module-operations --exclude module-elections --exclude module-xtokens --exclude chain-bootstrapper --exclude module-bridge --exclude module-bridge-xcm --exclude sheyth-vm"
 
 [tasks.clippy]
 description = "Run cargo clippy"

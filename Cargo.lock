@@ -15789,8 +15789,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "serde_json",
- "sheyth",
- "sheyth_e2e",
  "sheyth_ir",
  "syn 2.0.117",
  "temp-env",

@@ -186,19 +186,19 @@ pub mod pallet {
 		#[test]
 		fn access_control() {
 			new_test_ext().execute_with(|| {
-				let asset_id = Concrete(PhaLocation::get());
+				let asset_id = AssetId(PhaLocation::get());
 
 				assert_ok!(FeeHandlerRouter::set_fee_handler(
 					Origin::root(),
 					EthereumDomainID::get(),
-					Box::new(asset_id),
+					Box::new(asset_id.clone()),
 					FeeHandlerType::BasicFeeHandler,
 				));
 				assert_noop!(
 					FeeHandlerRouter::set_fee_handler(
 						Some(ALICE).into(),
 						EthereumDomainID::get(),
-						Box::new(asset_id),
+						Box::new(asset_id.clone()),
 						FeeHandlerType::BasicFeeHandler,
 					),
 					fee_router::Error::<Test>::AccessDenied
@@ -224,11 +224,11 @@ pub mod pallet {
 				assert_ok!(FeeHandlerRouter::set_fee_handler(
 					Some(ALICE).into(),
 					MoonbeamDomainID::get(),
-					Box::new(asset_id),
+					Box::new(asset_id.clone()),
 					FeeHandlerType::DynamicFeeHandler,
 				),);
 				assert_eq!(
-					HandlerType::<Test>::get((MoonbeamDomainID::get(), asset_id)).unwrap(),
+					HandlerType::<Test>::get((MoonbeamDomainID::get(), asset_id.clone())).unwrap(),
 					FeeHandlerType::DynamicFeeHandler
 				);
 			})

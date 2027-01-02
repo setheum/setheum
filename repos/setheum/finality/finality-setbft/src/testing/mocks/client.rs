@@ -24,7 +24,7 @@ use fake_runtime_api::fake_runtime;
 use primitives::{BlockHash, BlockNumber};
 use sp_blockchain::HeaderBackend;
 use substrate_test_client::{client, sc_client_db, sc_executor};
-use substrate_test_runtime_client::{GenesisParameters, LocalExecutorDispatch};
+use substrate_test_runtime_client::GenesisParameters;
 
 use crate::{
     block::HeaderBackend as SetBFTHeaderBackend,
@@ -37,7 +37,7 @@ pub type TestClientBuilder<E, B> =
     substrate_test_client::TestClientBuilder<TBlock, E, B, GenesisParameters>;
 
 /// Call executor for `kitchensink-runtime` `TestClient`.
-pub type ExecutorDispatch = sc_executor::NativeElseWasmExecutor<LocalExecutorDispatch>;
+pub type ExecutorDispatch = sc_executor::WasmExecutor;
 
 /// Default backend type.
 pub type Backend = sc_client_db::Backend<TBlock>;

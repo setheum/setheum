@@ -66,9 +66,3 @@ workspace = true
 [dependencies.quote]
 workspace = true
 
-[dev-dependencies.sheyth]
-workspace = true
-
-[dev-dependencies.sheyth_e2e]
-workspace = true
-features = [ "sandbox",]
