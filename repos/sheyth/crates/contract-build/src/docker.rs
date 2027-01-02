@@ -329,7 +329,7 @@ async fn create_container(
 
     let digest_code = container_digest(cmd.clone(), build_image.to_string());
     let container_name =
-        format!("ink-verified-{}-{}", contract_name, digest_code.clone());
+        format!("sheyth-verified-{}-{}", contract_name, digest_code.clone());
 
     let mut filters = HashMap::new();
     filters.insert("name".to_string(), vec![container_name.clone()]);

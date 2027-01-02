@@ -45,7 +45,7 @@
 //!
 //! See the included End-to-End tests an example update workflow.
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod incrementer {
     /// Track a counter in storage.
     ///
@@ -56,7 +56,7 @@ pub mod incrementer {
     ///
     /// If you change the storage layout in your storage struct you may introduce
     /// undefined behavior to your contract!
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct Incrementer {
         count: u32,
@@ -64,23 +64,23 @@ pub mod incrementer {
 
     impl Incrementer {
         /// Creates a new counter smart contract initialized with the given base value.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Default::default()
         }
 
         /// Increments the counter value which is stored in the contract's storage.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn inc(&mut self) {
             self.count = self.count.checked_add(1).unwrap();
-            ink::env::debug_println!(
+            sheyth::env::debug_println!(
                 "The new count is {}, it was modified using the original contract code.",
                 self.count
             );
         }
 
         /// Returns the counter value which is stored in this contract's storage.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get(&self) -> u32 {
             self.count
         }
@@ -92,12 +92,12 @@ pub mod incrementer {
         /// any caller can execute this method.
         ///
         /// In a production contract you would do some authorization here!
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn set_code(&mut self, code_hash: Hash) {
             self.env().set_code_hash(&code_hash).unwrap_or_else(|err| {
                 panic!("Failed to `set_code_hash` to {code_hash:?} due to {err:?}")
             });
-            ink::env::debug_println!("Switched code hash to {:?}.", code_hash);
+            sheyth::env::debug_println!("Switched code hash to {:?}.", code_hash);
         }
     }
 }

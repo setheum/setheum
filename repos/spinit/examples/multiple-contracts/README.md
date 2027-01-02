@@ -14,11 +14,11 @@ We will use Flipper library as a dependency contract.
 Simply declare it in `Cargo.toml`:
 ```toml
 flipper = { path = "../flipper", default-features = false, features = [
-    "ink-as-dependency",
+    "sheyth-as-dependency",
 ] }
 ```
 
-As usual, we have to include `ink-as-dependency` feature to use a contract as a dependency.
+As usual, we have to include `sheyth-as-dependency` feature to use a contract as a dependency.
 
 Locally, we have a contract that keeps two addresses:
  - a deployed Flipper contract's address

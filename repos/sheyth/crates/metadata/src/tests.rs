@@ -53,9 +53,9 @@ fn spec_constructor_selector_must_serialize_to_hex() {
         .selector(selector_id.to_be_bytes())
         .payable(true)
         .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-            ink_primitives::ConstructorResult<()>,
+            sheyth_primitives::ConstructorResult<()>,
         >(
-            "ink_primitives::ConstructorResult"
+            "sheyth_primitives::ConstructorResult"
         )))
         .done();
     let mut registry = Registry::new();
@@ -75,7 +75,7 @@ fn spec_constructor_selector_must_serialize_to_hex() {
             "selector": "0x075bcd15",
             "returnType": {
                 "displayName": [
-                    "ink_primitives",
+                    "sheyth_primitives",
                     "ConstructorResult"
                 ],
                 "type": 0
@@ -101,9 +101,9 @@ fn spec_contract_only_one_default_message_allowed() {
                 ))
                 .done()])
             .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                ink_primitives::ConstructorResult<()>,
+                sheyth_primitives::ConstructorResult<()>,
             >(
-                "ink_primitives::ConstructorResult"
+                "sheyth_primitives::ConstructorResult"
             )))
             .docs(Vec::new())
             .done()])
@@ -118,9 +118,9 @@ fn spec_contract_only_one_default_message_allowed() {
                     ))
                     .done()])
                 .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                    ink_primitives::MessageResult<()>,
+                    sheyth_primitives::MessageResult<()>,
                 >(
-                    "ink_primitives::MessageResult"
+                    "sheyth_primitives::MessageResult"
                 )))
                 .default(true)
                 .done(),
@@ -136,9 +136,9 @@ fn spec_contract_only_one_default_message_allowed() {
                 .done(),
         ])
         .events(Vec::new())
-        .lang_error(TypeSpec::with_name_segs::<ink_primitives::LangError, _>(
+        .lang_error(TypeSpec::with_name_segs::<sheyth_primitives::LangError, _>(
             ::core::iter::Iterator::map(
-                ::core::iter::IntoIterator::into_iter(["ink", "LangError"]),
+                ::core::iter::IntoIterator::into_iter(["sheyth", "LangError"]),
                 ::core::convert::AsRef::as_ref,
             ),
         ))
@@ -159,9 +159,9 @@ fn spec_contract_only_one_default_constructor_allowed() {
                     ))
                     .done()])
                 .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                    ink_primitives::ConstructorResult<()>,
+                    sheyth_primitives::ConstructorResult<()>,
                 >(
-                    "ink_primitives::ConstructorResult"
+                    "sheyth_primitives::ConstructorResult"
                 )))
                 .docs(Vec::new())
                 .default(true)
@@ -171,9 +171,9 @@ fn spec_contract_only_one_default_constructor_allowed() {
                 .payable(Default::default())
                 .args(Vec::new())
                 .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                    ink_primitives::ConstructorResult<()>,
+                    sheyth_primitives::ConstructorResult<()>,
                 >(
-                    "ink_primitives::ConstructorResult"
+                    "sheyth_primitives::ConstructorResult"
                 )))
                 .docs(Vec::new())
                 .default(true)
@@ -189,16 +189,16 @@ fn spec_contract_only_one_default_constructor_allowed() {
                 ))
                 .done()])
             .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                ink_primitives::MessageResult<()>,
+                sheyth_primitives::MessageResult<()>,
             >(
-                "ink_primitives::MessageResult"
+                "sheyth_primitives::MessageResult"
             )))
             .default(true)
             .done()])
         .events(Vec::new())
-        .lang_error(TypeSpec::with_name_segs::<ink_primitives::LangError, _>(
+        .lang_error(TypeSpec::with_name_segs::<sheyth_primitives::LangError, _>(
             ::core::iter::Iterator::map(
-                ::core::iter::IntoIterator::into_iter(["ink", "LangError"]),
+                ::core::iter::IntoIterator::into_iter(["sheyth", "LangError"]),
                 ::core::convert::AsRef::as_ref,
             ),
         ))
@@ -223,9 +223,9 @@ fn spec_contract_event_definition_exceeds_environment_topics_limit() {
                 ))
                 .done()])
             .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                ink_primitives::ConstructorResult<()>,
+                sheyth_primitives::ConstructorResult<()>,
             >(
-                "ink_primitives::ConstructorResult"
+                "sheyth_primitives::ConstructorResult"
             )))
             .docs(Vec::new())
             .default(true)
@@ -240,9 +240,9 @@ fn spec_contract_event_definition_exceeds_environment_topics_limit() {
                 ))
                 .done()])
             .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                ink_primitives::MessageResult<()>,
+                sheyth_primitives::MessageResult<()>,
             >(
-                "ink_primitives::MessageResult"
+                "sheyth_primitives::MessageResult"
             )))
             .default(true)
             .done()])
@@ -286,17 +286,17 @@ fn spec_contract_event_definition_exceeds_environment_topics_limit() {
                 ])
                 .done(),
         ])
-        .lang_error(TypeSpec::with_name_segs::<ink_primitives::LangError, _>(
+        .lang_error(TypeSpec::with_name_segs::<sheyth_primitives::LangError, _>(
             ::core::iter::Iterator::map(
-                ::core::iter::IntoIterator::into_iter(["ink", "LangError"]),
+                ::core::iter::IntoIterator::into_iter(["sheyth", "LangError"]),
                 ::core::convert::AsRef::as_ref,
             ),
         ))
         .environment(
             EnvironmentSpec::new()
-                .account_id(TypeSpec::of_type::<ink_primitives::AccountId>())
+                .account_id(TypeSpec::of_type::<sheyth_primitives::AccountId>())
                 .balance(TypeSpec::of_type::<u128>())
-                .hash(TypeSpec::of_type::<ink_primitives::Hash>())
+                .hash(TypeSpec::of_type::<sheyth_primitives::Hash>())
                 .timestamp(TypeSpec::of_type::<u64>())
                 .block_number(TypeSpec::of_type::<u128>())
                 .chain_extension(TypeSpec::of_type::<()>())
@@ -325,9 +325,9 @@ fn spec_contract_event_definition_signature_topic_collision() {
                 ))
                 .done()])
             .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                ink_primitives::ConstructorResult<()>,
+                sheyth_primitives::ConstructorResult<()>,
             >(
-                "ink_primitives::ConstructorResult"
+                "sheyth_primitives::ConstructorResult"
             )))
             .docs(Vec::new())
             .default(true)
@@ -342,9 +342,9 @@ fn spec_contract_event_definition_signature_topic_collision() {
                 ))
                 .done()])
             .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                ink_primitives::MessageResult<()>,
+                sheyth_primitives::MessageResult<()>,
             >(
-                "ink_primitives::MessageResult"
+                "sheyth_primitives::MessageResult"
             )))
             .default(true)
             .done()])
@@ -361,17 +361,17 @@ fn spec_contract_event_definition_signature_topic_collision() {
                 .args([])
                 .done(),
         ])
-        .lang_error(TypeSpec::with_name_segs::<ink_primitives::LangError, _>(
+        .lang_error(TypeSpec::with_name_segs::<sheyth_primitives::LangError, _>(
             ::core::iter::Iterator::map(
-                ::core::iter::IntoIterator::into_iter(["ink", "LangError"]),
+                ::core::iter::IntoIterator::into_iter(["sheyth", "LangError"]),
                 ::core::convert::AsRef::as_ref,
             ),
         ))
         .environment(
             EnvironmentSpec::new()
-                .account_id(TypeSpec::of_type::<ink_primitives::AccountId>())
+                .account_id(TypeSpec::of_type::<sheyth_primitives::AccountId>())
                 .balance(TypeSpec::of_type::<u128>())
-                .hash(TypeSpec::of_type::<ink_primitives::Hash>())
+                .hash(TypeSpec::of_type::<sheyth_primitives::Hash>())
                 .timestamp(TypeSpec::of_type::<u64>())
                 .block_number(TypeSpec::of_type::<u128>())
                 .chain_extension(TypeSpec::of_type::<()>())
@@ -387,9 +387,9 @@ fn spec_contract_json() {
     #[cfg_attr(feature = "std", derive(scale_info::TypeInfo))]
     pub enum NoChainExtension {}
 
-    type AccountId = ink_primitives::AccountId;
+    type AccountId = sheyth_primitives::AccountId;
     type Balance = u64;
-    type Hash = ink_primitives::Hash;
+    type Hash = sheyth_primitives::Hash;
     type Timestamp = u64;
     type BlockNumber = u128;
     type ChainExtension = NoChainExtension;
@@ -408,9 +408,9 @@ fn spec_contract_json() {
                     ))
                     .done()])
                 .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                    ink_primitives::ConstructorResult<()>,
+                    sheyth_primitives::ConstructorResult<()>,
                 >(
-                    "ink_primitives::ConstructorResult"
+                    "sheyth_primitives::ConstructorResult"
                 )))
                 .docs(Vec::new())
                 .done(),
@@ -419,9 +419,9 @@ fn spec_contract_json() {
                 .payable(Default::default())
                 .args(Vec::new())
                 .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                    ink_primitives::ConstructorResult<()>,
+                    sheyth_primitives::ConstructorResult<()>,
                 >(
-                    "ink_primitives::ConstructorResult"
+                    "sheyth_primitives::ConstructorResult"
                 )))
                 .docs(Vec::new())
                 .default(true)
@@ -431,9 +431,9 @@ fn spec_contract_json() {
                 .payable(Default::default())
                 .args(Vec::new())
                 .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                    ink_primitives::ConstructorResult<Result<(), ()>>,
+                    sheyth_primitives::ConstructorResult<Result<(), ()>>,
                 >(
-                    "ink_primitives::ConstructorResult"
+                    "sheyth_primitives::ConstructorResult"
                 )))
                 .docs(Vec::new())
                 .done(),
@@ -449,9 +449,9 @@ fn spec_contract_json() {
                     ))
                     .done()])
                 .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-                    ink_primitives::MessageResult<()>,
+                    sheyth_primitives::MessageResult<()>,
                 >(
-                    "ink_primitives::MessageResult"
+                    "sheyth_primitives::MessageResult"
                 )))
                 .default(true)
                 .done(),
@@ -466,9 +466,9 @@ fn spec_contract_json() {
                 .done(),
         ])
         .events(Vec::new())
-        .lang_error(TypeSpec::with_name_segs::<ink_primitives::LangError, _>(
+        .lang_error(TypeSpec::with_name_segs::<sheyth_primitives::LangError, _>(
             ::core::iter::Iterator::map(
-                ::core::iter::IntoIterator::into_iter(["ink", "LangError"]),
+                ::core::iter::IntoIterator::into_iter(["sheyth", "LangError"]),
                 ::core::convert::AsRef::as_ref,
             ),
         ))
@@ -544,7 +544,7 @@ fn spec_contract_json() {
                     "payable": true,
                     "returnType": {
                         "displayName": [
-                            "ink_primitives",
+                            "sheyth_primitives",
                             "ConstructorResult"
                         ],
                         "type": 1
@@ -559,7 +559,7 @@ fn spec_contract_json() {
                     "payable": false,
                     "returnType": {
                         "displayName": [
-                            "ink_primitives",
+                            "sheyth_primitives",
                             "ConstructorResult"
                         ],
                         "type": 1
@@ -574,7 +574,7 @@ fn spec_contract_json() {
                     "payable": false,
                     "returnType": {
                         "displayName": [
-                            "ink_primitives",
+                            "sheyth_primitives",
                             "ConstructorResult"
                         ],
                         "type": 4
@@ -626,7 +626,7 @@ fn spec_contract_json() {
             "events": [],
             "lang_error": {
               "displayName": [
-                "ink",
+                "sheyth",
                 "LangError"
               ],
               "type": 3
@@ -651,7 +651,7 @@ fn spec_contract_json() {
                     "label": "inc",
                     "returnType": {
                         "displayName": [
-                            "ink_primitives",
+                            "sheyth_primitives",
                             "MessageResult"
                         ],
                         "type": 1
@@ -688,9 +688,9 @@ fn trim_docs() {
         .docs(vec![" foobar      "])
         .payable(Default::default())
         .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-            ink_primitives::ConstructorResult<()>,
+            sheyth_primitives::ConstructorResult<()>,
         >(
-            "ink_primitives::ConstructorResult"
+            "sheyth_primitives::ConstructorResult"
         )))
         .done();
     let mut registry = Registry::new();
@@ -709,7 +709,7 @@ fn trim_docs() {
             "payable": false,
             "returnType": {
                 "displayName": [
-                    "ink_primitives",
+                    "sheyth_primitives",
                     "ConstructorResult"
                 ],
                 "type": 0
@@ -740,9 +740,9 @@ fn trim_docs_with_code() {
         ])
         .payable(Default::default())
         .returns(ReturnTypeSpec::new(TypeSpec::with_name_str::<
-            ink_primitives::ConstructorResult<()>,
+            sheyth_primitives::ConstructorResult<()>,
         >(
-            "ink_primitives::ConstructorResult"
+            "sheyth_primitives::ConstructorResult"
         )))
         .done();
     let mut registry = Registry::new();
@@ -761,7 +761,7 @@ fn trim_docs_with_code() {
             "payable": false,
             "returnType": {
                 "displayName": [
-                    "ink_primitives",
+                    "sheyth_primitives",
                     "ConstructorResult"
                 ],
                 "type": 0
@@ -848,7 +848,7 @@ fn environment_spec() -> EnvironmentSpec<PortableForm> {
 fn runtime_constructor_spec() -> ConstructorSpec<PortableForm> {
     let path: Path<PortableForm> = Path::from_segments_unchecked(["FooType".to_string()]);
     let lang_path: Path<PortableForm> = Path::from_segments_unchecked([
-        "ink_primitives".to_string(),
+        "sheyth_primitives".to_string(),
         "ConstructorResult".to_string(),
     ]);
     let spec = TypeSpec::new(123.into(), path);
@@ -919,7 +919,7 @@ fn construct_runtime_contract_spec() {
             "payable": true,
             "returnType": {
                 "displayName": [
-                    "ink_primitives",
+                    "sheyth_primitives",
                     "ConstructorResult"
                 ],
                 "type": 456

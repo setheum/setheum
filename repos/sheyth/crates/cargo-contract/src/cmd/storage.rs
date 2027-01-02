@@ -48,7 +48,7 @@ use contract_extrinsics::{
     ContractStorageRpc,
     ErrorVariant,
 };
-use ink_env::Environment;
+use sheyth_env::Environment;
 use serde::Serialize;
 use std::{
     fmt::Display,

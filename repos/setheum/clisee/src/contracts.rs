@@ -261,11 +261,11 @@ pub async fn remove_code(
 	Ok(contract_removed_event)
 }
 
-fn load_metadata(path: &Path) -> anyhow::Result<ink_metadata::InkProject> {
+fn load_metadata(path: &Path) -> anyhow::Result<sheyth_metadata::SheythProject> {
 	let file = File::open(path).expect("Failed to open metadata file");
 	let metadata: ContractMetadata = serde_json::from_reader(file).expect("Failed to deserialize metadata file");
-	let ink_metadata = serde_json::from_value(serde_json::Value::Object(metadata.abi))
-		.expect("Failed to deserialize ink project metadata");
+	let sheyth_metadata = serde_json::from_value(serde_json::Value::Object(metadata.abi))
+		.expect("Failed to deserialize sheyth project metadata");
 
-	Ok(ink_metadata)
+	Ok(sheyth_metadata)
 }

@@ -37,40 +37,40 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod dns {
-    use ink::storage::Mapping;
+    use sheyth::storage::Mapping;
 
     /// Emitted whenever a new name is being registered.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Register {
-        #[ink(topic)]
+        #[sheyth(topic)]
         name: Hash,
-        #[ink(topic)]
+        #[sheyth(topic)]
         from: AccountId,
     }
 
     /// Emitted whenever an address changes.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct SetAddress {
-        #[ink(topic)]
+        #[sheyth(topic)]
         name: Hash,
         from: AccountId,
-        #[ink(topic)]
+        #[sheyth(topic)]
         old_address: Option<AccountId>,
-        #[ink(topic)]
+        #[sheyth(topic)]
         new_address: AccountId,
     }
 
     /// Emitted whenever a name is being transferred.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Transfer {
-        #[ink(topic)]
+        #[sheyth(topic)]
         name: Hash,
         from: AccountId,
-        #[ink(topic)]
+        #[sheyth(topic)]
         old_owner: Option<AccountId>,
-        #[ink(topic)]
+        #[sheyth(topic)]
         new_owner: AccountId,
     }
 
@@ -79,8 +79,8 @@ mod dns {
     ///
     /// # Note
     ///
-    /// This is a port from the blog post's ink! 1.0 based version of the contract
-    /// to ink! 2.0.
+    /// This is a port from the blog post's sheyth! 1.0 based version of the contract
+    /// to sheyth! 2.0.
     ///
     /// # Description
     ///
@@ -89,7 +89,7 @@ mod dns {
     /// and easily memorable names such as "polka.dot" which can be used
     /// to facilitate transfers, voting and DApp-related operations instead
     /// of resorting to long IP addresses that are hard to remember.
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct DomainNameService {
         /// A hashmap to store all name to addresses mapping.
         name_to_address: Mapping<Hash, AccountId>,
@@ -116,7 +116,7 @@ mod dns {
 
     /// Errors that can occur upon calling this contract.
     #[derive(Debug, PartialEq, Eq)]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum Error {
         /// Returned if the name already exists upon registration.
         NameAlreadyExists,
@@ -129,13 +129,13 @@ mod dns {
 
     impl DomainNameService {
         /// Creates a new domain name service contract.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Default::default()
         }
 
         /// Register specific name with caller as owner.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn register(&mut self, name: Hash) -> Result<()> {
             let caller = self.env().caller();
             if self.name_to_owner.contains(name) {
@@ -149,7 +149,7 @@ mod dns {
         }
 
         /// Set address for specific name.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn set_address(&mut self, name: Hash, new_address: AccountId) -> Result<()> {
             let caller = self.env().caller();
             let owner = self.get_owner_or_default(name);
@@ -170,7 +170,7 @@ mod dns {
         }
 
         /// Transfer owner to another address.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn transfer(&mut self, name: Hash, to: AccountId) -> Result<()> {
             let caller = self.env().caller();
             let owner = self.get_owner_or_default(name);
@@ -192,13 +192,13 @@ mod dns {
         }
 
         /// Get address for specific name.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_address(&self, name: Hash) -> AccountId {
             self.get_address_or_default(name)
         }
 
         /// Get owner of specific name.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_owner(&self, name: Hash) -> AccountId {
             self.get_owner_or_default(name)
         }
@@ -228,15 +228,15 @@ mod dns {
         use super::*;
 
         fn default_accounts(
-        ) -> ink::env::test::DefaultAccounts<ink::env::DefaultEnvironment> {
-            ink::env::test::default_accounts::<Environment>()
+        ) -> sheyth::env::test::DefaultAccounts<sheyth::env::DefaultEnvironment> {
+            sheyth::env::test::default_accounts::<Environment>()
         }
 
         fn set_next_caller(caller: AccountId) {
-            ink::env::test::set_caller::<Environment>(caller);
+            sheyth::env::test::set_caller::<Environment>(caller);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn register_works() {
             let default_accounts = default_accounts();
             let name = Hash::from([0x99; 32]);
@@ -248,7 +248,7 @@ mod dns {
             assert_eq!(contract.register(name), Err(Error::NameAlreadyExists));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn set_address_works() {
             let accounts = default_accounts();
             let name = Hash::from([0x99; 32]);
@@ -271,7 +271,7 @@ mod dns {
             assert_eq!(contract.get_address(name), accounts.bob);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn transfer_works() {
             let accounts = default_accounts();
             let name = Hash::from([0x99; 32]);

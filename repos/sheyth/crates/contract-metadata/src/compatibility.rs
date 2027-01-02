@@ -58,14 +58,14 @@ struct Compatibility {
 
 #[derive(Debug, serde::Deserialize)]
 struct Requirements {
-    #[serde(rename = "ink")]
-    ink_requirements: Vec<VersionReq>,
+    #[serde(rename = "sheyth")]
+    sheyth_requirements: Vec<VersionReq>,
 }
 
-/// Checks whether the contract's ink! version is compatible with the cargo-contract
+/// Checks whether the contract's sheyth! version is compatible with the cargo-contract
 /// binary.
-pub fn check_contract_ink_compatibility(
-    ink_version: &Version,
+pub fn check_contract_sheyth_compatibility(
+    sheyth_version: &Version,
     cargo_contract_version: Option<Version>,
 ) -> Result<()> {
     let compatibility_list = include_str!("../compatibility_list.json");
@@ -75,38 +75,38 @@ pub fn check_contract_ink_compatibility(
     } else {
         semver::Version::parse(VERSION).expect("Parsing version failed")
     };
-    let ink_req = &compatibility
+    let sheyth_req = &compatibility
         .cargo_contract_compatibility
         .get(&cargo_contract_version)
         .ok_or(anyhow!(
             "Missing compatibility configuration for cargo-contract: {}",
             cargo_contract_version
         ))?
-        .ink_requirements;
+        .sheyth_requirements;
 
-    // Ink! requirements can not be empty
-    if ink_req.is_empty() {
+    // Sheyth! requirements can not be empty
+    if sheyth_req.is_empty() {
         bail!(
-            "Missing ink! requirements for cargo-contract: {}",
+            "Missing sheyth! requirements for cargo-contract: {}",
             cargo_contract_version
         );
     }
 
-    // Check if the ink! version matches any of the requirement
-    if !ink_req.iter().any(|req| req.matches(ink_version)) {
-        // Get required ink! versions
-        let ink_required_versions = ink_req
+    // Check if the sheyth! version matches any of the requirement
+    if !sheyth_req.iter().any(|req| req.matches(sheyth_version)) {
+        // Get required sheyth! versions
+        let sheyth_required_versions = sheyth_req
             .iter()
             .map(|req| format!("'{}'", req))
             .collect::<Vec<_>>()
             .join(", ");
 
-        let ink_update_message = format!(
-            "change the ink! version of your contract to {}",
-            ink_required_versions
+        let sheyth_update_message = format!(
+            "change the sheyth! version of your contract to {}",
+            sheyth_required_versions
         );
         let contract_not_compatible_message = "This version of cargo-contract is not \
-                                                    compatible with the contract's ink! version.";
+                                                    compatible with the contract's sheyth! version.";
 
         // Find best cargo-contract version
         let best_cargo_contract_version = compatibility
@@ -114,9 +114,9 @@ pub fn check_contract_ink_compatibility(
             .iter()
             .filter_map(|(ver, reqs)| {
                 if reqs
-                    .ink_requirements
+                    .sheyth_requirements
                     .iter()
-                    .any(|req| req.matches(ink_version))
+                    .any(|req| req.matches(sheyth_version))
                 {
                     return Some(ver)
                 }
@@ -132,7 +132,7 @@ pub fn check_contract_ink_compatibility(
             .ok_or(anyhow!(
                 "{} {}",
                 contract_not_compatible_message,
-                ink_update_message
+                sheyth_update_message
             ))?;
 
         bail!(
@@ -140,7 +140,7 @@ pub fn check_contract_ink_compatibility(
             '{}' or {}",
             contract_not_compatible_message,
             best_cargo_contract_version,
-            ink_update_message
+            sheyth_update_message
         );
     }
     Ok(())
@@ -152,69 +152,69 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     #[test]
-    fn ink_check_failes_when_incompatible_version() {
-        let ink_version = Version::new(3, 2, 0);
+    fn sheyth_check_failes_when_incompatible_version() {
+        let sheyth_version = Version::new(3, 2, 0);
         let cargo_contract_version = Some(Version::new(3, 2, 0));
-        let res = check_contract_ink_compatibility(
-            &ink_version,
+        let res = check_contract_sheyth_compatibility(
+            &sheyth_version,
             cargo_contract_version.clone(),
         )
-        .expect_err("Ink version check should fail");
+        .expect_err("Sheyth version check should fail");
 
         assert_eq!(
             res.to_string(),
-            "This version of cargo-contract is not compatible with the contract's ink! version. \
+            "This version of cargo-contract is not compatible with the contract's sheyth! version. \
             Please use cargo-contract in version '1.5.0' or change \
-            the ink! version of your contract to '^4.0.0-alpha.3', '^4.0.0'"
+            the sheyth! version of your contract to '^4.0.0-alpha.3', '^4.0.0'"
         );
 
-        let ink_version =
+        let sheyth_version =
             Version::parse("4.0.0-alpha.1").expect("Parsing version must work");
-        let res = check_contract_ink_compatibility(&ink_version, cargo_contract_version)
-            .expect_err("Ink version check should fail");
+        let res = check_contract_sheyth_compatibility(&sheyth_version, cargo_contract_version)
+            .expect_err("Sheyth version check should fail");
 
         assert_eq!(
             res.to_string(),
-            "This version of cargo-contract is not compatible with the contract's ink! version. \
+            "This version of cargo-contract is not compatible with the contract's sheyth! version. \
             Please use cargo-contract in version '1.5.0' or change \
-            the ink! version of your contract to '^4.0.0-alpha.3', '^4.0.0'"
+            the sheyth! version of your contract to '^4.0.0-alpha.3', '^4.0.0'"
         );
     }
 
     #[test]
-    fn ink_check_succeeds_when_compatible_version() {
-        let ink_version = Version::new(4, 2, 0);
+    fn sheyth_check_succeeds_when_compatible_version() {
+        let sheyth_version = Version::new(4, 2, 0);
         let cargo_contract_version = Some(Version::new(3, 2, 0));
-        let res = check_contract_ink_compatibility(&ink_version, cargo_contract_version);
+        let res = check_contract_sheyth_compatibility(&sheyth_version, cargo_contract_version);
         assert!(res.is_ok());
 
-        let ink_version =
+        let sheyth_version =
             Version::parse("5.0.0-rc.3").expect("Parsing version must work");
-        let res = check_contract_ink_compatibility(&ink_version, None);
+        let res = check_contract_sheyth_compatibility(&sheyth_version, None);
         assert!(res.is_ok());
     }
 
     #[test]
-    fn check_current_ink_and_cargo_contract_versions() {
+    fn check_current_sheyth_and_cargo_contract_versions() {
         // Current `cargo-contract` version is 5.0.3
         let cargo_contract_version = Some(Version::new(5, 0, 3));
 
-        let ink_version = Version::new(5, 1, 1);
-        let res = check_contract_ink_compatibility(
-            &ink_version,
+        let sheyth_version = Version::new(5, 1, 1);
+        let res = check_contract_sheyth_compatibility(
+            &sheyth_version,
             cargo_contract_version.clone(),
         );
         assert!(res.is_ok());
 
-        let ink_version = Version::new(5, 0, 0);
-        let res = check_contract_ink_compatibility(
-            &ink_version,
+        let sheyth_version = Version::new(5, 0, 0);
+        let res = check_contract_sheyth_compatibility(
+            &sheyth_version,
             cargo_contract_version.clone(),
         );
         assert!(res.is_ok());
 
-        let ink_version = Version::new(5, 1, 0);
-        let res = check_contract_ink_compatibility(&ink_version, cargo_contract_version);
+        let sheyth_version = Version::new(5, 1, 0);
+        let res = check_contract_sheyth_compatibility(&sheyth_version, cargo_contract_version);
         assert!(res.is_ok());
     }
 }

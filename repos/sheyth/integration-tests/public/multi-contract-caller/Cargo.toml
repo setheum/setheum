@@ -11,28 +11,28 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std", "adder/std", "subber/std", "accumulator/std",]
-ink-as-dependency = []
+std = [ "sheyth/std", "adder/std", "subber/std", "accumulator/std",]
+sheyth-as-dependency = []
 e2e-tests = []
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false
 
 [dependencies.adder]
 path = "adder"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]
 
 [dependencies.subber]
 path = "subber"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]
 
 [dependencies.accumulator]
 path = "accumulator"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]
 
-[dev-dependencies.ink_e2e]
+[dev-dependencies.sheyth_e2e]
 workspace = true

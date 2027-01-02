@@ -207,25 +207,25 @@ impl<'a> Module<'a> {
     }
 }
 
-/// Checks if a ink! function is present.
-fn is_ink_function_present(module: &Module) -> bool {
-    // Signature for 'deny_payment' ink! function.
-    let ink_func_deny_payment_sig = FuncType::new(vec![], vec![ValType::I32]);
-    // Signature for 'transferred_value' ink! function.
-    let ink_func_transferred_value_sig = FuncType::new(vec![ValType::I32], vec![]);
+/// Checks if a sheyth! function is present.
+fn is_sheyth_function_present(module: &Module) -> bool {
+    // Signature for 'deny_payment' sheyth! function.
+    let sheyth_func_deny_payment_sig = FuncType::new(vec![], vec![ValType::I32]);
+    // Signature for 'transferred_value' sheyth! function.
+    let sheyth_func_transferred_value_sig = FuncType::new(vec![ValType::I32], vec![]);
 
     // The deny_payment and transferred_value functions internally call the
     // value_transferred function. Getting its index from import section.
     let value_transferred_index =
-        // For ink! >=4
+        // For sheyth! >=4
         module.function_import_index("value_transferred").or(
-            // For ink! ^3
+            // For sheyth! ^3
             module.function_import_index("seal_value_transferred"),
         );
 
     let mut functions: Vec<Vec<Operator>> = Vec::new();
     let function_signatures =
-        vec![&ink_func_deny_payment_sig, &ink_func_transferred_value_sig];
+        vec![&sheyth_func_deny_payment_sig, &sheyth_func_transferred_value_sig];
 
     for signature in function_signatures {
         if let Ok(mut func) = module.functions_by_type(signature) {
@@ -248,7 +248,7 @@ fn is_ink_function_present(module: &Module) -> bool {
 /// binary code.
 ///
 /// This function accepts a Wasm code as input and employs a set of heuristics to identify
-/// the contract's source language. It currently supports detection for Ink!, Solidity,
+/// the contract's source language. It currently supports detection for Sheyth!, Solidity,
 /// and AssemblyScript languages.
 pub fn determine_language(code: &[u8]) -> Result<Language> {
     let module = Module::new(code)?;
@@ -264,10 +264,10 @@ pub fn determine_language(code: &[u8]) -> Result<Language> {
     {
         return Ok(Language::AssemblyScript)
     } else if !start_section
-        && (is_ink_function_present(&module)
-            || matches!(module.has_function_name("ink_env"), Ok(true)))
+        && (is_sheyth_function_present(&module)
+            || matches!(module.has_function_name("sheyth_env"), Ok(true)))
     {
-        return Ok(Language::Ink)
+        return Ok(Language::Sheyth)
     }
 
     bail!("Language unsupported or unrecognized.")
@@ -299,7 +299,7 @@ mod tests {
     }
 
     #[test]
-    fn determines_ink_language() {
+    fn determines_sheyth_language() {
         let contract = r#"
         (module
             (type (;0;) (func (param i32 i32 i32)))
@@ -353,8 +353,8 @@ mod tests {
         let code = &wat::parse_str(contract).expect("Invalid wat.");
         let lang = determine_language(code);
         assert!(
-            matches!(lang, Ok(Language::Ink)),
-            "Failed to detect Ink! language."
+            matches!(lang, Ok(Language::Sheyth)),
+            "Failed to detect Sheyth! language."
         );
     }
 

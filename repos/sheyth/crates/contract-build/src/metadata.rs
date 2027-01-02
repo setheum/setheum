@@ -93,7 +93,7 @@ struct ExtendedMetadataResult {
     user: Option<User>,
 }
 
-/// Information about the settings used to build a particular ink! contract.
+/// Information about the settings used to build a particular sheyth! contract.
 ///
 /// Note that this should be an optional part of the metadata since it may not necessarily
 /// translate to other languages (e.g ask!, Solidity).
@@ -188,9 +188,9 @@ pub fn execute(
         );
         let output = cmd.stdout_capture().run()?;
 
-        let ink_meta: serde_json::Map<String, serde_json::Value> =
+        let sheyth_meta: serde_json::Map<String, serde_json::Value> =
             serde_json::from_slice(&output.stdout)?;
-        let metadata = ContractMetadata::new(source, contract, None, user, ink_meta);
+        let metadata = ContractMetadata::new(source, contract, None, user, sheyth_meta);
 
         write_metadata(metadata_artifacts, metadata, &verbosity, false)?;
 
@@ -260,7 +260,7 @@ fn extended_metadata(
     build_info: BuildInfo,
 ) -> Result<ExtendedMetadataResult> {
     let contract_package = &crate_metadata.root_package;
-    let ink_version = &crate_metadata.ink_version;
+    let sheyth_version = &crate_metadata.sheyth_version;
     let rust_version = Version::parse(&rustc_version::version()?.to_string())?;
     let contract_name = contract_package.name.clone();
     let contract_version = Version::parse(&contract_package.version.to_string())?;
@@ -276,7 +276,7 @@ fn extended_metadata(
     let homepage = crate_metadata.homepage.clone();
     let license = contract_package.license.clone();
     let source = {
-        let lang = SourceLanguage::new(Language::Ink, ink_version.clone());
+        let lang = SourceLanguage::new(Language::Sheyth, sheyth_version.clone());
         let compiler = SourceCompiler::new(Compiler::RustC, rust_version);
         let wasm = fs::read(final_contract_wasm)?;
         let hash = code_hash(wasm.as_slice());

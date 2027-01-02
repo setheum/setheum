@@ -60,7 +60,7 @@
     unused_extern_crates
 )]
 
-pub use ink_storage_traits as traits;
+pub use sheyth_storage_traits as traits;
 
 #[allow(dead_code)]
 pub(crate) mod lazy;

@@ -36,16 +36,16 @@
 // SOFTWARE.
 
 #![cfg_attr(not(feature = "std"), no_main)]
-#![cfg_attr(dylint_lib = "ink_linting", deny(storage_never_freed))]
-pub type MapAlias1<K, V> = ink::storage::Mapping<K, V>;
+#![cfg_attr(dylint_lib = "sheyth_linting", deny(storage_never_freed))]
+pub type MapAlias1<K, V> = sheyth::storage::Mapping<K, V>;
 pub type MapAlias2<K, V> = MapAlias1<K, V>;
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod storage_never_freed {
     use crate::MapAlias2;
-    use ink::storage::Mapping;
+    use sheyth::storage::Mapping;
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct StorageNeverFreed {
         // All the fields generate warnings, since there are `insert` operations for
         // them, but there are no `remove` operations.
@@ -59,7 +59,7 @@ pub mod storage_never_freed {
     }
 
     impl StorageNeverFreed {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {
                 vec_1: Vec::new(),
@@ -76,7 +76,7 @@ pub mod storage_never_freed {
             !a
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn add_to_fields(&mut self, v: AccountId) {
             self.vec_1.push(v);
             self.vec_subscription[0] = v;

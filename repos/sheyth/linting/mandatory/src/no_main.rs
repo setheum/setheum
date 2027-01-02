@@ -40,7 +40,7 @@ use ast::{
     Crate,
 };
 use if_chain::if_chain;
-use ink_linting_utils::clippy::diagnostics::span_lint_and_help;
+use sheyth_linting_utils::clippy::diagnostics::span_lint_and_help;
 use rustc_ast as ast;
 use rustc_lint::{
     EarlyContext,
@@ -68,7 +68,7 @@ declare_lint! {
     /// // Bad: Contract does not contain the `no_main` attribute,
     /// // so it cannot be compiled to Wasm
     /// #![cfg_attr(not(feature = "std"), no_std)]
-    ///	#[ink::contract]
+    ///	#[sheyth::contract]
     ///	mod my_contract { /* ... */ }
     /// ```
     ///
@@ -76,7 +76,7 @@ declare_lint! {
     ///
     /// ```rust
     /// #![cfg_attr(not(feature = "std"), no_std, no_main)]
-    ///	#[ink::contract]
+    ///	#[sheyth::contract]
     ///	mod my_contract { /* ... */ }
     /// ```
     pub NO_MAIN,

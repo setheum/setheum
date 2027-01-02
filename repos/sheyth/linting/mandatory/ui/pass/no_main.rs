@@ -37,16 +37,16 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod no_main {
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct NoMain {}
     impl NoMain {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {}
         }
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn do_nothing(&mut self) {}
     }
 }

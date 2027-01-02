@@ -53,7 +53,7 @@ pub mod layout;
 mod specs;
 mod utils;
 
-pub use ink_primitives::LangError;
+pub use sheyth_primitives::LangError;
 
 pub use self::specs::{
     ConstructorSpec,
@@ -95,15 +95,15 @@ use serde::{
     Serialize,
 };
 
-/// The metadata version of the generated ink! contract.
+/// The metadata version of the generated sheyth! contract.
 ///
 /// The serialized metadata format (which this represents) is different from the
 /// version of this crate or the contract for Rust semantic versioning purposes.
 const METADATA_VERSION: u64 = 6;
 
-/// An entire ink! project for metadata file generation purposes.
+/// An entire sheyth! project for metadata file generation purposes.
 #[derive(Debug, Serialize, Deserialize, JsonSchema)]
-pub struct InkProject {
+pub struct SheythProject {
     version: u64,
     #[serde(flatten)]
     registry: PortableRegistry,
@@ -113,8 +113,8 @@ pub struct InkProject {
     spec: ContractSpec<PortableForm>,
 }
 
-impl InkProject {
-    /// Create a new ink! project from a layout and a spec.
+impl SheythProject {
+    /// Create a new sheyth! project from a layout and a spec.
     pub fn new<L, S>(layout: L, spec: S) -> Self
     where
         L: Into<layout::Layout>,
@@ -130,7 +130,7 @@ impl InkProject {
         }
     }
 
-    /// Create a new portable ink! project.
+    /// Create a new portable sheyth! project.
     ///
     /// The caller is responsible to register all types into the supplied registry.
     pub fn new_portable(
@@ -167,7 +167,7 @@ impl InkProject {
     }
 }
 
-/// Any event which derives `#[derive(ink::EventMetadata)]` and is used in the contract
+/// Any event which derives `#[derive(sheyth::EventMetadata)]` and is used in the contract
 /// binary will have its implementation added to this distributed slice at linking time.
 #[linkme::distributed_slice]
 pub static EVENTS: [fn() -> EventSpec] = [..];
@@ -178,11 +178,11 @@ pub fn collect_events() -> Vec<EventSpec> {
     EVENTS.iter().map(|event| event()).collect()
 }
 
-/// Provides metadata about an ink! event.
+/// Provides metadata about an sheyth! event.
 ///
 /// Implementations must be registered into the [`static@EVENTS`] distributed slice, in
 /// order to be included in the contract metadata. This is done automatically by the
-/// `#[derive(ink::EventMetadata)]`
+/// `#[derive(sheyth::EventMetadata)]`
 pub trait EventMetadata {
     /// The full path to the event type, usually provided by [`module_path`].
     const MODULE_PATH: &'static str;

@@ -40,8 +40,8 @@
 use std::path::Path;
 
 use frame_support::sp_runtime::traits::Bounded;
-use ink_primitives::DepositLimit;
-use ink_sandbox::{
+use sheyth_primitives::DepositLimit;
+use sheyth_sandbox::{
     api::prelude::*,
     pallet_revive::{
         evm::{H160, U256},

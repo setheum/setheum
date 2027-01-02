@@ -35,7 +35,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use ink_env::Environment;
+use sheyth_env::Environment;
 #[cfg(feature = "std")]
 use std::fmt::Debug;
 

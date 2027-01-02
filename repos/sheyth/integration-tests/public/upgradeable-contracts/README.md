@@ -1,12 +1,12 @@
 # Upgradeable Contracts
 
-There are different ways a contract can be upgraded in ink!
+There are different ways a contract can be upgraded in sheyth!
 
 This folder illustrates some of the common and best practices to achieve upgradeability in your contracts.
 
 ## [`set-code-hash`](set-code-hash/)
 
-ink! provides an ability to replace the code under the given contract's address.
+sheyth! provides an ability to replace the code under the given contract's address.
 This is exactly what `set_code_hash()` function does.
 
 However, developers needs to be mindful of storage compatibility.
@@ -41,7 +41,7 @@ However, there are certain nuances associated with using `delegate_call`.
 First of all, as demonstrated in the example, if the delegated code intends to mutate the caller's storage,
 a developer needs to be mindful. If the delegated code modifies layout-full storage
 (i.e. it contains at least non-`Lazy`, non-`Mapping` field), the `CallFlags::TAIL_CALL` flag needs to be specified and the storage layouts must match.
-This is due to the way ink! execution call stack is operated
+This is due to the way sheyth! execution call stack is operated
 (see [Stack Exchange Answer](https://substrate.stackexchange.com/a/3352/3098) for more explanation).
 
 If the delegated code only modifies `Lazy` or `Mapping` field, the keys must be identical and `CallFlags::TAIL_CALL` is optional.

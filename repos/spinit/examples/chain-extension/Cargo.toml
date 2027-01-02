@@ -12,10 +12,10 @@ path = "src/lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std", "scale/std", "scale-info/std",]
-ink-as-dependency = []
+std = [ "sheyth/std", "scale/std", "scale-info/std",]
+sheyth-as-dependency = []
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 features = [ "unstable-hostfn",]
 default-features = false

@@ -42,8 +42,8 @@ use super::{
     OffChainError,
 };
 
-impl From<ink_engine::test_api::EmittedEvent> for EmittedEvent {
-    fn from(evt: ink_engine::test_api::EmittedEvent) -> Self {
+impl From<sheyth_engine::test_api::EmittedEvent> for EmittedEvent {
+    fn from(evt: sheyth_engine::test_api::EmittedEvent) -> Self {
         EmittedEvent {
             topics: evt.topics,
             data: evt.data,
@@ -51,41 +51,41 @@ impl From<ink_engine::test_api::EmittedEvent> for EmittedEvent {
     }
 }
 
-impl From<ink_engine::Error> for Error {
-    fn from(err: ink_engine::Error) -> Self {
+impl From<sheyth_engine::Error> for Error {
+    fn from(err: sheyth_engine::Error) -> Self {
         let e = match err {
-            ink_engine::Error::Account(acc) => OffChainError::Account(acc.into()),
-            ink_engine::Error::UninitializedBlocks => OffChainError::UninitializedBlocks,
-            ink_engine::Error::UninitializedExecutionContext => {
+            sheyth_engine::Error::Account(acc) => OffChainError::Account(acc.into()),
+            sheyth_engine::Error::UninitializedBlocks => OffChainError::UninitializedBlocks,
+            sheyth_engine::Error::UninitializedExecutionContext => {
                 OffChainError::UninitializedExecutionContext
             }
-            ink_engine::Error::UnregisteredChainExtension => {
+            sheyth_engine::Error::UnregisteredChainExtension => {
                 OffChainError::UnregisteredChainExtension
             }
-            ink_engine::Error::KeyNotFound => OffChainError::KeyNotFound,
-            ink_engine::Error::EcdsaRecoveryFailed => OffChainError::EcdsaRecoveryFailed,
-            ink_engine::Error::TransferFailed => OffChainError::TransferFailed,
+            sheyth_engine::Error::KeyNotFound => OffChainError::KeyNotFound,
+            sheyth_engine::Error::EcdsaRecoveryFailed => OffChainError::EcdsaRecoveryFailed,
+            sheyth_engine::Error::TransferFailed => OffChainError::TransferFailed,
         };
         Error::OffChain(e)
     }
 }
 
-impl From<ink_engine::AccountError> for AccountError {
-    fn from(err: ink_engine::AccountError) -> Self {
+impl From<sheyth_engine::AccountError> for AccountError {
+    fn from(err: sheyth_engine::AccountError) -> Self {
         match err {
-            ink_engine::AccountError::Decoding(e) => AccountError::Decoding(e),
-            ink_engine::AccountError::UnexpectedUserAccount => {
+            sheyth_engine::AccountError::Decoding(e) => AccountError::Decoding(e),
+            sheyth_engine::AccountError::UnexpectedUserAccount => {
                 AccountError::UnexpectedUserAccount
             }
-            ink_engine::AccountError::NoAccountForId(acc) => {
+            sheyth_engine::AccountError::NoAccountForId(acc) => {
                 AccountError::NoAccountForId(acc)
             }
         }
     }
 }
 
-impl From<ink_engine::AccountError> for Error {
-    fn from(account_error: ink_engine::AccountError) -> Self {
+impl From<sheyth_engine::AccountError> for Error {
+    fn from(account_error: sheyth_engine::AccountError) -> Self {
         Error::OffChain(OffChainError::Account(account_error.into()))
     }
 }

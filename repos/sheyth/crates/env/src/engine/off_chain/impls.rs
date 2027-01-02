@@ -66,8 +66,8 @@ use crate::{
     Result,
     TypedEnvBackend,
 };
-use ink_engine::ext::Engine;
-use ink_storage_traits::{
+use sheyth_engine::ext::Engine;
+use sheyth_storage_traits::{
     decode_all,
     Storable,
 };
@@ -81,7 +81,7 @@ use schnorrkel::{
 };
 
 /// The capacity of the static buffer.
-/// This is the same size as the ink! on-chain environment. We chose to use the same size
+/// This is the same size as the sheyth! on-chain environment. We chose to use the same size
 /// to be as close to the on-chain behavior as possible.
 const BUFFER_SIZE: usize = crate::BUFFER_SIZE;
 
@@ -465,7 +465,7 @@ impl TypedEnvBackend for EnvInstance {
     fn invoke_contract_v1<E, Args, R>(
         &mut self,
         _params: &CallParams<E, CallV1<E>, Args, R>,
-    ) -> Result<ink_primitives::MessageResult<R>>
+    ) -> Result<sheyth_primitives::MessageResult<R>>
     where
         E: Environment,
         Args: scale::Encode,
@@ -477,7 +477,7 @@ impl TypedEnvBackend for EnvInstance {
     fn invoke_contract<E, Args, R>(
         &mut self,
         _params: &CallParams<E, Call<E>, Args, R>,
-    ) -> Result<ink_primitives::MessageResult<R>>
+    ) -> Result<sheyth_primitives::MessageResult<R>>
     where
         E: Environment,
         Args: scale::Encode,
@@ -489,7 +489,7 @@ impl TypedEnvBackend for EnvInstance {
     fn invoke_contract_delegate<E, Args, R>(
         &mut self,
         params: &CallParams<E, DelegateCall<E>, Args, R>,
-    ) -> Result<ink_primitives::MessageResult<R>>
+    ) -> Result<sheyth_primitives::MessageResult<R>>
     where
         E: Environment,
         Args: scale::Encode,
@@ -505,7 +505,7 @@ impl TypedEnvBackend for EnvInstance {
         &mut self,
         params: &CreateParams<E, ContractRef, LimitParamsV2<E>, Args, Salt, R>,
     ) -> Result<
-        ink_primitives::ConstructorResult<
+        sheyth_primitives::ConstructorResult<
             <R as ConstructorReturnType<ContractRef>>::Output,
         >,
     >
@@ -530,7 +530,7 @@ impl TypedEnvBackend for EnvInstance {
         &mut self,
         params: &CreateParams<E, ContractRef, LimitParamsV1, Args, Salt, R>,
     ) -> Result<
-        ink_primitives::ConstructorResult<
+        sheyth_primitives::ConstructorResult<
             <R as ConstructorReturnType<ContractRef>>::Output,
         >,
     >

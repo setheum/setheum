@@ -44,8 +44,8 @@ const XXH32_SEED: u32 = 0;
 ///
 /// # Note
 ///
-/// - The storage of an ink! smart contract can be viewed as a key-value store.
-/// - In order to manipulate its storage an ink! smart contract is required to indicate
+/// - The storage of an sheyth! smart contract can be viewed as a key-value store.
+/// - In order to manipulate its storage an sheyth! smart contract is required to indicate
 ///   the respective cells using this primitive type.
 /// - The `Key` type can be compared to a raw pointer and also allows operations similar
 ///   to pointer arithmetic.

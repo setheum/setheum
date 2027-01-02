@@ -37,10 +37,10 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::event]
+#[sheyth::event]
 pub struct EventDefAnotherCrate {
-    #[ink(topic)]
+    #[sheyth(topic)]
     pub hash: [u8; 32],
-    #[ink(topic)]
+    #[sheyth(topic)]
     pub maybe_hash: Option<[u8; 32]>,
 }

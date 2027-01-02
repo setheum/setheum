@@ -150,7 +150,7 @@ impl BuildArtifacts {
     }
 }
 
-/// The list of targets that ink! supports.
+/// The list of targets that sheyth! supports.
 #[derive(
     Eq,
     PartialEq,

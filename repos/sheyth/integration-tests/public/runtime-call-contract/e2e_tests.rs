@@ -39,7 +39,7 @@ use super::{
     Flipper,
     FlipperRef,
 };
-use ink_e2e::{
+use sheyth_e2e::{
     ChainBackend,
     ContractsBackend,
 };
@@ -47,7 +47,7 @@ use ink_e2e::{
 type E2EResult<T> = Result<T, Box<dyn std::error::Error>>;
 
 /// Just instantiate a contract using non-default runtime.
-#[ink_e2e::test(backend(runtime_only(sandbox = sandbox_runtime::ContractCallerSandbox)))]
+#[sheyth_e2e::test(backend(runtime_only(sandbox = sandbox_runtime::ContractCallerSandbox)))]
 async fn instantiate_and_get<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
     use flipper_traits::Flip;
 
@@ -55,14 +55,14 @@ async fn instantiate_and_get<Client: E2EBackend>(mut client: Client) -> E2EResul
     let mut constructor = FlipperRef::new(initial_value);
 
     let contract = client
-        .instantiate("runtime-call-contract", &ink_e2e::alice(), &mut constructor)
+        .instantiate("runtime-call-contract", &sheyth_e2e::alice(), &mut constructor)
         .submit()
         .await
         .expect("instantiate failed");
 
     let mut call_builder = contract.call_builder::<Flipper>();
     let flip_dry_run = client
-        .call(&ink_e2e::bob(), &call_builder.flip())
+        .call(&sheyth_e2e::bob(), &call_builder.flip())
         .dry_run()
         .await?;
     let gas_required = flip_dry_run.exec_result.gas_required;
@@ -70,7 +70,7 @@ async fn instantiate_and_get<Client: E2EBackend>(mut client: Client) -> E2EResul
     // call pallet dispatchable
     client
         .runtime_call(
-            &ink_e2e::alice(),
+            &sheyth_e2e::alice(),
             "ContractCaller",
             "contract_call_flip",
             vec![
@@ -88,7 +88,7 @@ async fn instantiate_and_get<Client: E2EBackend>(mut client: Client) -> E2EResul
 
     // now check that the flip was executed via the pallet
     let get_result = client
-        .call(&ink_e2e::alice(), &call_builder.get())
+        .call(&sheyth_e2e::alice(), &call_builder.get())
         .dry_run()
         .await?;
 

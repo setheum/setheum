@@ -50,30 +50,30 @@ fn encode_works() {
     let contract = r#"
         #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-        #[ink::contract]
+        #[sheyth::contract]
         mod incrementer {
-            #[ink(storage)]
+            #[sheyth(storage)]
             pub struct Incrementer {
                 value: i32,
             }
 
             impl Incrementer {
-                #[ink(constructor)]
+                #[sheyth(constructor)]
                 pub fn new(init_value: i32) -> Self {
                     Self { value: init_value }
                 }
 
-                #[ink(constructor)]
+                #[sheyth(constructor)]
                 pub fn new_default() -> Self {
                     Self::new(Default::default())
                 }
 
-                #[ink(message, selector = 0xBABABABA)]
+                #[sheyth(message, selector = 0xBABABABA)]
                 pub fn inc(&mut self, by: i32) {
                     self.value.saturating_add(by);
                 }
 
-                #[ink(message, selector = 0xCACACACA)]
+                #[sheyth(message, selector = 0xCACACACA)]
                 pub fn get(&self) -> i32 {
                     self.value
                 }

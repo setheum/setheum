@@ -1,0 +1,10 @@
+error: missing sheyth! storage struct
+  --> tests/ui/contract/fail/module-missing-storage.rs:2:1
+   |
+2  | / mod contract {
+3  | |     // #[sheyth(storage)]
+4  | |     pub struct Contract {}
+...  |
+12 | |     }
+13 | | }
+   | |_^

@@ -2,7 +2,7 @@
 
 ## What is this example about?
 
-It demonstrates how to call a runtime dispatchable from an ink! contract.
+It demonstrates how to call a runtime dispatchable from an sheyth! contract.
 
 ## Chain-side configuration
 

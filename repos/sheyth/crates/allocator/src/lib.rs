@@ -49,6 +49,6 @@ static mut ALLOC: bump::BumpAllocator = bump::BumpAllocator {};
 
 mod bump;
 
-#[cfg(all(test, feature = "std", feature = "ink-fuzz-tests",))]
+#[cfg(all(test, feature = "std", feature = "sheyth-fuzz-tests",))]
 #[macro_use(quickcheck)]
 extern crate quickcheck_macros;

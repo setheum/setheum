@@ -11,11 +11,11 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std", "dyn-traits/std",]
+std = [ "sheyth/std", "dyn-traits/std",]
 e2e-tests = []
-ink-as-dependency = []
+sheyth-as-dependency = []
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false
 
@@ -23,10 +23,10 @@ default-features = false
 path = "./traits"
 default-features = false
 
-[dev-dependencies.ink_e2e]
+[dev-dependencies.sheyth_e2e]
 workspace = true
 
 [dev-dependencies.trait-incrementer]
 path = "./contracts/incrementer"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]

@@ -106,7 +106,7 @@ pub fn deploy(
     let metadata_path = app_state
         .ui_state
         .cwd
-        .join(format!("target/ink/{contract_name}.json"));
+        .join(format!("target/sheyth/{contract_name}.json"));
 
     let Ok(transcoder) = ContractMessageTranscoder::load(metadata_path) else {
         app_state.print_error("Failed to create transcoder from metadata file.");
@@ -160,7 +160,7 @@ pub fn call(app_state: &mut AppState, message: String, args: Vec<String>) {
 }
 
 fn find_contract_blob(cwd: &Path) -> Option<(String, PathBuf)> {
-    let Ok(entries) = fs::read_dir(cwd.join("target/ink")) else {
+    let Ok(entries) = fs::read_dir(cwd.join("target/sheyth")) else {
         return None;
     };
     let file = entries

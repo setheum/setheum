@@ -1,14 +1,14 @@
 [![Rust checks](https://github.com/use-ink/drink/actions/workflows/rust-checks.yml/badge.svg)](https://github.com/use-ink/drink/actions/workflows/rust-checks.yml)
-[![Built for ink!](https://raw.githubusercontent.com/paritytech/ink/master/.images/built-for-ink.svg)](https://github.com/paritytech/ink)
+[![Built for sheyth!](https://raw.githubusercontent.com/paritytech/sheyth/master/.images/built-for-sheyth.svg)](https://github.com/paritytech/ink)
 
 <h1 align="center"> DRink! </h1>
-<p align="center"> <b>D</b>echained <b>R</b>eady-to-play <b>ink!</b> playground </p>
+<p align="center"> <b>D</b>echained <b>R</b>eady-to-play <b>sheyth!</b> playground </p>
 
 # What is DRink!?
 
 ## In brief
 
-DRink! is a toolbox for ink! developers that allows for a fully functional ink! contract development without any running node.
+DRink! is a toolbox for sheyth! developers that allows for a fully functional sheyth! contract development without any running node.
 It provides you with a unique, yet very powerful environment for interacting with contracts:
  - deploy and call your contracts synchronously, **without any delays** related to block production or networking
  - gain access to **powerful features** that are not available with standard methods like **contract mocking, enhanced debugging and call tracing**
@@ -50,7 +50,7 @@ Depending on the part of technology stack involved, we can derive three main tes
 <img src="resources/testing-strategies.svg">
 
 
-Before DRink!, you could have used ink!'s native test framework to execute either unit tests (with `#[ink::test]` macro) or end-to-end tests (with `#[ink_e2e::test]` macro).
+Before DRink!, you could have used sheyth!'s native test framework to execute either unit tests (with `#[sheyth::test]` macro) or end-to-end tests (with `#[sheyth_e2e::test]` macro).
 DRink! enabled the third option, i.e. _quasi-end-to-end_ testing.
 
 ### quasi-E2E testing
@@ -82,16 +82,16 @@ Full library documentation is available at: https://docs.rs/drink.
 
 **Quick start guide** is available [here](examples/quick-start-with-drink/README.md).
 
-## As an alternative backend to ink!'s E2E testing framework
+## As an alternative backend to sheyth!'s E2E testing framework
 
-DRink! is already integrated with ink! and can be used as a drop-in replacement for the standard E2E testing environment.
+DRink! is already integrated with sheyth! and can be used as a drop-in replacement for the standard E2E testing environment.
 Just use corresponding argument in the test macro:
 ```rust
-#[ink_e2e::test(backend = "runtime_only")]
+#[sheyth_e2e::test(backend = "runtime_only")]
 ```
 to your test function and you have just switched from E2E testcase to quasi-E2E one, that doesn't use any running node in the background!
 
-For a full example check out [ink! repository](https://github.com/paritytech/ink/blob/master/integration-tests/e2e-runtime-only-backend/lib.rs).
+For a full example check out [sheyth! repository](https://github.com/paritytech/sheyth/blob/master/integration-tests/e2e-runtime-only-backend/lib.rs).
 
 ## With a command line tool
 

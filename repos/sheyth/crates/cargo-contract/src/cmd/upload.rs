@@ -63,7 +63,7 @@ use contract_extrinsics::{
     UploadCommandBuilder,
     UploadExec,
 };
-use ink_env::Environment;
+use sheyth_env::Environment;
 use serde::Serialize;
 use subxt::{
     config::{

@@ -44,7 +44,7 @@ workspace = true
 [dependencies.contract-transcode]
 workspace = true
 
-[dependencies.ink_metadata]
+[dependencies.sheyth_metadata]
 workspace = true
 
 [dependencies.subxt]

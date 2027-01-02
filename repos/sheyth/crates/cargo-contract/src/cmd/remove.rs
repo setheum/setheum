@@ -62,7 +62,7 @@ use contract_extrinsics::{
     RemoveExec,
     TokenMetadata,
 };
-use ink_env::Environment;
+use sheyth_env::Environment;
 use serde::Serialize;
 use subxt::{
     config::{

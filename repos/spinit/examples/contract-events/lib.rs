@@ -37,25 +37,25 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod flipper {
-    #[ink::event]
+    #[sheyth::event]
     pub struct Flipped {
         new_value: bool,
     }
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Flipper {
         value: bool,
     }
 
     impl Flipper {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(init: bool) -> Self {
             Self { value: init }
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn flip(&mut self) {
             self.value = !self.value;
             self.env().emit_event(Flipped {
@@ -63,7 +63,7 @@ mod flipper {
             });
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get(&self) -> bool {
             self.value
         }

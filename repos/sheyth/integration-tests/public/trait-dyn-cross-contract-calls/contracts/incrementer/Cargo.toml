@@ -11,10 +11,10 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std", "dyn-traits/std",]
-ink-as-dependency = []
+std = [ "sheyth/std", "dyn-traits/std",]
+sheyth-as-dependency = []
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false
 

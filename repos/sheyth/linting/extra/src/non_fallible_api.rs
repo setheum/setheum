@@ -36,7 +36,7 @@
 // SOFTWARE.
 
 use if_chain::if_chain;
-use ink_linting_utils::{
+use sheyth_linting_utils::{
     clippy::{
         diagnostics::span_lint_and_then,
         is_lint_allowed,
@@ -87,7 +87,7 @@ declare_lint! {
     ///
     /// ## Why is this bad?
     ///
-    /// In some standard collections in ink!, there are two types of implementations: non-fallible
+    /// In some standard collections in sheyth!, there are two types of implementations: non-fallible
     /// (e.g. `get`) and fallible (e.g. `try_get`). Fallible alternatives are considered safer,
     /// as they perform additional checks for incorrect input parameters and return `Result::Err`
     /// when they are used improperly. On the other hand, non-fallible methods do not provide these
@@ -101,7 +101,7 @@ declare_lint! {
     /// Consider the contract that has the following `Mapping` field:
     ///
     /// ```rust
-    /// #[ink(storage)]
+    /// #[sheyth(storage)]
     /// pub struct Example { map: Mapping<String, AccountId> }
     /// ```
     ///
@@ -123,7 +123,7 @@ declare_lint! {
     ///
     /// ```rust
     /// // Good: explicitly checked encoded size of the input
-    /// if String::encoded_size(&input_string) < ink_env::BUFFER_SIZE {
+    /// if String::encoded_size(&input_string) < sheyth_env::BUFFER_SIZE {
     ///   self.map.insert(input_string, &self.sender);
     /// }
     /// ```
@@ -143,14 +143,14 @@ enum TyToCheck {
 
 impl TyToCheck {
     pub fn try_from_adt(cx: &LateContext<'_>, did: DefId) -> Option<Self> {
-        if match_def_path(cx, did, &["ink_storage", "lazy", "Lazy"]) {
+        if match_def_path(cx, did, &["sheyth_storage", "lazy", "Lazy"]) {
             return Some(Self::Lazy)
         }
 
-        if match_def_path(cx, did, &["ink_storage", "lazy", "mapping", "Mapping"]) {
+        if match_def_path(cx, did, &["sheyth_storage", "lazy", "mapping", "Mapping"]) {
             return Some(Self::Mapping)
         }
-        if match_def_path(cx, did, &["ink_storage", "lazy", "vec", "StorageVec"]) {
+        if match_def_path(cx, did, &["sheyth_storage", "lazy", "vec", "StorageVec"]) {
             return Some(Self::StorageVec)
         }
         None
@@ -225,7 +225,7 @@ impl<'a, 'tcx> APIUsageChecker<'a, 'tcx> {
                     if self.is_statically_known(inner_ty);
                     if let ConstKind::Value(_, ty::ValTree::Leaf(elements_count)) = len_const.kind();
                     let elements_size = elements_count.to_target_usize(self.cx.tcx);
-                    if elements_size < (ink_env::BUFFER_SIZE as u64);
+                    if elements_size < (sheyth_env::BUFFER_SIZE as u64);
                     then { true } else { false }
                 }
             }

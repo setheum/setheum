@@ -11,18 +11,18 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std", "other-contract/std",]
-ink-as-dependency = []
+std = [ "sheyth/std", "other-contract/std",]
+sheyth-as-dependency = []
 e2e-tests = []
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false
 
 [dependencies.other-contract]
 path = "other-contract"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]
 
-[dev-dependencies.ink_e2e]
+[dev-dependencies.sheyth_e2e]
 workspace = true

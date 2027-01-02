@@ -1,6 +1,6 @@
-# ink!ternals
+# sheyth!ternals
 
-This document describes the architecture of ink!. The information
+This document describes the architecture of sheyth!. The information
 here targets those who want to understand or modify the inner
 workings of this project.
 
@@ -9,14 +9,14 @@ All crates mentioned below should be documented really well.
 You can find the crate documentation on docs.rs or for our
 `master` branch under GitHub pages. So for `ink` e.g.:
 
-* [https://docs.rs/ink/latest/ink](https://docs.rs/ink/latest/ink) (latest published release)
-* [https://use-ink.github.io/ink/ink](https://use-ink.github.io/ink/ink) (`master`)
+* [https://docs.rs/sheyth/latest/ink](https://docs.rs/sheyth/latest/ink) (latest published release)
+* [https://use-ink.github.io/sheyth/ink](https://use-ink.github.io/sheyth/ink) (`master`)
 
-ink! is composed of a number of crates that are all found in the
+sheyth! is composed of a number of crates that are all found in the
 `crates/` folder. On a high-level those can be grouped as:
 
-* [`ink`](https://github.com/use-ink/ink/tree/master/crates/ink):
-  The ink! language itself.
+* [`ink`](https://github.com/use-ink/ink/tree/master/crates/sheyth):
+  The sheyth! language itself.
 * [`allocator`](https://github.com/use-ink/ink/tree/master/crates/allocator):
   The allocator used for dynamic memory allocation in a contract.
 * [`env`](https://github.com/use-ink/ink/tree/master/crates/env):
@@ -36,7 +36,7 @@ ink! is composed of a number of crates that are all found in the
   `no_std` environment we provide this crate as an entrypoint for accessing
   functionality of the standard library.
 * [`primitives`](https://github.com/use-ink/ink/tree/master/crates/primitives):
-  Utilities that are used internally by multiple ink! crates.
+  Utilities that are used internally by multiple sheyth! crates.
 * [`storage`](https://github.com/use-ink/ink/tree/master/crates/storage):
   The collections that are available for contract developers to put in
   a smart contracts storage.
@@ -44,7 +44,7 @@ ink! is composed of a number of crates that are all found in the
   An off-chain testing engine, it simulates a blockchain environment and allows
   mocking specified conditions.
 * [`e2e`](https://github.com/use-ink/ink/tree/master/crates/e2e):
-  An end-to-end testing framework for ink! contracts. It requires a Substrate node
+  An end-to-end testing framework for sheyth! contracts. It requires a Substrate node
   which includes `pallet-contracts` running in the background. The crate provides a
   macro which can be used
   to write an idiomatic Rust test that will in the background create transactions,
@@ -55,42 +55,42 @@ a `no_std` environment.
 Exceptions are `metadata` and `engine`, which cover use-cases that
 are only relevant off-chain.
 
-ink! contracts are compiled for a WebAssembly (Wasm) target architecture,
+sheyth! contracts are compiled for a WebAssembly (Wasm) target architecture,
 i.e. they are executed in a Wasm sandbox execution environment on the
 blockchain itself ‒ hence a `no_std` environment.
 More specifically they are executed by the [`pallet-contracts`](https://github.com/paritytech/substrate/tree/master/frame/contracts),
-a module of the Substrate blockchain framework. This module takes ink!
+a module of the Substrate blockchain framework. This module takes sheyth!
 smart contracts and runs them in a sandbox environment.
 
 ## Overview
 
-<img src="./.images/inkternals.png" alt="ink!ternals" width="800" />
+<img src="./.images/sheythternals.png" alt="sheyth!ternals" width="800" />
 
-The above diagram shows the main components of the ink! language
+The above diagram shows the main components of the sheyth! language
 and how they interact. This pipeline is run once you execute
-`cargo build` on an ink! smart contract.
+`cargo build` on an sheyth! smart contract.
 
-The central delegating crate for the ink! eDSL is `ink`.
+The central delegating crate for the sheyth! eDSL is `ink`.
 
-In the `crates/ink/` folder you'll find three separate
+In the `crates/sheyth/` folder you'll find three separate
 crates on which `ink` relies heavily:
 
-* `ink_macro`: The procedural macros, they take code annotated with e.g.
-   `[ink::contract]` and forwards it to `ink_ir`.
-* `ink_ir`: Defines everything the procedural macro needs in order to
-   parse, analyze and generate code for ink! smart contracts.
-* `ink_codegen`: Generates Rust code from the ink! IR.
+* `sheyth_macro`: The procedural macros, they take code annotated with e.g.
+   `[sheyth::contract]` and forwards it to `sheyth_ir`.
+* `sheyth_ir`: Defines everything the procedural macro needs in order to
+   parse, analyze and generate code for sheyth! smart contracts.
+* `sheyth_codegen`: Generates Rust code from the sheyth! IR.
 
-## Building ink! contracts
+## Building sheyth! contracts
 
-While you can build an ink! smart contract with just `cargo build`, we
+While you can build an sheyth! smart contract with just `cargo build`, we
 recommend using our build tool [`cargo-contract`](https://github.com/use-ink/cargo-contract).
 It automatically compiles for the correct WebAssembly target
 architecture and uses an optimal set of compiler flags.
 
 ## Allocator
 
-ink! smart contracts use a very simple bump allocator for dynamic
+sheyth! smart contracts use a very simple bump allocator for dynamic
 allocations. You can find it in `crates/allocator/`.
 
 This allocator never frees allocated space, in case it runs out of
@@ -101,14 +101,14 @@ gas costs) and a lower transaction throughput. Freeing memory is
 irrelevant for our use-case anyway, as the entire memory instance
 is set up fresh for each individual contract call anyway.
 
-## Unstable Rust features in ink!
+## Unstable Rust features in sheyth!
 
-We would like to get away from unstable features of Rust in ink!, so
+We would like to get away from unstable features of Rust in sheyth!, so
 that users can just use stable Rust for building their contracts.
 At the moment we're still stuck with one nightly feature though:
 [alloc_error_handler](https://github.com/rust-lang/rust/issues/51540).
 It's needed because we use a specialized memory allocation handler,
-the `ink_allocator` crate.
+the `sheyth_allocator` crate.
 It's unclear when or if this feature will ever make it to stable.
 
 We had a lot of issues when requiring users to use Rust nightly. Mostly
@@ -125,7 +125,7 @@ compiler. It's easier for us to support. If you build a contract without
 
 ## Interaction with `pallet-contracts`
 
-The Wasm blob to which an ink! contract is compiled is executed in
+The Wasm blob to which an sheyth! contract is compiled is executed in
 an execution environment named [`pallet-contracts`](https://github.com/paritytech/substrate/commits/master/frame/contracts)
 on-chain.
 This `pallet-contracts` is the smart contracts module of
@@ -136,20 +136,20 @@ The relationship is as depicted in this diagram:
 <img src="./.images/pallet-contracts.png" alt="pallet-contracts Interaction" width="800" />
 
 ### Communication with the pallet
-ink! uses a static buffer for interacting with `pallet-contracts`, i.e.
+sheyth! uses a static buffer for interacting with `pallet-contracts`, i.e.
 to move data between the pallet and a smart contract.
 The advantage of a static buffer is that no gas-expensive heap allocations
 are necessary, all allocations are done using simple pointer arithmetic.
 The implementation of this static buffer is found in
-[`ink_env/src/engine/on_chain/buffer.rs`](https://github.com/use-ink/ink/blob/master/crates/env/src/engine/on_chain/buffer.rs).
+[`sheyth_env/src/engine/on_chain/buffer.rs`](https://github.com/use-ink/ink/blob/master/crates/env/src/engine/on_chain/buffer.rs).
 
-The methods for communicating with the pallet are found in [`ink_env/src/engine/on_chain/impls.rs`](https://github.com/use-ink/ink/blob/master/crates/env/src/engine/on_chain/impls.rs).
+The methods for communicating with the pallet are found in [`sheyth_env/src/engine/on_chain/impls.rs`](https://github.com/use-ink/ink/blob/master/crates/env/src/engine/on_chain/impls.rs).
 If you look at the implementations you'll see a common pattern of
 
-* SCALE-encoding values on the ink! side in order to pass them as a slice
+* SCALE-encoding values on the sheyth! side in order to pass them as a slice
   of bytes to the `pallet-contracts`.
 * SCALE-decoding values that come from the `pallet-contracts` side in order
-  to convert them into the proper types on the ink! side, making them available
+  to convert them into the proper types on the sheyth! side, making them available
   for contract developers.
 
 ### The pallet API
@@ -191,7 +191,7 @@ contract. And we found seals to be a cute animal as well ‒ like squids!
 
 ## `Environment` Trait
 
-You can use ink! on any blockchain that was built with the [Substrate](https://substrate.io)
+You can use sheyth! on any blockchain that was built with the [Substrate](https://substrate.io)
 framework and includes the [`pallet-contracts`](https://github.com/paritytech/substrate/tree/master/frame/contracts)
 module.
 Substrate does not define specific types for a blockchain, it uses
@@ -201,20 +201,20 @@ to use for e.g. the chain's block number or account id's. For example,
 chains that intend to be compatible to Ethereum typically use the same
 type as Ethereum for their `AccountId`.
 
-The `Environment` trait is how ink! knows the concretes types of the chain
+The `Environment` trait is how sheyth! knows the concretes types of the chain
 to which the contract will be deployed to.
-Specifically, our `ink_env` crate defines a trait [`Environment`](https://use-ink.github.io/ink/ink_env/trait.Environment.html)
+Specifically, our `sheyth_env` crate defines a trait [`Environment`](https://use-ink.github.io/sheyth/ink_env/trait.Environment.html)
 which specifies the types.
-By default, ink! uses the default Substrate types, the `ink_env` crate
+By default, sheyth! uses the default Substrate types, the `sheyth_env` crate
 exports an implementation of the `Environment` trait for that:
-[`DefaultEnvironment`](https://use-ink.github.io/ink/ink_env/enum.DefaultEnvironment.html).
+[`DefaultEnvironment`](https://use-ink.github.io/sheyth/ink_env/enum.DefaultEnvironment.html).
 
 If you are developing for a chain that uses different types than the
 Substrate default types you can configure a different environment in
-the contract macro ([documentation here](https://use-ink.github.io/ink/ink/attr.contract.html#header-arguments)):
+the contract macro ([documentation here](https://use-ink.github.io/sheyth/sheyth/attr.contract.html#header-arguments)):
 
 ```rust
-#[ink::contract(env = MyCustomTypes)]
+#[sheyth::contract(env = MyCustomTypes)]
 ```
 
 __Important:__ If a developer writes a contract for a chain that deviates

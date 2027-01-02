@@ -5,7 +5,7 @@ Defines the extrinsics for smart contracts targeting [substrate](https://github.
 
 
 Currently part of [`cargo-contract`](https://github.com/use-ink/cargo-contract), the build tool for smart
- contracts written in [ink!](https://github.com/use-ink/ink).
+ contracts written in [sheyth!](https://github.com/use-ink/ink).
 
 
 ## Common arguments

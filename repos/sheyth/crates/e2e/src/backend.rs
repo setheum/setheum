@@ -52,7 +52,7 @@ use crate::{
     CallDryRunResult,
     UploadResult,
 };
-use ink_env::{
+use sheyth_env::{
     DefaultEnvironment,
     Environment,
 };
@@ -135,7 +135,7 @@ pub trait ContractsBackend<E: Environment> {
     /// // Constructor method
     /// let mut constructor = FlipperRef::new(false);
     /// let contract = client
-    ///     .instantiate("flipper", &ink_e2e::alice(), &mut constructor)
+    ///     .instantiate("flipper", &sheyth_e2e::alice(), &mut constructor)
     ///     // Optional arguments
     ///     // Send 100 units with the call.
     ///     .value(100)
@@ -164,7 +164,7 @@ pub trait ContractsBackend<E: Environment> {
     ///
     /// ```ignore
     /// let contract = client
-    ///     .upload("flipper", &ink_e2e::alice())
+    ///     .upload("flipper", &sheyth_e2e::alice())
     ///     // Optional arguments
     ///     .storage_deposit_limit(100)
     ///     // Submit the call for on-chain execution.
@@ -189,7 +189,7 @@ pub trait ContractsBackend<E: Environment> {
     ///
     /// ```ignore
     /// let contract = client
-    ///     .remove_code(&ink_e2e::alice(), code_hash)
+    ///     .remove_code(&sheyth_e2e::alice(), code_hash)
     ///     // Submit the call for on-chain execution.
     ///     .submit()
     ///     .await
@@ -214,7 +214,7 @@ pub trait ContractsBackend<E: Environment> {
     /// // Message method
     /// let get = call_builder.get();
     /// let get_res = client
-    ///    .call(&ink_e2e::bob(), &get)
+    ///    .call(&sheyth_e2e::bob(), &get)
     ///     // Optional arguments
     ///     // Send 100 units with the call.
     ///     .value(100)
@@ -301,7 +301,7 @@ pub trait BuilderClient<E: Environment>: ContractsBackend<E> {
     /// The function subsequently uploads and instantiates an instance of the contract.
     ///
     /// This function extracts the metadata of the contract at the file path
-    /// `target/ink/$contract_name.contract`.
+    /// `target/sheyth/$contract_name.contract`.
     ///
     /// Calling this function multiple times should be idempotent, the contract is
     /// newly instantiated each time using a unique salt. No existing contract

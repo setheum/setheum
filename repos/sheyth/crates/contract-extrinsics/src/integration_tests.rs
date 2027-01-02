@@ -49,7 +49,7 @@ use crate::{
 };
 use anyhow::Result;
 use contract_build::code_hash;
-use ink_env::DefaultEnvironment;
+use sheyth_env::DefaultEnvironment;
 use predicates::prelude::*;
 use std::{
     ffi::OsStr,
@@ -423,7 +423,7 @@ async fn build_upload_instantiate_info() {
     );
 
     // construct the contract file path
-    let contract_wasm = project_path.join("target/ink/flipper.wasm");
+    let contract_wasm = project_path.join("target/sheyth/flipper.wasm");
 
     let code = std::fs::read(contract_wasm).expect("contract Wasm file not found");
     assert_eq!(code_hash(&code), code_hash(&output.stdout));
@@ -490,7 +490,7 @@ async fn api_build_upload_instantiate_call() {
         .expect("Error spawning contracts node");
 
     // construct the contract file path
-    let contract_file = project_path.join("target/ink/flipper.contract");
+    let contract_file = project_path.join("target/sheyth/flipper.contract");
 
     // upload the contract
     let uri = <SecretUri as std::str::FromStr>::from_str("//Alice").unwrap();
@@ -630,7 +630,7 @@ async fn api_build_upload_remove() {
         .expect("Error spawning contracts node");
 
     // construct the contract file path
-    let contract_file = project_path.join("target/ink/incrementer.contract");
+    let contract_file = project_path.join("target/sheyth/incrementer.contract");
 
     // upload the contract
     let uri = <SecretUri as std::str::FromStr>::from_str("//Alice").unwrap();

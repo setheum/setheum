@@ -45,7 +45,7 @@ use core::{
     fmt::Debug,
     marker::PhantomData,
 };
-use ink_primitives::{
+use sheyth_primitives::{
     Key,
     KeyComposer,
 };
@@ -198,7 +198,7 @@ mod tests {
 
     mod prims {
         use crate::storage_hint_works_for_primitive;
-        use ink_primitives::AccountId;
+        use sheyth_primitives::AccountId;
 
         storage_hint_works_for_primitive!(bool);
         storage_hint_works_for_primitive!(String);

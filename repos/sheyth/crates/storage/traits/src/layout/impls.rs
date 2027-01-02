@@ -39,7 +39,7 @@ use crate::{
     Packed,
     StorageLayout,
 };
-use ink_metadata::layout::{
+use sheyth_metadata::layout::{
     ArrayLayout,
     Discriminant,
     EnumLayout,
@@ -49,7 +49,7 @@ use ink_metadata::layout::{
     LeafLayout,
     StructLayout,
 };
-use ink_prelude::{
+use sheyth_prelude::{
     boxed::Box,
     collections::{
         BTreeMap,
@@ -59,7 +59,7 @@ use ink_prelude::{
     string::String,
     vec::Vec,
 };
-use ink_primitives::{
+use sheyth_primitives::{
     AccountId,
     Hash,
     Key,

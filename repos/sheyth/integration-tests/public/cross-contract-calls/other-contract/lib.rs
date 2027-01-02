@@ -42,26 +42,26 @@ pub use self::other_contract::{
     OtherContractRef,
 };
 
-#[ink::contract]
+#[sheyth::contract]
 mod other_contract {
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct OtherContract {
         value: bool,
     }
 
     impl OtherContract {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(init_value: bool) -> Self {
             Self { value: init_value }
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn flip(&mut self) {
             self.value = !self.value;
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get(&self) -> bool {
             self.value
         }

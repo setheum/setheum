@@ -44,7 +44,7 @@ use std::collections::BTreeMap;
 
 pub use contract::{mock_message, ContractMock, MessageMock, Selector};
 use error::MockingError;
-use ink_sandbox::pallet_revive::evm::H160;
+use sheyth_sandbox::pallet_revive::evm::H160;
 
 /// Untyped result of a mocked call.
 pub type MockedCallResult = Result<Vec<u8>, MockingError>;

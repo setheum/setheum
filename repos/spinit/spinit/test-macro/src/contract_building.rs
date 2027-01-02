@@ -44,13 +44,13 @@ use std::{
 use cargo_metadata::{Metadata, MetadataCommand, Package};
 use contract_build::{
     BuildArtifacts, BuildMode, ExecuteArgs, Features, ImageVariant, ManifestPath,
-    MetadataArtifacts, MetadataSpec, Network, OutputType, UnstableFlags, Verbosity,
+    Network, OutputType, UnstableFlags, Verbosity,
 };
 
 use crate::bundle_provision::BundleProviderGenerator;
 
 /// Contract package differentiator.
-const INK_AS_DEPENDENCY_FEATURE: &str = "ink-as-dependency";
+const SHEYTH_AS_DEPENDENCY_FEATURE: &str = "sheyth-as-dependency";
 
 /// Stores the manifest paths of all contracts that have already been built.
 ///
@@ -61,10 +61,10 @@ static CONTRACTS_BUILT: OnceLock<Mutex<HashMap<PathBuf, (String, PathBuf)>>> = O
 /// as well as all its contract dependencies. Return a collection of paths to corresponding
 /// `.contract` files.
 ///
-/// A package is considered as a contract package, if it has the `ink-as-dependency` feature.
+/// A package is considered as a contract package, if it has the `sheyth-as-dependency` feature.
 ///
 /// A contract dependency, is a package defined in the `Cargo.toml` file with the
-/// `ink-as-dependency` feature enabled.
+/// `sheyth-as-dependency` feature enabled.
 pub fn build_contracts() -> BundleProviderGenerator {
     let metadata = MetadataCommand::new()
         .exec()
@@ -110,11 +110,11 @@ fn get_contract_crates(
         .iter()
         .filter(|node| {
             node.features
-                .contains(&INK_AS_DEPENDENCY_FEATURE.to_string())
+                .contains(&SHEYTH_AS_DEPENDENCY_FEATURE.to_string())
         })
         .map(move |node| {
             let mut features_on = node.features.clone();
-            features_on.retain(|feature| feature != INK_AS_DEPENDENCY_FEATURE && feature != "std");
+            features_on.retain(|feature| feature != SHEYTH_AS_DEPENDENCY_FEATURE && feature != "std");
             FeaturedPackage {
                 package: pkg_lookup(node.id.clone()),
                 features_on,
@@ -129,7 +129,7 @@ fn get_contract_crates(
 
     (
         root.features
-            .contains_key(INK_AS_DEPENDENCY_FEATURE)
+            .contains_key(SHEYTH_AS_DEPENDENCY_FEATURE)
             .then_some(FeaturedPackage {
                 package: root,
                 features_on: vec![],
@@ -164,21 +164,15 @@ fn build_contract_crate(pkg: FeaturedPackage) -> (String, PathBuf) {
                 keep_debug_symbols: false,
                 extra_lints: false,
                 output_type: OutputType::HumanReadable,
-                metadata_spec: MetadataSpec::Ink,
                 image: ImageVariant::Default,
+                ..Default::default()
             };
 
             let result = contract_build::execute(args).expect("Error building contract");
-            let bundle_path = match result
+            let bundle_path: PathBuf = result
                 .metadata_result
                 .expect("Metadata should have been generated")
-            {
-                MetadataArtifacts::Ink(ink_metadata_artifacts) => {
-                    ink_metadata_artifacts.dest_bundle
-                }
-                // TODO: Support Solidity compatibility
-                MetadataArtifacts::Solidity(_) => unimplemented!(),
-            };
+                .dest_bundle;
 
             let new_entry = (pkg.package.name.clone(), bundle_path);
             todo.insert(new_entry.clone());

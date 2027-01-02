@@ -47,7 +47,7 @@ use super::OnInstance;
 use crate::Error;
 
 use derive_more::From;
-use ink_engine::ext::Engine;
+use sheyth_engine::ext::Engine;
 
 /// The off-chain environment.
 pub struct EnvInstance {

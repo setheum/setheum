@@ -1,0 +1,5 @@
+error: #[sheyth(selector = ..)] attributes with string inputs are deprecated. use an integer instead, e.g. #[sheyth(selector = 1)] or #[sheyth(selector = 0xC0DECAFE)].
+  --> tests/ui/contract/fail/message-selector-invalid-type-01.rs:12:35
+   |
+12 |         #[sheyth(message, selector = "0xC0DECAFE")]
+   |                                   ^^^^^^^^^^^^

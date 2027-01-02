@@ -42,29 +42,29 @@ pub use self::accumulator::{
     AccumulatorRef,
 };
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod accumulator {
     /// Holds a simple `i32` value that can be incremented and decremented.
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Accumulator {
         value: i32,
     }
 
     impl Accumulator {
         /// Initializes the value to the initial value.
-        #[ink(constructor, payable)]
+        #[sheyth(constructor, payable)]
         pub fn new(init_value: i32) -> Self {
             Self { value: init_value }
         }
 
         /// Mutates the internal value.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn inc(&mut self, by: i32) {
             self.value = self.value.checked_add(by).unwrap();
         }
 
         /// Returns the current state.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get(&self) -> i32 {
             self.value
         }

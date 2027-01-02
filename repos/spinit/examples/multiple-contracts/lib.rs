@@ -37,9 +37,9 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod checker {
-    use ink::{
+    use sheyth::{
         env::{
             call::{build_call, ExecutionInput, Selector},
             DefaultEnvironment,
@@ -47,22 +47,22 @@ mod checker {
         H160,
     };
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Checker {
         contract: H160,
     }
 
     impl Checker {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(contract: H160) -> Self {
             Self { contract }
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn check(&self) -> bool {
             build_call::<DefaultEnvironment>()
                 .call(self.contract)
-                .exec_input(ExecutionInput::new(Selector::new(ink::selector_bytes!(
+                .exec_input(ExecutionInput::new(Selector::new(sheyth::selector_bytes!(
                     "get"
                 ))))
                 .returns::<bool>()

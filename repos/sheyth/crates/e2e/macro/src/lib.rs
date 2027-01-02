@@ -63,14 +63,14 @@ use syn::Result;
 ///
 /// ## Header Arguments
 ///
-/// The `#[ink_e2e::test]` macro can be provided with additional arguments.
+/// The `#[sheyth_e2e::test]` macro can be provided with additional arguments.
 ///
 /// ### Custom Environment
 ///
 /// You can specify the usage of a custom environment:
 ///
 /// ```ignore
-/// #[ink_e2e::test(environment = crate::EnvironmentWithManyTopics)]
+/// #[sheyth_e2e::test(environment = crate::EnvironmentWithManyTopics)]
 /// ```
 ///
 /// Our documentation contains [an explainer of what custom environments are](https://use.ink/basics/chain-environment-types).
@@ -84,7 +84,7 @@ use syn::Result;
 /// ```
 /// type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 ///
-/// #[ink_e2e::test(backend(runtime_only))]
+/// #[sheyth_e2e::test(backend(runtime_only))]
 /// async fn runtime_call_works() -> E2EResult<()> {
 ///     // ...
 /// }
@@ -101,37 +101,37 @@ use syn::Result;
 /// # Example
 ///
 /// ```
-/// # use ink::env::{
+/// # use sheyth::env::{
 /// #    Environment,
 /// #    DefaultEnvironment,
 /// # };
 /// # type AccountId = <DefaultEnvironment as Environment>::AccountId;
 /// #
-/// #[ink::contract]
+/// #[sheyth::contract]
 /// mod my_module {
-///     #[ink(storage)]
+///     #[sheyth(storage)]
 ///     pub struct MyContract {}
 ///
 ///     impl MyContract {
-///         #[ink(constructor)]
+///         #[sheyth(constructor)]
 ///         pub fn new() -> Self {
 ///             Self {}
 ///         }
 ///
-///         #[ink(message)]
+///         #[sheyth(message)]
 ///         pub fn my_message(&self) {}
 ///     }
 /// }
 ///
 /// type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 ///
-/// #[ink_e2e::test]
-/// async fn e2e_test(mut client: ::ink_e2e::Client<C, E>) -> E2EResult<()> {
+/// #[sheyth_e2e::test]
+/// async fn e2e_test(mut client: ::sheyth_e2e::Client<C, E>) -> E2EResult<()> {
 ///     // given
 ///     use my_module::MyContract;
 ///     let mut constructor = MyContract::new();
 ///     let contract = client
-///         .instantiate("contract_transfer", &ink_e2e::bob(), &mut constructor)
+///         .instantiate("contract_transfer", &sheyth_e2e::bob(), &mut constructor)
 ///         .submit()
 ///         .await
 ///         .expect("instantiate failed");
@@ -140,7 +140,7 @@ use syn::Result;
 ///     // when
 ///     let my_message = call_builder.my_message();
 ///     let call_res = client
-///         .call(&ink_e2e::eve(), &my_message)
+///         .call(&sheyth_e2e::eve(), &my_message)
 ///         .submit()
 ///         .await
 ///         .expect("call failed");
@@ -153,12 +153,12 @@ use syn::Result;
 /// ```
 ///
 /// You can also build the `Keypair` type yourself, without going through
-/// the pre-defined functions (`ink_e2e::alice()`, …):
+/// the pre-defined functions (`sheyth_e2e::alice()`, …):
 ///
 /// ```
 /// use std::str::FromStr;
-/// let suri = ::ink_e2e::subxt_signer::SecretUri::from_str("//Alice").unwrap();
-/// let alice = ::ink_e2e::Keypair::from_uri(&suri).unwrap();
+/// let suri = ::sheyth_e2e::subxt_signer::SecretUri::from_str("//Alice").unwrap();
+/// let alice = ::sheyth_e2e::Keypair::from_uri(&suri).unwrap();
 /// ```
 #[proc_macro_attribute]
 pub fn test(attr: TokenStream, item: TokenStream) -> TokenStream {
@@ -173,7 +173,7 @@ fn generate(attr: TokenStream2, input: TokenStream2) -> TokenStream2 {
 }
 
 fn generate_or_err(attr: TokenStream2, input: TokenStream2) -> Result<TokenStream2> {
-    let test_definition = ir::InkE2ETest::new(attr, input)?;
-    let codegen = codegen::InkE2ETest::from(test_definition);
+    let test_definition = ir::SheythE2ETest::new(attr, input)?;
+    let codegen = codegen::SheythE2ETest::from(test_definition);
     Ok(codegen.generate_code())
 }

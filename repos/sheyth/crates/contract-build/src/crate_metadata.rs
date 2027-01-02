@@ -69,7 +69,7 @@ pub struct CrateMetadata {
     pub root_package: Package,
     pub original_code: PathBuf,
     pub dest_code: PathBuf,
-    pub ink_version: Version,
+    pub sheyth_version: Version,
     pub documentation: Option<Url>,
     pub homepage: Option<Url>,
     pub user: Option<Map<String, Value>>,
@@ -90,7 +90,7 @@ impl CrateMetadata {
     /// Parses the contract manifest and returns relevant metadata.
     pub fn collect(manifest_path: &ManifestPath, target: Target) -> Result<Self> {
         let (metadata, root_package) = get_cargo_metadata(manifest_path)?;
-        let mut target_directory = metadata.target_directory.as_path().join("ink");
+        let mut target_directory = metadata.target_directory.as_path().join("sheyth");
 
         // Normalize the final contract artifact name.
         let contract_artifact_name = root_package.name.replace('-', "_");
@@ -134,20 +134,20 @@ impl CrateMetadata {
         dest_code.push(contract_artifact_name.clone());
         dest_code.set_extension(target.dest_extension());
 
-        let ink_version = metadata
+        let sheyth_version = metadata
             .packages
             .iter()
             .find_map(|package| {
-                if package.name == "ink" || package.name == "ink_lang" {
+                if package.name == "sheyth" || package.name == "sheyth_lang" {
                     Some(
                         Version::parse(&package.version.to_string())
-                            .expect("Invalid ink crate version string"),
+                            .expect("Invalid sheyth crate version string"),
                     )
                 } else {
                     None
                 }
             })
-            .ok_or_else(|| anyhow::anyhow!("No 'ink' dependency found"))?;
+            .ok_or_else(|| anyhow::anyhow!("No 'sheyth' dependency found"))?;
 
         let ExtraMetadata {
             documentation,
@@ -162,7 +162,7 @@ impl CrateMetadata {
             contract_artifact_name,
             original_code: original_code.into(),
             dest_code: dest_code.into(),
-            ink_version,
+            sheyth_version,
             documentation,
             homepage,
             user,

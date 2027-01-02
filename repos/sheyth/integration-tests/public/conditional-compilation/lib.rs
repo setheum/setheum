@@ -38,54 +38,54 @@
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 #![allow(clippy::new_without_default)]
 
-#[ink::trait_definition]
+#[sheyth::trait_definition]
 pub trait Flip {
     /// Flips the current value of the Flipper's boolean.
-    #[ink(message)]
+    #[sheyth(message)]
     fn flip(&mut self);
 
     /// Returns the current value of the Flipper's boolean.
-    #[ink(message)]
+    #[sheyth(message)]
     fn get(&self) -> bool;
 
     #[cfg(feature = "foo")]
-    #[ink(message)]
+    #[sheyth(message)]
     fn push_foo(&mut self, value: bool);
 }
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod conditional_compilation {
     use super::Flip;
 
     /// Feature gated event
     #[cfg(feature = "foo")]
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Changes {
         // attributing event field with `cfg` is not allowed
         new_value: bool,
-        #[ink(topic)]
+        #[sheyth(topic)]
         by: AccountId,
     }
 
     /// Feature gated event
     #[cfg(feature = "bar")]
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct ChangesDated {
         // attributing event field with `cfg` is not allowed
         new_value: bool,
-        #[ink(topic)]
+        #[sheyth(topic)]
         by: AccountId,
         when: BlockNumber,
     }
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct ConditionalCompilation {
         value: bool,
     }
 
     impl ConditionalCompilation {
         /// Creates a new flipper smart contract initialized to `false`.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {
                 value: Default::default(),
@@ -94,14 +94,14 @@ pub mod conditional_compilation {
 
         /// Constructor that is included when `foo` is enabled
         #[cfg(feature = "foo")]
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new_foo(value: bool) -> Self {
             Self { value }
         }
 
         /// Constructor that is included when `bar` is enabled
         #[cfg(feature = "bar")]
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new_bar(value: bool) -> Self {
             Self { value }
         }
@@ -109,13 +109,13 @@ pub mod conditional_compilation {
         /// Constructor that is included with either `foo` or `bar` features enabled
         #[cfg(feature = "foo")]
         #[cfg(feature = "bar")]
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new_foo_bar(value: bool) -> Self {
             Self { value }
         }
 
         #[cfg(feature = "foo")]
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn inherent_flip_foo(&mut self) {
             self.value = !self.value;
             let caller = Self::env().caller();
@@ -126,7 +126,7 @@ pub mod conditional_compilation {
         }
 
         #[cfg(feature = "bar")]
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn inherent_flip_bar(&mut self) {
             let caller = Self::env().caller();
             let block_number = Self::env().block_number();
@@ -140,19 +140,19 @@ pub mod conditional_compilation {
     }
 
     impl Flip for ConditionalCompilation {
-        #[ink(message)]
+        #[sheyth(message)]
         fn flip(&mut self) {
             self.value = !self.value;
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         fn get(&self) -> bool {
             self.value
         }
 
         /// Feature gated mutating message
         #[cfg(feature = "foo")]
-        #[ink(message)]
+        #[sheyth(message)]
         fn push_foo(&mut self, value: bool) {
             let caller = Self::env().caller();
             Self::env().emit_event(Changes {
@@ -167,13 +167,13 @@ pub mod conditional_compilation {
     mod tests {
         use super::*;
 
-        #[ink::test]
+        #[sheyth::test]
         fn default_works() {
             let flipper = ConditionalCompilation::new();
             assert!(!flipper.get());
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn it_works() {
             let mut flipper = ConditionalCompilation::new();
             // Can call using universal call syntax using the trait.
@@ -184,7 +184,7 @@ pub mod conditional_compilation {
         }
 
         #[cfg(feature = "foo")]
-        #[ink::test]
+        #[sheyth::test]
         fn foo_works() {
             let mut flipper = ConditionalCompilation::new_foo(false);
 

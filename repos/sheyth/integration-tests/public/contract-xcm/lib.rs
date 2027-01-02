@@ -37,20 +37,20 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod contract_xcm {
-    use ink::{
+    use sheyth::{
         env::Error as EnvError,
         xcm::prelude::*,
     };
 
     /// A trivial contract used to exercise XCM API.
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct ContractXcm;
 
     #[derive(Debug, PartialEq, Eq)]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum RuntimeError {
         XcmExecuteFailed,
         XcmSendFailed,
@@ -58,7 +58,7 @@ mod contract_xcm {
 
     impl From<EnvError> for RuntimeError {
         fn from(e: EnvError) -> Self {
-            use ink::env::ReturnErrorCode;
+            use sheyth::env::ReturnErrorCode;
             match e {
                 EnvError::ReturnError(ReturnErrorCode::XcmExecutionFailed) => {
                     RuntimeError::XcmExecuteFailed
@@ -75,7 +75,7 @@ mod contract_xcm {
         /// The constructor is `payable`, so that during instantiation it can be given
         /// some tokens that will be further transferred when transferring funds through
         /// XCM.
-        #[ink(constructor, payable)]
+        #[sheyth(constructor, payable)]
         pub fn new() -> Self {
             Default::default()
         }
@@ -86,7 +86,7 @@ mod contract_xcm {
         ///  - called in the off-chain environment
         ///  - the chain is not configured to support XCM
         ///  - the XCM program executed failed (e.g contract doesn't have enough balance)
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn transfer_through_xcm(
             &mut self,
             receiver: AccountId,
@@ -116,7 +116,7 @@ mod contract_xcm {
         ///  - called in the off-chain environment
         ///  - the chain is not configured to support XCM
         ///  - the XCM program executed failed (e.g contract doesn't have enough balance)
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn send_funds(
             &mut self,
             value: Balance,
@@ -150,14 +150,14 @@ mod contract_xcm {
             sp_runtime::AccountId32,
             traits::tokens::currency::Currency,
         };
-        use ink::{
+        use sheyth::{
             env::{
                 test::default_accounts,
                 DefaultEnvironment,
             },
             primitives::AccountId,
         };
-        use ink_e2e::{
+        use sheyth_e2e::{
             preset::mock_network::{
                 self,
                 primitives::{
@@ -184,14 +184,14 @@ mod contract_xcm {
 
         type E2EResult<T> = Result<T, Box<dyn std::error::Error>>;
 
-        #[ink_e2e::test(backend(runtime_only(sandbox = MockNetworkSandbox)))]
+        #[sheyth_e2e::test(backend(runtime_only(sandbox = MockNetworkSandbox)))]
         async fn xcm_execute_works<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             // given
             let mut constructor = ContractXcmRef::new();
             let contract = client
-                .instantiate("contract_xcm", &ink_e2e::alice(), &mut constructor)
+                .instantiate("contract_xcm", &sheyth_e2e::alice(), &mut constructor)
                 .value(CONTRACT_BALANCE)
                 .submit()
                 .await
@@ -214,7 +214,7 @@ mod contract_xcm {
             let transfer_message = call_builder.transfer_through_xcm(receiver, amount);
 
             let call_res = client
-                .call(&ink_e2e::alice(), &transfer_message)
+                .call(&sheyth_e2e::alice(), &transfer_message)
                 .submit()
                 .await
                 .expect("call failed");
@@ -237,13 +237,13 @@ mod contract_xcm {
             Ok(())
         }
 
-        #[ink_e2e::test(backend(runtime_only(sandbox = MockNetworkSandbox)))]
+        #[sheyth_e2e::test(backend(runtime_only(sandbox = MockNetworkSandbox)))]
         async fn incomplete_xcm_execute_works<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             let mut constructor = ContractXcmRef::new();
             let contract = client
-                .instantiate("contract_xcm", &ink_e2e::alice(), &mut constructor)
+                .instantiate("contract_xcm", &sheyth_e2e::alice(), &mut constructor)
                 .value(CONTRACT_BALANCE)
                 .submit()
                 .await
@@ -257,7 +257,7 @@ mod contract_xcm {
             );
 
             let call_res = client
-                .call(&ink_e2e::alice(), &transfer_message)
+                .call(&sheyth_e2e::alice(), &transfer_message)
                 .submit()
                 .await?
                 .return_value();
@@ -266,11 +266,11 @@ mod contract_xcm {
             Ok(())
         }
 
-        #[ink_e2e::test(backend(runtime_only(sandbox = MockNetworkSandbox)))]
+        #[sheyth_e2e::test(backend(runtime_only(sandbox = MockNetworkSandbox)))]
         async fn xcm_send_works<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
             let mut constructor = ContractXcmRef::new();
             let contract = client
-                .instantiate("contract_xcm", &ink_e2e::alice(), &mut constructor)
+                .instantiate("contract_xcm", &sheyth_e2e::alice(), &mut constructor)
                 .value(CONTRACT_BALANCE)
                 .submit()
                 .await
@@ -295,11 +295,11 @@ mod contract_xcm {
 
             let mut call_builder = contract.call_builder::<ContractXcm>();
             let message = call_builder.send_funds(amount, fee);
-            let call_res = client.call(&ink_e2e::alice(), &message).submit().await?;
+            let call_res = client.call(&sheyth_e2e::alice(), &message).submit().await?;
             assert!(call_res.return_value().is_ok());
 
             Relay::execute_with(|| {
-                let alice = AccountId32::from(ink_e2e::alice().public_key().0);
+                let alice = AccountId32::from(sheyth_e2e::alice().public_key().0);
                 assert_eq!(relay_chain::Balances::free_balance(&alice), amount - fee);
             });
 

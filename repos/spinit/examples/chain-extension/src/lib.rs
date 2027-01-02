@@ -45,29 +45,29 @@
 #[cfg(test)]
 const CHAIN_EXTENSION_RETURN_VALUE: u32 = 100;
 
-/// Here we put ink-side part of the example chain extension.
-mod chain_extension_ink_side;
+/// Here we put sheyth-side part of the example chain extension.
+mod chain_extension_sheyth_side;
 
 /// Here we put runtime-side part of the example chain extension.
 #[cfg(test)]
 mod chain_extension_runtime_side;
 
-/// Simple ink! smart contract that calls a chain extension.
-#[ink::contract(env = StakingEnvironment)]
+/// Simple sheyth! smart contract that calls a chain extension.
+#[sheyth::contract(env = StakingEnvironment)]
 mod contract_calling_chain_extension {
-    use crate::chain_extension_ink_side::StakingEnvironment;
+    use crate::chain_extension_sheyth_side::StakingEnvironment;
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct ContractCallingChainExtension {}
 
     impl ContractCallingChainExtension {
         #[allow(clippy::new_without_default)]
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {}
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn call_ce(&self) -> u32 {
             self.env().extension().get_num_of_validators()
         }
@@ -93,7 +93,7 @@ mod tests {
         ()
     );
 
-    /// Test that we can call chain extension from ink! contract and get a correct result.
+    /// Test that we can call chain extension from sheyth! contract and get a correct result.
     #[spinit::test(sandbox = SandboxWithCE)]
     fn we_can_test_chain_extension(mut session: Session) -> Result<(), Box<dyn std::error::Error>> {
         let result: u32 = session

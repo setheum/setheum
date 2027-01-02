@@ -37,13 +37,13 @@
 
 #![cfg_attr(not(feature = "std"), no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod strict_balance_equality {
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct StrictBalanceEquality {}
 
     impl StrictBalanceEquality {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {}
         }
@@ -87,7 +87,7 @@ pub mod strict_balance_equality {
             self.get_balance_arg_1(value)
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn do_nothing(&mut self) {
             let threshold: Balance = 100;
             let value: Balance = self.env().balance();

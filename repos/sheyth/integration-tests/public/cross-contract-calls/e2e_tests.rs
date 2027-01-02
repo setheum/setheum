@@ -36,22 +36,22 @@
 // SOFTWARE.
 
 use super::cross_contract_calls::*;
-use ink_e2e::ContractsBackend;
+use sheyth_e2e::ContractsBackend;
 
 type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-#[ink_e2e::test]
+#[sheyth_e2e::test]
 async fn flip_and_get<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
     // given
     let other_contract_code = client
-        .upload("other-contract", &ink_e2e::alice())
+        .upload("other-contract", &sheyth_e2e::alice())
         .submit()
         .await
         .expect("other_contract upload failed");
 
     let mut constructor = CrossContractCallsRef::new_v1(other_contract_code.code_hash);
     let contract = client
-        .instantiate("cross-contract-calls", &ink_e2e::alice(), &mut constructor)
+        .instantiate("cross-contract-calls", &sheyth_e2e::alice(), &mut constructor)
         .submit()
         .await
         .expect("basic-contract-caller instantiate failed");
@@ -60,7 +60,7 @@ async fn flip_and_get<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
 
     // when
     let result = client
-        .call(&ink_e2e::alice(), &call)
+        .call(&sheyth_e2e::alice(), &call)
         .submit()
         .await
         .expect("Calling `flip_and_get` failed")
@@ -71,13 +71,13 @@ async fn flip_and_get<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
     Ok(())
 }
 
-#[ink_e2e::test]
+#[sheyth_e2e::test]
 async fn instantiate_v2_with_insufficient_storage_deposit_limit<Client: E2EBackend>(
     mut client: Client,
 ) -> E2EResult<()> {
     // given
     let other_contract_code = client
-        .upload("other-contract", &ink_e2e::alice())
+        .upload("other-contract", &sheyth_e2e::alice())
         .submit()
         .await
         .expect("other_contract upload failed");
@@ -93,11 +93,11 @@ async fn instantiate_v2_with_insufficient_storage_deposit_limit<Client: E2EBacke
         STORAGE_DEPOSIT_LIMIT,
     );
     let contract = client
-        .instantiate("cross-contract-calls", &ink_e2e::alice(), &mut constructor)
+        .instantiate("cross-contract-calls", &sheyth_e2e::alice(), &mut constructor)
         .submit()
         .await;
 
-    let Err(ink_e2e::Error::InstantiateDryRun(err)) = contract else {
+    let Err(sheyth_e2e::Error::InstantiateDryRun(err)) = contract else {
         panic!("instantiate should have failed at the dry run");
     };
 
@@ -112,13 +112,13 @@ async fn instantiate_v2_with_insufficient_storage_deposit_limit<Client: E2EBacke
     Ok(())
 }
 
-#[ink_e2e::test]
+#[sheyth_e2e::test]
 async fn instantiate_v2_with_sufficient_limits<Client: E2EBackend>(
     mut client: Client,
 ) -> E2EResult<()> {
     // given
     let other_contract_code = client
-        .upload("other-contract", &ink_e2e::alice())
+        .upload("other-contract", &sheyth_e2e::alice())
         .submit()
         .await
         .expect("other_contract upload failed");
@@ -134,7 +134,7 @@ async fn instantiate_v2_with_sufficient_limits<Client: E2EBackend>(
         STORAGE_DEPOSIT_LIMIT,
     );
     let contract = client
-        .instantiate("cross-contract-calls", &ink_e2e::alice(), &mut constructor)
+        .instantiate("cross-contract-calls", &sheyth_e2e::alice(), &mut constructor)
         .submit()
         .await;
 
@@ -143,13 +143,13 @@ async fn instantiate_v2_with_sufficient_limits<Client: E2EBackend>(
     Ok(())
 }
 
-#[ink_e2e::test]
+#[sheyth_e2e::test]
 async fn instantiate_v2_no_limits<Client: E2EBackend>(
     mut client: Client,
 ) -> E2EResult<()> {
     // given
     let other_contract_code = client
-        .upload("other-contract", &ink_e2e::alice())
+        .upload("other-contract", &sheyth_e2e::alice())
         .submit()
         .await
         .expect("other_contract upload failed");
@@ -157,7 +157,7 @@ async fn instantiate_v2_no_limits<Client: E2EBackend>(
     let mut constructor =
         CrossContractCallsRef::new_v2_no_limits(other_contract_code.code_hash);
     let contract = client
-        .instantiate("cross-contract-calls", &ink_e2e::alice(), &mut constructor)
+        .instantiate("cross-contract-calls", &sheyth_e2e::alice(), &mut constructor)
         .submit()
         .await;
 
@@ -166,18 +166,18 @@ async fn instantiate_v2_no_limits<Client: E2EBackend>(
     Ok(())
 }
 
-#[ink_e2e::test]
+#[sheyth_e2e::test]
 async fn flip_and_get_v2<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
     // given
     let other_contract_code = client
-        .upload("other-contract", &ink_e2e::alice())
+        .upload("other-contract", &sheyth_e2e::alice())
         .submit()
         .await
         .expect("other_contract upload failed");
 
     let mut constructor = CrossContractCallsRef::new_v1(other_contract_code.code_hash);
     let contract = client
-        .instantiate("cross-contract-calls", &ink_e2e::alice(), &mut constructor)
+        .instantiate("cross-contract-calls", &sheyth_e2e::alice(), &mut constructor)
         .submit()
         .await
         .expect("cross-contract-calls instantiate failed");
@@ -194,7 +194,7 @@ async fn flip_and_get_v2<Client: E2EBackend>(mut client: Client) -> E2EResult<()
         STORAGE_DEPOSIT_LIMIT,
     );
     let result = client
-        .call(&ink_e2e::alice(), &call)
+        .call(&sheyth_e2e::alice(), &call)
         .submit()
         .await
         .expect("Calling `flip_and_get` failed")
@@ -204,7 +204,7 @@ async fn flip_and_get_v2<Client: E2EBackend>(mut client: Client) -> E2EResult<()
 
     let call = call_builder.flip_and_get_invoke_v2_no_weight_limit();
     let result = client
-        .call(&ink_e2e::alice(), &call)
+        .call(&sheyth_e2e::alice(), &call)
         .submit()
         .await
         .expect("Calling `flip_and_get` failed")

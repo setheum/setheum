@@ -37,8 +37,8 @@
 
 mod impls;
 
-use ink_metadata::layout::Layout;
-use ink_primitives::Key;
+use sheyth_metadata::layout::Layout;
+use sheyth_primitives::Key;
 
 /// Implemented by types that have a storage layout.
 pub trait StorageLayout {

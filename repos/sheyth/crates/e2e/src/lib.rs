@@ -36,7 +36,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-//! Module for the logic behind ink!'s End-to-End testing framework.
+//! Module for the logic behind sheyth!'s End-to-End testing framework.
 
 #![doc(
     html_logo_url = "https://use.ink/img/crate-docs/logo.png",
@@ -74,7 +74,7 @@ pub use contract_results::{
     InstantiationResult,
     UploadResult,
 };
-pub use ink_e2e_macro::test;
+pub use sheyth_e2e_macro::test;
 pub use node_proc::{
     TestNodeProcess,
     TestNodeProcessBuilder,
@@ -85,7 +85,7 @@ pub use sandbox_client::{
     Client as SandboxClient,
 };
 pub use sp_core::H256;
-pub use sp_keyring::AccountKeyring;
+pub use sp_keyring::Sr25519Keyring;
 pub use subxt::{
     self,
     backend::rpc::RpcClient,
@@ -107,10 +107,10 @@ pub use tokio;
 pub use tracing_subscriber;
 
 #[cfg(feature = "sandbox")]
-pub use ink_sandbox::DefaultSandbox;
+pub use sheyth_sandbox::DefaultSandbox;
 
-use ink::codegen::ContractCallBuilder;
-use ink_env::{
+use sheyth::codegen::ContractCallBuilder;
+use sheyth_env::{
     call::FromAccountId,
     ContractEnv,
     Environment,
@@ -134,7 +134,7 @@ pub static INIT: Once = Once::new();
 // of prefixing log entries to make it easier pinning them to tests.
 thread_local! {
     /// This prefix will be used for log output. It is set by each
-    /// `#[ink_e2e::test]` with the function name as String.
+    /// `#[sheyth_e2e::test]` with the function name as String.
     /// This way it is possible to distinguish the lines in stdout
     /// and stderr, to still know which line belongs to which test.
     pub static LOG_PREFIX: RefCell<String> = RefCell::new(String::from("no prefix set"));
@@ -155,9 +155,9 @@ pub fn log_error(msg: &str) {
     tracing::error!("[{}] {}", log_prefix(), msg);
 }
 
-/// Get an ink! [`ink_primitives::AccountId`] for a given keyring account.
-pub fn account_id(account: AccountKeyring) -> ink_primitives::AccountId {
-    ink_primitives::AccountId::try_from(account.to_account_id().as_ref())
+/// Get an sheyth! [`sheyth_primitives::AccountId`] for a given keyring account.
+pub fn account_id(account: Sr25519Keyring) -> sheyth_primitives::AccountId {
+    sheyth_primitives::AccountId::try_from(account.to_account_id().as_ref())
         .expect("account keyring has a valid account id")
 }
 

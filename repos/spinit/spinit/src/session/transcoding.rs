@@ -38,7 +38,7 @@
 use std::{collections::BTreeMap, sync::Arc};
 
 use contract_transcode::ContractMessageTranscoder;
-use ink_primitives::H160;
+use sheyth_primitives::H160;
 
 pub struct TranscoderRegistry {
     transcoders: BTreeMap<H160, Arc<ContractMessageTranscoder>>,

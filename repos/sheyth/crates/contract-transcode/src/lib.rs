@@ -62,7 +62,7 @@
 //! contract metadata as [`scale_info::TypeDefPrimitive::Bool`].
 //!
 //! ```no_compile
-//! #[ink(constructor)]
+//! #[sheyth(constructor)]
 //! pub fn new(init_value: bool) -> Self {
 //!     Self { value: init_value }
 //! }
@@ -79,7 +79,7 @@
 //! return type of a message when it is invoked as a "dry run" over RPC:
 //!
 //! ```no_compile
-//! #[ink(message)]
+//! #[sheyth(message)]
 //! pub fn get(&self) -> bool {
 //!     self.value
 //! }
@@ -146,10 +146,10 @@ use anyhow::{
     Context,
     Result,
 };
-pub use ink_metadata;
-use ink_metadata::{
+pub use sheyth_metadata;
+use sheyth_metadata::{
     ConstructorSpec,
-    InkProject,
+    SheythProject,
     MessageSpec,
 };
 use itertools::Itertools;
@@ -174,7 +174,7 @@ use std::{
 /// Encode strings to SCALE encoded smart contract calls.
 /// Decode SCALE encoded smart contract events and return values into `Value` objects.
 pub struct ContractMessageTranscoder {
-    metadata: InkProject,
+    metadata: SheythProject,
     transcoder: Transcoder,
 }
 
@@ -197,10 +197,10 @@ where
 }
 
 impl ContractMessageTranscoder {
-    pub fn new(metadata: InkProject) -> Self {
+    pub fn new(metadata: SheythProject) -> Self {
         let transcoder = TranscoderBuilder::new(metadata.registry())
-            .register_custom_type_transcoder::<<ink_env::DefaultEnvironment as ink_env::Environment>::AccountId, _>(env_types::AccountId)
-            .register_custom_type_decoder::<<ink_env::DefaultEnvironment as ink_env::Environment>::Hash, _>(env_types::Hash)
+            .register_custom_type_transcoder::<<sheyth_env::DefaultEnvironment as sheyth_env::Environment>::AccountId, _>(env_types::AccountId)
+            .register_custom_type_decoder::<<sheyth_env::DefaultEnvironment as sheyth_env::Environment>::Hash, _>(env_types::Hash)
             .done();
         Self {
             metadata,
@@ -217,15 +217,15 @@ impl ContractMessageTranscoder {
         let path = metadata_path.as_ref();
         let metadata: contract_metadata::ContractMetadata =
             contract_metadata::ContractMetadata::load(&metadata_path)?;
-        let ink_metadata = serde_json::from_value(serde_json::Value::Object(
+        let sheyth_metadata = serde_json::from_value(serde_json::Value::Object(
             metadata.abi,
         ))
         .context(format!(
-            "Failed to deserialize ink project metadata from file {}",
+            "Failed to deserialize sheyth project metadata from file {}",
             path.display()
         ))?;
 
-        Ok(Self::new(ink_metadata))
+        Ok(Self::new(sheyth_metadata))
     }
 
     pub fn encode<I, S>(&self, name: &str, args: I) -> Result<Vec<u8>>
@@ -289,7 +289,7 @@ impl ContractMessageTranscoder {
             .decode(self.metadata.registry(), type_id, input)
     }
 
-    pub fn metadata(&self) -> &InkProject {
+    pub fn metadata(&self) -> &SheythProject {
         &self.metadata
     }
 
@@ -524,7 +524,7 @@ impl CompositeTypeFields {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ink_env::{
+    use sheyth_env::{
         DefaultEnvironment,
         Environment,
     };
@@ -536,58 +536,58 @@ mod tests {
     use crate::scon::Hex;
 
     #[allow(clippy::extra_unused_lifetimes, unexpected_cfgs, non_local_definitions)]
-    #[ink::contract]
+    #[sheyth::contract]
     pub mod transcode {
-        #[ink(storage)]
+        #[sheyth(storage)]
         pub struct Transcode {
             value: bool,
         }
 
-        #[ink(event)]
+        #[sheyth(event)]
         pub struct Event1 {
-            #[ink(topic)]
+            #[sheyth(topic)]
             name: Hash,
-            #[ink(topic)]
+            #[sheyth(topic)]
             from: AccountId,
         }
 
         impl Transcode {
-            #[ink(constructor)]
+            #[sheyth(constructor)]
             pub fn new(init_value: bool) -> Self {
                 Self { value: init_value }
             }
 
-            #[ink(constructor)]
+            #[sheyth(constructor)]
             pub fn default() -> Self {
                 Self::new(Default::default())
             }
 
-            #[ink(message)]
+            #[sheyth(message)]
             pub fn flip(&mut self) {
                 self.value = !self.value;
             }
 
-            #[ink(message)]
+            #[sheyth(message)]
             pub fn get(&self) -> bool {
                 self.value
             }
 
-            #[ink(message)]
+            #[sheyth(message)]
             pub fn set_account_id(&self, account_id: AccountId) {
                 let _ = account_id;
             }
 
-            #[ink(message)]
+            #[sheyth(message)]
             pub fn set_account_ids_vec(&self, account_ids: Vec<AccountId>) {
                 let _ = account_ids;
             }
 
-            #[ink(message)]
+            #[sheyth(message)]
             pub fn primitive_vec_args(&self, args: Vec<u32>) {
                 let _ = args;
             }
 
-            #[ink(message)]
+            #[sheyth(message)]
             pub fn uint_args(
                 &self,
                 _u8: u8,
@@ -598,19 +598,19 @@ mod tests {
             ) {
             }
 
-            #[ink(message)]
+            #[sheyth(message)]
             pub fn uint_array_args(&self, arr: [u8; 4]) {
                 let _ = arr;
             }
         }
     }
 
-    fn generate_metadata() -> InkProject {
+    fn generate_metadata() -> SheythProject {
         extern "Rust" {
-            fn __ink_generate_metadata() -> InkProject;
+            fn __sheyth_generate_metadata() -> SheythProject;
         }
 
-        unsafe { __ink_generate_metadata() }
+        unsafe { __sheyth_generate_metadata() }
     }
 
     #[test]
@@ -765,7 +765,7 @@ mod tests {
         let metadata = generate_metadata();
         let transcoder = ContractMessageTranscoder::new(metadata);
 
-        let encoded = Result::<bool, ink::primitives::LangError>::Ok(true).encode();
+        let encoded = Result::<bool, sheyth::primitives::LangError>::Ok(true).encode();
         let decoded = transcoder
             .decode_message_return("get", &mut &encoded[..])
             .unwrap_or_else(|e| panic!("Error decoding return value {e}"));
@@ -779,7 +779,7 @@ mod tests {
 
     #[test]
     fn decode_lang_error() {
-        use ink::primitives::LangError;
+        use sheyth::primitives::LangError;
 
         let metadata = generate_metadata();
         let transcoder = ContractMessageTranscoder::new(metadata);
@@ -807,7 +807,7 @@ mod tests {
         let transcoder = ContractMessageTranscoder::new(metadata);
 
         let signature_topic: <DefaultEnvironment as Environment>::Hash =
-            <transcode::Event1 as ink::env::Event>::SIGNATURE_TOPIC
+            <transcode::Event1 as sheyth::env::Event>::SIGNATURE_TOPIC
                 .unwrap()
                 .into();
         // raw encoded event
@@ -830,7 +830,7 @@ mod tests {
             83, 118, 135, 56, 220, 172, 95, 131, 171, 125, 130, 167, 10, 15, 242, 222,
         ];
         let signature_topic: <DefaultEnvironment as Environment>::Hash =
-            <transcode::Event1 as ink::env::Event>::SIGNATURE_TOPIC
+            <transcode::Event1 as sheyth::env::Event>::SIGNATURE_TOPIC
                 .unwrap()
                 .into();
         // raw encoded event with event index prefix
@@ -892,7 +892,7 @@ mod tests {
         let transcoder = ContractMessageTranscoder::new(metadata);
 
         let signature_topic: H256 =
-            <transcode::Event1 as ink::env::Event>::SIGNATURE_TOPIC
+            <transcode::Event1 as sheyth::env::Event>::SIGNATURE_TOPIC
                 .unwrap()
                 .into();
         // raw encoded event with event index prefix

@@ -61,7 +61,7 @@ use crate::{
         UploadResult,
     },
 };
-use ink_env::{
+use sheyth_env::{
     call::{
         utils::{
             ReturnType,
@@ -113,7 +113,7 @@ use subxt::{
 pub type Error = crate::error::Error<DispatchError>;
 
 /// Represents an initialized contract message builder.
-pub type CallBuilderFinal<E, Args, RetType> = ink_env::call::CallBuilder<
+pub type CallBuilderFinal<E, Args, RetType> = sheyth_env::call::CallBuilder<
     E,
     Set<Call<E>>,
     Set<ExecutionInput<Args>>,

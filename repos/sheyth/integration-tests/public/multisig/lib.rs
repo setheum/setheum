@@ -43,9 +43,9 @@ pub use self::multisig::{
     Transaction,
 };
 
-#[ink::contract]
+#[sheyth::contract]
 mod multisig {
-    use ink::{
+    use sheyth::{
         env::{
             call::{
                 build_call,
@@ -72,7 +72,7 @@ mod multisig {
     #[derive(Clone)]
     struct CallInput<'a>(&'a [u8]);
 
-    impl<'a> ink::scale::Encode for CallInput<'a> {
+    impl<'a> sheyth::scale::Encode for CallInput<'a> {
         fn encode_to<T: Output + ?Sized>(&self, dest: &mut T) {
             dest.write(self.0);
         }
@@ -81,8 +81,8 @@ mod multisig {
     /// Indicates whether a transaction is already confirmed or needs further
     /// confirmations.
     #[derive(Clone, Copy)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum ConfirmationStatus {
         /// The transaction is already confirmed.
         Confirmed,
@@ -95,9 +95,9 @@ mod multisig {
     #[derive(Clone)]
     #[cfg_attr(
         feature = "std",
-        derive(Debug, PartialEq, Eq, ink::storage::traits::StorageLayout)
+        derive(Debug, PartialEq, Eq, sheyth::storage::traits::StorageLayout)
     )]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub struct Transaction {
         /// The `AccountId` of the contract that is called in this transaction.
         pub callee: AccountId,
@@ -118,7 +118,7 @@ mod multisig {
 
     /// Errors that can occur upon calling this contract.
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum Error {
         /// Returned if the call failed.
         TransactionFailed,
@@ -129,9 +129,9 @@ mod multisig {
     #[derive(Clone, Default)]
     #[cfg_attr(
         feature = "std",
-        derive(Debug, PartialEq, Eq, ink::storage::traits::StorageLayout)
+        derive(Debug, PartialEq, Eq, sheyth::storage::traits::StorageLayout)
     )]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub struct Transactions {
         /// Just store all transaction ids packed.
         transactions: Vec<TransactionId>,
@@ -142,84 +142,84 @@ mod multisig {
     }
 
     /// Emitted when an owner confirms a transaction.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Confirmation {
         /// The transaction that was confirmed.
-        #[ink(topic)]
+        #[sheyth(topic)]
         transaction: TransactionId,
         /// The owner that sent the confirmation.
-        #[ink(topic)]
+        #[sheyth(topic)]
         from: AccountId,
         /// The confirmation status after this confirmation was applied.
-        #[ink(topic)]
+        #[sheyth(topic)]
         status: ConfirmationStatus,
     }
 
     /// Emitted when an owner revoked a confirmation.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Revocation {
         /// The transaction that was revoked.
-        #[ink(topic)]
+        #[sheyth(topic)]
         transaction: TransactionId,
         /// The owner that sent the revocation.
-        #[ink(topic)]
+        #[sheyth(topic)]
         from: AccountId,
     }
 
     /// Emitted when an owner submits a transaction.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Submission {
         /// The transaction that was submitted.
-        #[ink(topic)]
+        #[sheyth(topic)]
         transaction: TransactionId,
     }
 
     /// Emitted when a transaction was canceled.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Cancellation {
         /// The transaction that was canceled.
-        #[ink(topic)]
+        #[sheyth(topic)]
         transaction: TransactionId,
     }
 
     /// Emitted when a transaction was executed.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Execution {
         /// The transaction that was executed.
-        #[ink(topic)]
+        #[sheyth(topic)]
         transaction: TransactionId,
         /// Indicates whether the transaction executed successfully. If so the `Ok` value
         /// holds the output in bytes. The Option is `None` when the transaction
         /// was executed through `invoke_transaction` rather than
         /// `evaluate_transaction`.
-        #[ink(topic)]
+        #[sheyth(topic)]
         result: Result<Option<Vec<u8>>, Error>,
     }
 
     /// Emitted when an owner is added to the wallet.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct OwnerAddition {
         /// The owner that was added.
-        #[ink(topic)]
+        #[sheyth(topic)]
         owner: AccountId,
     }
 
     /// Emitted when an owner is removed from the wallet.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct OwnerRemoval {
         /// The owner that was removed.
-        #[ink(topic)]
+        #[sheyth(topic)]
         owner: AccountId,
     }
 
     /// Emitted when the requirement changed.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct RequirementChange {
         /// The new requirement value.
         new_requirement: u32,
     }
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct Multisig {
         /// Every entry in this map represents the confirmation of an owner for a
@@ -252,7 +252,7 @@ mod multisig {
         /// # Panics
         ///
         /// If `requirement` violates our invariant.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(requirement: u32, mut owners: Vec<AccountId>) -> Self {
             let mut contract = Multisig::default();
             owners.sort_unstable();
@@ -283,7 +283,7 @@ mod multisig {
         /// `Transaction` and dispatched through `submit_transaction` and
         /// `invoke_transaction`:
         /// ```should_panic
-        /// use ink::{
+        /// use sheyth::{
         ///     env::{
         ///         call::{
         ///             utils::ArgumentList,
@@ -325,7 +325,7 @@ mod multisig {
         /// //
         /// // Note that the selector bytes of the `submit_transaction` method
         /// // are `[86, 244, 13, 223]`.
-        /// let (id, _status) = ink::env::call::build_call::<Env>()
+        /// let (id, _status) = sheyth::env::call::build_call::<Env>()
         ///     .call_type(Call::new(wallet_id))
         ///     .ref_time_limit(0)
         ///     .exec_input(
@@ -339,14 +339,14 @@ mod multisig {
         /// //
         /// // Note that the selector bytes of the `invoke_transaction` method
         /// // are `[185, 50, 225, 236]`.
-        /// ink::env::call::build_call::<Env>()
+        /// sheyth::env::call::build_call::<Env>()
         ///     .call_type(Call::new(wallet_id))
         ///     .ref_time_limit(0)
         ///     .exec_input(ExecutionInput::new(Selector::new([185, 50, 225, 236])).push_arg(&id))
         ///     .returns::<()>()
         ///     .invoke();
         /// ```
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn add_owner(&mut self, new_owner: AccountId) {
             self.ensure_from_wallet();
             self.ensure_no_owner(&new_owner);
@@ -368,7 +368,7 @@ mod multisig {
         /// # Panics
         ///
         /// If `owner` is no owner of the wallet.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn remove_owner(&mut self, owner: AccountId) {
             self.ensure_from_wallet();
             self.ensure_owner(&owner);
@@ -392,7 +392,7 @@ mod multisig {
         /// # Panics
         ///
         /// If `old_owner` is no owner or if `new_owner` already is one.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn replace_owner(&mut self, old_owner: AccountId, new_owner: AccountId) {
             self.ensure_from_wallet();
             self.ensure_owner(&old_owner);
@@ -413,7 +413,7 @@ mod multisig {
         /// # Panics
         ///
         /// If the `new_requirement` violates our invariant.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn change_requirement(&mut self, new_requirement: u32) {
             self.ensure_from_wallet();
             ensure_requirement_is_valid(self.owners.len() as u32, new_requirement);
@@ -425,7 +425,7 @@ mod multisig {
         ///
         /// This also confirms the transaction for the caller. This can be called by any
         /// owner.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn submit_transaction(
             &mut self,
             transaction: Transaction,
@@ -451,7 +451,7 @@ mod multisig {
         /// # Panics
         ///
         /// If `trans_id` is no valid transaction id.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn cancel_transaction(&mut self, trans_id: TransactionId) {
             self.ensure_from_wallet();
             if self.take_transaction(trans_id).is_some() {
@@ -468,7 +468,7 @@ mod multisig {
         /// # Panics
         ///
         /// If `trans_id` is no valid transaction id.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn confirm_transaction(
             &mut self,
             trans_id: TransactionId,
@@ -485,7 +485,7 @@ mod multisig {
         /// # Panics
         ///
         /// If `trans_id` is no valid transaction id.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn revoke_confirmation(&mut self, trans_id: TransactionId) {
             self.ensure_caller_is_owner();
             let caller = self.env().caller();
@@ -519,7 +519,7 @@ mod multisig {
         ///
         /// Its return value indicates whether the called transaction was successful.
         /// This can be called by anyone.
-        #[ink(message, payable)]
+        #[sheyth(message, payable)]
         pub fn invoke_transaction(
             &mut self,
             trans_id: TransactionId,
@@ -533,7 +533,7 @@ mod multisig {
                 CallFlags::empty()
             };
 
-            let result = build_call::<<Self as ::ink::env::ContractEnv>::Env>()
+            let result = build_call::<<Self as ::sheyth::env::ContractEnv>::Env>()
                 .call(t.callee)
                 .ref_time_limit(t.ref_time_limit)
                 .transferred_value(t.transferred_value)
@@ -561,7 +561,7 @@ mod multisig {
         /// Its return value indicates whether the called transaction was successful and
         /// contains its output when successful.
         /// This can be called by anyone.
-        #[ink(message, payable)]
+        #[sheyth(message, payable)]
         pub fn eval_transaction(
             &mut self,
             trans_id: TransactionId,
@@ -574,7 +574,7 @@ mod multisig {
                 CallFlags::empty()
             };
 
-            let result = build_call::<<Self as ::ink::env::ContractEnv>::Env>()
+            let result = build_call::<<Self as ::sheyth::env::ContractEnv>::Env>()
                 .call(t.callee)
                 .ref_time_limit(t.ref_time_limit)
                 .transferred_value(t.transferred_value)
@@ -722,7 +722,7 @@ mod multisig {
     #[cfg(test)]
     mod tests {
         use super::*;
-        use ink::env::{
+        use sheyth::env::{
             call::utils::ArgumentList,
             test,
         };
@@ -731,13 +731,13 @@ mod multisig {
 
         impl Transaction {
             fn change_requirement(requirement: u32) -> Self {
-                use ink::scale::Encode;
+                use sheyth::scale::Encode;
                 let call_args = ArgumentList::empty().push_arg(&requirement);
 
                 // Multisig::change_requirement()
                 Self {
                     callee: AccountId::from(WALLET),
-                    selector: ink::selector_bytes!("change_requirement"),
+                    selector: sheyth::selector_bytes!("change_requirement"),
                     input: call_args.encode(),
                     transferred_value: 0,
                     ref_time_limit: 1000000,
@@ -747,7 +747,7 @@ mod multisig {
         }
 
         fn set_caller(sender: AccountId) {
-            ink::env::test::set_caller::<Environment>(sender);
+            sheyth::env::test::set_caller::<Environment>(sender);
         }
 
         fn set_from_wallet() {
@@ -766,13 +766,13 @@ mod multisig {
         }
 
         fn default_accounts() -> test::DefaultAccounts<Environment> {
-            ink::env::test::default_accounts::<Environment>()
+            sheyth::env::test::default_accounts::<Environment>()
         }
 
         fn build_contract() -> Multisig {
             // Set the contract's address as `WALLET`.
             let callee: AccountId = AccountId::from(WALLET);
-            ink::env::test::set_callee::<ink::env::DefaultEnvironment>(callee);
+            sheyth::env::test::set_callee::<sheyth::env::DefaultEnvironment>(callee);
 
             let accounts = default_accounts();
             let owners = vec![accounts.alice, accounts.bob, accounts.eve];
@@ -793,7 +793,7 @@ mod multisig {
             contract
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn construction_works() {
             let accounts = default_accounts();
             let owners = [accounts.alice, accounts.bob, accounts.eve];
@@ -811,27 +811,27 @@ mod multisig {
             assert_eq!(contract.transaction_list.transactions.len(), 0);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn empty_owner_construction_fails() {
             Multisig::new(0, vec![]);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn zero_requirement_construction_fails() {
             let accounts = default_accounts();
             Multisig::new(0, vec![accounts.alice, accounts.bob]);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn too_large_requirement_construction_fails() {
             let accounts = default_accounts();
             Multisig::new(3, vec![accounts.alice, accounts.bob]);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn add_owner_works() {
             let accounts = default_accounts();
             let mut contract = build_contract();
@@ -843,7 +843,7 @@ mod multisig {
             assert_eq!(test::recorded_events().count(), 1);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn add_existing_owner_fails() {
             let accounts = default_accounts();
@@ -852,7 +852,7 @@ mod multisig {
             contract.add_owner(accounts.bob);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn add_owner_permission_denied() {
             let accounts = default_accounts();
@@ -861,7 +861,7 @@ mod multisig {
             contract.add_owner(accounts.frank);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn remove_owner_works() {
             let accounts = default_accounts();
             let mut contract = build_contract();
@@ -873,7 +873,7 @@ mod multisig {
             assert_eq!(test::recorded_events().count(), 1);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn remove_owner_nonexisting_fails() {
             let accounts = default_accounts();
@@ -882,7 +882,7 @@ mod multisig {
             contract.remove_owner(accounts.django);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn remove_owner_permission_denied() {
             let accounts = default_accounts();
@@ -891,7 +891,7 @@ mod multisig {
             contract.remove_owner(accounts.alice);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn replace_owner_works() {
             let accounts = default_accounts();
             let mut contract = build_contract();
@@ -904,7 +904,7 @@ mod multisig {
             assert_eq!(test::recorded_events().count(), 2);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn replace_owner_existing_fails() {
             let accounts = default_accounts();
@@ -913,7 +913,7 @@ mod multisig {
             contract.replace_owner(accounts.alice, accounts.bob);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn replace_owner_nonexisting_fails() {
             let accounts = default_accounts();
@@ -922,7 +922,7 @@ mod multisig {
             contract.replace_owner(accounts.django, accounts.frank);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn replace_owner_permission_denied() {
             let accounts = default_accounts();
@@ -931,7 +931,7 @@ mod multisig {
             contract.replace_owner(accounts.alice, accounts.django);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn change_requirement_works() {
             let mut contract = build_contract();
             assert_eq!(contract.requirement, 2);
@@ -941,7 +941,7 @@ mod multisig {
             assert_eq!(test::recorded_events().count(), 1);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn change_requirement_too_high() {
             let mut contract = build_contract();
@@ -949,7 +949,7 @@ mod multisig {
             contract.change_requirement(4);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn change_requirement_zero_fails() {
             let mut contract = build_contract();
@@ -957,12 +957,12 @@ mod multisig {
             contract.change_requirement(0);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn submit_transaction_works() {
             submit_transaction();
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn submit_transaction_no_owner_fails() {
             let mut contract = build_contract();
@@ -970,7 +970,7 @@ mod multisig {
             contract.submit_transaction(Transaction::change_requirement(1));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn submit_transaction_wallet_fails() {
             let mut contract = build_contract();
@@ -978,7 +978,7 @@ mod multisig {
             contract.submit_transaction(Transaction::change_requirement(1));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn cancel_transaction_works() {
             let mut contract = submit_transaction();
             set_from_wallet();
@@ -987,7 +987,7 @@ mod multisig {
             assert_eq!(test::recorded_events().count(), 3);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn cancel_transaction_nonexisting() {
             let mut contract = submit_transaction();
             set_from_wallet();
@@ -996,14 +996,14 @@ mod multisig {
             assert_eq!(test::recorded_events().count(), 2);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn cancel_transaction_no_permission() {
             let mut contract = submit_transaction();
             contract.cancel_transaction(0);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn confirm_transaction_works() {
             let mut contract = submit_transaction();
             let accounts = default_accounts();
@@ -1014,7 +1014,7 @@ mod multisig {
             assert_eq!(contract.confirmation_count.get(0).unwrap(), 2);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn revoke_confirmations() {
             // given
             let mut contract = submit_transaction();
@@ -1035,7 +1035,7 @@ mod multisig {
             assert_eq!(contract.confirmation_count.get(0).unwrap(), 1);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn confirm_transaction_already_confirmed() {
             let mut contract = submit_transaction();
             let accounts = default_accounts();
@@ -1046,7 +1046,7 @@ mod multisig {
             assert_eq!(contract.confirmation_count.get(0).unwrap(), 1);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn confirm_transaction_no_owner_fail() {
             let mut contract = submit_transaction();
@@ -1054,7 +1054,7 @@ mod multisig {
             contract.confirm_transaction(0);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn revoke_transaction_works() {
             let mut contract = submit_transaction();
             let accounts = default_accounts();
@@ -1065,7 +1065,7 @@ mod multisig {
             assert_eq!(contract.confirmation_count.get(0).unwrap(), 0);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn revoke_transaction_no_confirmer() {
             let mut contract = submit_transaction();
             let accounts = default_accounts();
@@ -1076,7 +1076,7 @@ mod multisig {
             assert_eq!(contract.confirmation_count.get(0).unwrap(), 1);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn revoke_transaction_no_owner_fail() {
             let mut contract = submit_transaction();
@@ -1085,7 +1085,7 @@ mod multisig {
             contract.revoke_confirmation(0);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn execute_transaction_works() {
             // Execution of calls is currently unsupported in off-chain test.
             // Calling `execute_transaction` panics in any case.

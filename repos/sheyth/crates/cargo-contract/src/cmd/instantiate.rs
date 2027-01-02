@@ -73,7 +73,7 @@ use contract_extrinsics::{
     InstantiateExecResult,
     TokenMetadata,
 };
-use ink_env::Environment;
+use sheyth_env::Environment;
 use serde::Serialize;
 use sp_core::Bytes;
 use std::{

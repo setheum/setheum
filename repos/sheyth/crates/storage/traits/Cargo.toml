@@ -1,5 +1,5 @@
 [package]
-name = "ink_storage_traits"
+name = "sheyth_storage_traits"
 version.workspace = true
 authors.workspace = true
 edition.workspace = true
@@ -9,15 +9,15 @@ readme = "../README.md"
 repository.workspace = true
 documentation = "https://docs.rs/ink_storage_traits"
 homepage.workspace = true
-description = "[ink!] defines traits for using ink storage."
+description = "[sheyth!] defines traits for using ink storage."
 keywords.workspace = true
 categories.workspace = true
 include = ["Cargo.toml", "src/**/*.rs", "README.md", "LICENSE"]
 
 [dependencies]
-ink_metadata = { workspace = true, features = ["derive"], optional = true }
-ink_primitives = { workspace = true }
-ink_prelude = { workspace = true }
+sheyth_metadata = { workspace = true, features = ["derive"], optional = true }
+sheyth_primitives = { workspace = true }
+sheyth_prelude = { workspace = true }
 scale = { workspace = true }
 scale-info = { workspace = true, features = ["derive"], optional = true }
 
@@ -27,9 +27,9 @@ paste = { workspace = true }
 [features]
 default = [ "std" ]
 std = [
-	"ink_metadata/std",
-	"ink_prelude/std",
-	"ink_primitives/std",
+	"sheyth_metadata/std",
+	"sheyth_prelude/std",
+	"sheyth_primitives/std",
 	"scale-info/std",
 	"scale/std",
 ]

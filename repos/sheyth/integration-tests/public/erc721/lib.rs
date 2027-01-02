@@ -37,14 +37,14 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod erc721 {
-    use ink::storage::Mapping;
+    use sheyth::storage::Mapping;
 
     /// A token ID.
     pub type TokenId = u32;
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct Erc721 {
         /// Mapping from token to owner.
@@ -58,7 +58,7 @@ mod erc721 {
     }
 
     #[derive(Debug, PartialEq, Eq, Copy, Clone)]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum Error {
         NotOwner,
         NotApproved,
@@ -70,41 +70,41 @@ mod erc721 {
     }
 
     /// Event emitted when a token transfer occurs.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Transfer {
-        #[ink(topic)]
+        #[sheyth(topic)]
         from: Option<AccountId>,
-        #[ink(topic)]
+        #[sheyth(topic)]
         to: Option<AccountId>,
-        #[ink(topic)]
+        #[sheyth(topic)]
         id: TokenId,
     }
 
     /// Event emitted when a token approve occurs.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Approval {
-        #[ink(topic)]
+        #[sheyth(topic)]
         from: AccountId,
-        #[ink(topic)]
+        #[sheyth(topic)]
         to: AccountId,
-        #[ink(topic)]
+        #[sheyth(topic)]
         id: TokenId,
     }
 
     /// Event emitted when an operator is enabled or disabled for an owner.
     /// The operator can manage all NFTs of the owner.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct ApprovalForAll {
-        #[ink(topic)]
+        #[sheyth(topic)]
         owner: AccountId,
-        #[ink(topic)]
+        #[sheyth(topic)]
         operator: AccountId,
         approved: bool,
     }
 
     impl Erc721 {
         /// Creates a new ERC-721 token contract.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Default::default()
         }
@@ -112,31 +112,31 @@ mod erc721 {
         /// Returns the balance of the owner.
         ///
         /// This represents the amount of unique tokens the owner has.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn balance_of(&self, owner: AccountId) -> u32 {
             self.balance_of_or_zero(&owner)
         }
 
         /// Returns the owner of the token.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn owner_of(&self, id: TokenId) -> Option<AccountId> {
             self.token_owner.get(id)
         }
 
         /// Returns the approved account ID for this token if any.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_approved(&self, id: TokenId) -> Option<AccountId> {
             self.token_approvals.get(id)
         }
 
         /// Returns `true` if the operator is approved by the owner.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn is_approved_for_all(&self, owner: AccountId, operator: AccountId) -> bool {
             self.approved_for_all(owner, operator)
         }
 
         /// Approves or disapproves the operator for all tokens of the caller.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn set_approval_for_all(
             &mut self,
             to: AccountId,
@@ -147,14 +147,14 @@ mod erc721 {
         }
 
         /// Approves the account to transfer the specified token on behalf of the caller.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn approve(&mut self, to: AccountId, id: TokenId) -> Result<(), Error> {
             self.approve_for(&to, id)?;
             Ok(())
         }
 
         /// Transfers the token from the caller to the given destination.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn transfer(
             &mut self,
             destination: AccountId,
@@ -166,7 +166,7 @@ mod erc721 {
         }
 
         /// Transfer approved or owned token.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn transfer_from(
             &mut self,
             from: AccountId,
@@ -178,7 +178,7 @@ mod erc721 {
         }
 
         /// Creates a new token.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn mint(&mut self, id: TokenId) -> Result<(), Error> {
             let caller = self.env().caller();
             self.add_token_to(&caller, id)?;
@@ -191,7 +191,7 @@ mod erc721 {
         }
 
         /// Deletes an existing token. Only the owner can burn the token.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn burn(&mut self, id: TokenId) -> Result<(), Error> {
             let caller = self.env().caller();
             let Self {
@@ -390,10 +390,10 @@ mod erc721 {
         /// Imports all the definitions from the outer scope so we can use them here.
         use super::*;
 
-        #[ink::test]
+        #[sheyth::test]
         fn mint_works() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Token 1 does not exists.
@@ -406,16 +406,16 @@ mod erc721 {
             assert_eq!(erc721.balance_of(accounts.alice), 1);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn mint_existing_should_fail() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Create token Id 1.
             assert_eq!(erc721.mint(1), Ok(()));
             // The first Transfer event takes place
-            assert_eq!(1, ink::env::test::recorded_events().count());
+            assert_eq!(1, sheyth::env::test::recorded_events().count());
             // Alice owns 1 token.
             assert_eq!(erc721.balance_of(accounts.alice), 1);
             // Alice owns token Id 1.
@@ -425,10 +425,10 @@ mod erc721 {
             assert_eq!(erc721.mint(1), Err(Error::TokenExists));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn transfer_works() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Create token Id 1 for Alice
@@ -438,19 +438,19 @@ mod erc721 {
             // Bob does not owns any token
             assert_eq!(erc721.balance_of(accounts.bob), 0);
             // The first Transfer event takes place
-            assert_eq!(1, ink::env::test::recorded_events().count());
+            assert_eq!(1, sheyth::env::test::recorded_events().count());
             // Alice transfers token 1 to Bob
             assert_eq!(erc721.transfer(accounts.bob, 1), Ok(()));
             // The second Transfer event takes place
-            assert_eq!(2, ink::env::test::recorded_events().count());
+            assert_eq!(2, sheyth::env::test::recorded_events().count());
             // Bob owns token 1
             assert_eq!(erc721.balance_of(accounts.bob), 1);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn invalid_transfer_should_fail() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Transfer token fails if it does not exists.
@@ -469,10 +469,10 @@ mod erc721 {
             assert_eq!(erc721.transfer(accounts.eve, 2), Err(Error::NotApproved));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn approved_transfer_works() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Create token Id 1.
@@ -498,10 +498,10 @@ mod erc721 {
             assert_eq!(erc721.balance_of(accounts.eve), 1);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn approved_for_all_works() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Create token Id 1.
@@ -541,20 +541,20 @@ mod erc721 {
             assert!(!erc721.is_approved_for_all(accounts.alice, accounts.bob));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn approve_nonexistent_token_should_fail() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Approve transfer of nonexistent token id 1
             assert_eq!(erc721.approve(accounts.bob, 1), Err(Error::TokenNotFound));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn not_approved_transfer_should_fail() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Create token Id 1.
@@ -580,10 +580,10 @@ mod erc721 {
             assert_eq!(erc721.balance_of(accounts.eve), 0);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn burn_works() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Create token Id 1 for Alice
@@ -600,7 +600,7 @@ mod erc721 {
             assert_eq!(erc721.owner_of(1), None);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn burn_fails_token_not_found() {
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
@@ -608,10 +608,10 @@ mod erc721 {
             assert_eq!(erc721.burn(1), Err(Error::TokenNotFound));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn burn_fails_not_owner() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Create token Id 1 for Alice
@@ -621,10 +621,10 @@ mod erc721 {
             assert_eq!(erc721.burn(1), Err(Error::NotOwner));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn burn_clears_approval() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Create token Id 1 for Alice
@@ -646,10 +646,10 @@ mod erc721 {
             );
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn transfer_from_fails_not_owner() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Create token Id 1 for Alice
@@ -669,10 +669,10 @@ mod erc721 {
             );
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn transfer_fails_not_owner() {
             let accounts =
-                ink::env::test::default_accounts::<ink::env::DefaultEnvironment>();
+                sheyth::env::test::default_accounts::<sheyth::env::DefaultEnvironment>();
             // Create a new contract instance.
             let mut erc721 = Erc721::new();
             // Create token Id 1 for Alice
@@ -686,7 +686,7 @@ mod erc721 {
         }
 
         fn set_caller(sender: AccountId) {
-            ink::env::test::set_caller::<ink::env::DefaultEnvironment>(sender);
+            sheyth::env::test::set_caller::<sheyth::env::DefaultEnvironment>(sender);
         }
     }
 }

@@ -178,7 +178,7 @@ impl InnerAlloc {
                 None
             }
         } else {
-            core::compile_error!("ink! only supports wasm32 and riscv32");
+            core::compile_error!("sheyth! only supports wasm32 and riscv32");
         }
     }
 
@@ -371,7 +371,7 @@ mod tests {
     }
 }
 
-#[cfg(all(test, feature = "ink-fuzz-tests"))]
+#[cfg(all(test, feature = "sheyth-fuzz-tests"))]
 mod fuzz_tests {
     use super::*;
     use quickcheck::{

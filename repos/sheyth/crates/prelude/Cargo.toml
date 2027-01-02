@@ -1,5 +1,5 @@
 [package]
-name = "ink_prelude"
+name = "sheyth_prelude"
 version.workspace = true
 authors = ["Use Ink <ink@use.ink>"]
 edition.workspace = true
@@ -9,7 +9,7 @@ readme = "README.md"
 repository.workspace = true
 documentation = "https://docs.rs/ink_prelude/"
 homepage.workspace = true
-description = "[ink!] Common API for no_std and std to access alloc crate types."
+description = "[sheyth!] Common API for no_std and std to access alloc crate types."
 keywords.workspace = true
 categories.workspace = true
 include = ["/Cargo.toml", "src/**/*.rs", "/README.md", "/LICENSE"]

@@ -79,7 +79,7 @@ pub struct BuildCommand {
     /// Build offline
     #[clap(long = "offline")]
     build_offline: bool,
-    /// Performs extra linting checks for ink! specific issues during the build process.
+    /// Performs extra linting checks for sheyth! specific issues during the build process.
     ///
     /// Basic clippy lints are deemed important and run anyways.
     #[clap(long)]

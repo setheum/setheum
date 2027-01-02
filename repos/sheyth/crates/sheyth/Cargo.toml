@@ -1,0 +1,61 @@
+[package]
+name = "sheyth"
+version.workspace = true
+authors = ["Use Ink <ink@use.ink>"]
+edition.workspace = true
+rust-version = "1.63"
+
+license = "Apache-2.0 OR MIT"
+readme = "README.md"
+repository.workspace = true
+documentation = "https://docs.rs/ink"
+homepage.workspace = true
+description = "[sheyth!] Rust based eDSL for writing smart contracts for Substrate"
+keywords.workspace = true
+categories.workspace = true
+include = ["Cargo.toml", "src/**/*.rs", "README.md", "LICENSE"]
+
+[dependencies]
+sheyth_env = { workspace = true }
+sheyth_storage = { workspace = true }
+sheyth_primitives = { workspace = true }
+sheyth_metadata = { workspace = true, optional = true }
+sheyth_prelude = { workspace = true }
+sheyth_macro = { workspace = true }
+sheyth-vm-uapi = { workspace = true }
+sheyth-vm-derive = { workspace = true }
+scale = { workspace = true }
+scale-info = { workspace = true, default-features = false, features = ["derive"], optional = true }
+derive_more = { workspace = true, features = ["from"] }
+xcm = { workspace = true}
+
+[dev-dependencies]
+sheyth_ir = { workspace = true, default-features = true }
+sheyth_metadata = { workspace = true }
+trybuild = { workspace = true, features = ["diff"] }
+
+
+[features]
+default = [ "std" ]
+std = [
+	"sheyth_env/std",
+	"sheyth_macro/std",
+	"sheyth_metadata/std",
+	"sheyth_prelude/std",
+	"sheyth_primitives/std",
+	"sheyth_storage/std",
+	"scale-info/std",
+	"scale/std",
+	"xcm/std",
+	"derive_more/std"
+]
+# Enable contract debug messages via `debug_print!` and `debug_println!`.
+sheyth-debug = [ "sheyth_env/sheyth-debug" ]
+
+show-codegen-docs = []
+
+# Disable the sheyth! provided global memory allocator.
+no-allocator = [ "sheyth_env/no-allocator" ]
+
+# Disable the sheyth! provided panic handler.
+no-panic-handler = ["sheyth_env/no-panic-handler"]

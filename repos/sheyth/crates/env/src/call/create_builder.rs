@@ -78,7 +78,7 @@ where
     fn from_account_id(account_id: <T as Environment>::AccountId) -> Self;
 }
 
-/// Represents any type that can be returned from an `ink!` constructor. The following
+/// Represents any type that can be returned from an `sheyth!` constructor. The following
 /// contract implements the four different return type signatures implementing this trait:
 ///
 /// - `Self`
@@ -87,39 +87,39 @@ where
 /// - `Result<Contract, Error>`
 ///
 /// ```rust
-/// #[ink::contract]
+/// #[sheyth::contract]
 /// mod contract {
-///     #[ink(storage)]
+///     #[sheyth(storage)]
 ///     pub struct Contract {}
 ///
 ///     #[derive(Debug, PartialEq, Eq)]
-///     #[ink::scale_derive(Encode, Decode, TypeInfo)]
+///     #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
 ///     pub enum Error {
 ///         Foo,
 ///     }
 ///
 ///     impl Contract {
-///         #[ink(constructor)]
+///         #[sheyth(constructor)]
 ///         pub fn new_self() -> Self {
 ///             Self {}
 ///         }
 ///
-///         #[ink(constructor)]
+///         #[sheyth(constructor)]
 ///         pub fn new_storage_name() -> Contract {
 ///             Contract {}
 ///         }
 ///
-///         #[ink(constructor)]
+///         #[sheyth(constructor)]
 ///         pub fn new_result_self() -> Result<Self, Error> {
 ///             Ok(Self {})
 ///         }
 ///
-///         #[ink(constructor)]
+///         #[sheyth(constructor)]
 ///         pub fn new_result_storage_name() -> Result<Contract, Error> {
 ///             Ok(Contract {})
 ///         }
 ///
-///         #[ink(message)]
+///         #[sheyth(message)]
 ///         pub fn message(&self) {}
 ///     }
 /// }
@@ -325,8 +325,8 @@ where
     ///
     /// # Panics
     ///
-    /// This method panics if it encounters an [`ink::env::Error`][`crate::Error`] or an
-    /// [`ink::primitives::LangError`][`ink_primitives::LangError`]. If you want to handle
+    /// This method panics if it encounters an [`sheyth::env::Error`][`crate::Error`] or an
+    /// [`sheyth::primitives::LangError`][`sheyth_primitives::LangError`]. If you want to handle
     /// those use the [`try_instantiate`][`CreateParams::try_instantiate`] method
     /// instead.
     #[inline]
@@ -344,14 +344,14 @@ where
     ///
     /// # Note
     ///
-    /// On failure this returns an outer [`ink::env::Error`][`crate::Error`] or inner
-    /// [`ink::primitives::LangError`][`ink_primitives::LangError`], both of which can be
+    /// On failure this returns an outer [`sheyth::env::Error`][`crate::Error`] or inner
+    /// [`sheyth::primitives::LangError`][`sheyth_primitives::LangError`], both of which can be
     /// handled by the caller.
     #[inline]
     pub fn try_instantiate(
         &self,
     ) -> Result<
-        ink_primitives::ConstructorResult<
+        sheyth_primitives::ConstructorResult<
             <R as ConstructorReturnType<ContractRef>>::Output,
         >,
         Error,
@@ -373,8 +373,8 @@ where
     ///
     /// # Panics
     ///
-    /// This method panics if it encounters an [`ink::env::Error`][`crate::Error`] or an
-    /// [`ink::primitives::LangError`][`ink_primitives::LangError`]. If you want to handle
+    /// This method panics if it encounters an [`sheyth::env::Error`][`crate::Error`] or an
+    /// [`sheyth::primitives::LangError`][`sheyth_primitives::LangError`]. If you want to handle
     /// those use the [`try_instantiate`][`CreateParams::try_instantiate`] method
     /// instead.
     #[inline]
@@ -392,14 +392,14 @@ where
     ///
     /// # Note
     ///
-    /// On failure this returns an outer [`ink::env::Error`][`crate::Error`] or inner
-    /// [`ink::primitives::LangError`][`ink_primitives::LangError`], both of which can be
+    /// On failure this returns an outer [`sheyth::env::Error`][`crate::Error`] or inner
+    /// [`sheyth::primitives::LangError`][`sheyth_primitives::LangError`], both of which can be
     /// handled by the caller.
     #[inline]
     pub fn try_instantiate(
         &self,
     ) -> Result<
-        ink_primitives::ConstructorResult<
+        sheyth_primitives::ConstructorResult<
             <R as ConstructorReturnType<ContractRef>>::Output,
         >,
         Error,
@@ -445,23 +445,23 @@ where
 ///   with value `true` 3. an array of 32 `u8` with value `0x10`
 ///
 /// ```should_panic
-/// # use ::ink_env::{
+/// # use ::sheyth_env::{
 /// #     Environment,
 /// #     DefaultEnvironment,
 /// #     call::{build_create, Selector, ExecutionInput, FromAccountId}
 /// # };
 /// # type Hash = <DefaultEnvironment as Environment>::Hash;
 /// #
-/// # #[ink::contract]
+/// # #[sheyth::contract]
 /// # pub mod contract {
-/// #     #[ink(storage)]
+/// #     #[sheyth(storage)]
 /// #     pub struct MyContract {}
 /// #
 /// #     impl MyContract {
-/// #         #[ink(constructor)]
+/// #         #[sheyth(constructor)]
 /// #         pub fn my_constructor() -> Self { Self {} }
 /// #
-/// #         #[ink(message)]
+/// #         #[sheyth(message)]
 /// #         pub fn message(&self) {}
 /// #     }
 /// # }
@@ -470,7 +470,7 @@ where
 ///     .code_hash(Hash::from([0x42; 32]))
 ///     .endowment(25)
 ///     .exec_input(
-///         ExecutionInput::new(Selector::new(ink::selector_bytes!("my_constructor")))
+///         ExecutionInput::new(Selector::new(sheyth::selector_bytes!("my_constructor")))
 ///             .push_arg(42)
 ///             .push_arg(true)
 ///             .push_arg(&[0x10u8; 32]),
@@ -483,29 +483,29 @@ where
 /// ## Example 2: Handles Result from Fallible Constructor
 ///
 /// ```should_panic
-/// # use ::ink_env::{
+/// # use ::sheyth_env::{
 /// #     Environment,
 /// #     DefaultEnvironment,
 /// #     call::{build_create, Selector, ExecutionInput, FromAccountId}
 /// # };
 /// # type Hash = <DefaultEnvironment as Environment>::Hash;
 /// #
-/// # #[ink::contract]
+/// # #[sheyth::contract]
 /// # pub mod contract {
 /// #     #[derive(scale::Encode, scale::Decode, Debug)]
 /// #     #[cfg_attr(feature = "std", derive(scale_info::TypeInfo))]
 /// #     pub struct ConstructorError;
 /// #
-/// #     #[ink(storage)]
+/// #     #[sheyth(storage)]
 /// #     pub struct MyContract {}
 /// #
 /// #     impl MyContract {
-/// #         #[ink(constructor)]
+/// #         #[sheyth(constructor)]
 /// #         pub fn my_constructor() -> Result<Self, ConstructorError> {
 /// #             Ok(Self {})
 /// #         }
 /// #
-/// #         #[ink(message)]
+/// #         #[sheyth(message)]
 /// #         pub fn message(&self) {}
 /// #     }
 /// # }
@@ -514,7 +514,7 @@ where
 ///     .code_hash(Hash::from([0x42; 32]))
 ///     .endowment(25)
 ///     .exec_input(
-///         ExecutionInput::new(Selector::new(ink::selector_bytes!("my_constructor")))
+///         ExecutionInput::new(Selector::new(sheyth::selector_bytes!("my_constructor")))
 ///             .push_arg(42)
 ///             .push_arg(true)
 ///             .push_arg(&[0x10u8; 32]),
@@ -914,8 +914,8 @@ where
     ///
     /// # Panics
     ///
-    /// This method panics if it encounters an [`ink::env::Error`][`crate::Error`] or an
-    /// [`ink::primitives::LangError`][`ink_primitives::LangError`]. If you want to handle
+    /// This method panics if it encounters an [`sheyth::env::Error`][`crate::Error`] or an
+    /// [`sheyth::primitives::LangError`][`sheyth_primitives::LangError`]. If you want to handle
     /// those use the [`try_instantiate`][`CreateBuilder::try_instantiate`] method
     /// instead.
     #[inline]
@@ -927,14 +927,14 @@ where
     ///
     /// # Note
     ///
-    /// On failure this returns an outer [`ink::env::Error`][`crate::Error`] or inner
-    /// [`ink::primitives::LangError`][`ink_primitives::LangError`], both of which can be
+    /// On failure this returns an outer [`sheyth::env::Error`][`crate::Error`] or inner
+    /// [`sheyth::primitives::LangError`][`sheyth_primitives::LangError`], both of which can be
     /// handled by the caller.
     #[inline]
     pub fn try_instantiate(
         self,
     ) -> Result<
-        ink_primitives::ConstructorResult<
+        sheyth_primitives::ConstructorResult<
             <RetType as ConstructorReturnType<ContractRef>>::Output,
         >,
         Error,
@@ -965,8 +965,8 @@ where
     ///
     /// # Panics
     ///
-    /// This method panics if it encounters an [`ink::env::Error`][`crate::Error`] or an
-    /// [`ink::primitives::LangError`][`ink_primitives::LangError`]. If you want to handle
+    /// This method panics if it encounters an [`sheyth::env::Error`][`crate::Error`] or an
+    /// [`sheyth::primitives::LangError`][`sheyth_primitives::LangError`]. If you want to handle
     /// those use the [`try_instantiate`][`CreateBuilder::try_instantiate`] method
     /// instead.
     #[inline]
@@ -978,14 +978,14 @@ where
     ///
     /// # Note
     ///
-    /// On failure this returns an outer [`ink::env::Error`][`crate::Error`] or inner
-    /// [`ink::primitives::LangError`][`ink_primitives::LangError`], both of which can be
+    /// On failure this returns an outer [`sheyth::env::Error`][`crate::Error`] or inner
+    /// [`sheyth::primitives::LangError`][`sheyth_primitives::LangError`], both of which can be
     /// handled by the caller.
     #[inline]
     pub fn try_instantiate(
         self,
     ) -> Result<
-        ink_primitives::ConstructorResult<
+        sheyth_primitives::ConstructorResult<
             <RetType as ConstructorReturnType<ContractRef>>::Output,
         >,
         Error,

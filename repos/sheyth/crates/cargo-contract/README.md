@@ -11,19 +11,19 @@
 [a2]: https://github.com/use-ink/cargo-contract/actions?query=workflow%3Aci+branch%3Amaster
 [d1]: https://img.shields.io/crates/v/cargo-contract.svg
 [d2]: https://crates.io/crates/cargo-contract
-[s1]: https://img.shields.io/badge/click-white.svg?logo=StackExchange&label=ink!%20Support%20on%20StackExchange&labelColor=white&color=blue
+[s1]: https://img.shields.io/badge/click-white.svg?logo=StackExchange&label=sheyth!%20Support%20on%20StackExchange&labelColor=white&color=blue
 [s2]: https://substrate.stackexchange.com/questions/tagged/ink?tab=Votes
 
 <p align="center">
 
-> <img src="https://raw.githubusercontent.com/use-ink/cargo-contract/master/.images/ink-squid.svg" alt="squink, the ink! mascot" style="vertical-align: middle" align="left" height="60" />`cargo-contract` is a CLI tool which helps you develop smart contracts for Polkadot's <a href="https://github.com/use-ink/ink">ink!</a>.<br/>ink! is a Rust [eDSL](https://wiki.haskell.org/Embedded_domain_specific_language) which allows you to write smart contracts for blockchains built on the [Substrate](https://github.com/paritytech/substrate) framework.
+> <img src="https://raw.githubusercontent.com/use-ink/cargo-contract/master/.images/sheyth-squid.svg" alt="squink, the sheyth! mascot" style="vertical-align: middle" align="left" height="60" />`cargo-contract` is a CLI tool which helps you develop smart contracts for Polkadot's <a href="https://github.com/use-ink/ink">sheyth!</a>.<br/>sheyth! is a Rust [eDSL](https://wiki.haskell.org/Embedded_domain_specific_language) which allows you to write smart contracts for blockchains built on the [Substrate](https://github.com/paritytech/substrate) framework.
 
 </p>
 
 <br/>
 
 [Guided Tutorial for Beginners](https://docs.substrate.io/tutorials/v3/ink-workshop/pt1/)&nbsp;&nbsp;•&nbsp;&nbsp;
-[ink! Documentation Portal](https://ink.substrate.io)
+[sheyth! Documentation Portal](https://ink.substrate.io)
 
 <br/>
 </div>
@@ -31,7 +31,7 @@
 More relevant links:
 
 -   Find answers to your questions by joining our [Stack Exchange][s2] community
--   [ink!](https://github.com/use-ink/ink) ‒ The main ink! repository with smart contract examples
+-   [sheyth!](https://github.com/use-ink/ink) ‒ The main sheyth! repository with smart contract examples
 -   [Contracts UI](https://contracts-ui.substrate.io/) ‒ Frontend for contract deployment and interaction
 -   [Substrate Contracts Node](https://github.com/paritytech/substrate-contracts-node) ‒ Simple Substrate blockchain which includes smart contract functionality
 
@@ -73,7 +73,7 @@ docker run --rm -it -v $(pwd):/sources paritytech/contracts-ci-linux \
   cargo contract new --target-dir /sources my_contract
 
 # Build the contract. This will create the contract file under
-# `my_contract/target/ink/my_contract.contract`.
+# `my_contract/target/sheyth/my_contract.contract`.
 docker run --rm -it -v $(pwd):/sources paritytech/contracts-ci-linux \
   cargo contract build --manifest-path=/sources/my_contract/Cargo.toml
 ```

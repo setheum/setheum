@@ -36,7 +36,7 @@
 // SOFTWARE.
 
 use if_chain::if_chain;
-use ink_linting_utils::clippy::{
+use sheyth_linting_utils::clippy::{
     diagnostics::span_lint_and_then,
     is_lint_allowed,
     match_def_path,
@@ -78,8 +78,8 @@ use rustc_session::{
 
 declare_lint! {
     /// ## What it does
-    /// Checks for ink! contracts that use the
-    /// [`#[ink(topic)]`](https://use.ink/macros-attributes/topic) annotation with primitive number
+    /// Checks for sheyth! contracts that use the
+    /// [`#[sheyth(topic)]`](https://use.ink/macros-attributes/topic) annotation with primitive number
     /// types. Topics are discrete events for which it makes sense to filter. Typical examples of
     /// fields that should be filtered are `AccountId`, `bool` or `enum` variants.
     ///
@@ -94,13 +94,13 @@ declare_lint! {
     /// // Bad
     /// // It typically makes no sense to filter `Balance`, since its value may varies from `::MAX`
     /// // to `::MIN`.
-    /// #[ink(event)]
+    /// #[sheyth(event)]
     /// pub struct Transaction {
-    ///     #[ink(topic)]
+    ///     #[sheyth(topic)]
     ///     src: Option<AccountId>,
-    ///     #[ink(topic)]
+    ///     #[sheyth(topic)]
     ///     dst: Option<AccountId>,
-    ///     #[ink(topic)]
+    ///     #[sheyth(topic)]
     ///     value: Balance,
     /// }
     /// ```
@@ -110,30 +110,30 @@ declare_lint! {
     /// ```rust
     /// // Good
     /// // Filtering transactions based on source and destination addresses.
-    /// #[ink(event)]
+    /// #[sheyth(event)]
     /// pub struct Transaction {
-    ///     #[ink(topic)]
+    ///     #[sheyth(topic)]
     ///     src: Option<AccountId>,
-    ///     #[ink(topic)]
+    ///     #[sheyth(topic)]
     ///     dst: Option<AccountId>,
     ///     value: Balance,
     /// }
     /// ```
     pub PRIMITIVE_TOPIC,
     Warn,
-    "`#[ink(topic)]` should not be used with a number primitive"
+    "`#[sheyth(topic)]` should not be used with a number primitive"
 }
 
 declare_lint_pass!(PrimitiveTopic => [PRIMITIVE_TOPIC]);
 
-/// Returns `true` if `item` is an implementation of `::ink::env::Event` for a storage
+/// Returns `true` if `item` is an implementation of `::sheyth::env::Event` for a storage
 /// struct. If that's the case, it returns the name of this struct.
-fn is_ink_event_impl<'tcx>(cx: &LateContext<'tcx>, item: &'tcx Item<'_>) -> bool {
+fn is_sheyth_event_impl<'tcx>(cx: &LateContext<'tcx>, item: &'tcx Item<'_>) -> bool {
     if let Some(trait_ref) = cx.tcx.impl_trait_ref(item.owner_id) {
         match_def_path(
             cx,
             trait_ref.skip_binder().def_id,
-            &["ink_env", "event", "Event"],
+            &["sheyth_env", "event", "Event"],
         )
     } else {
         false
@@ -147,7 +147,7 @@ fn is_topics_function(impl_item: &ImplItemRef) -> bool {
 }
 
 /// Returns `true` if `ty` is a numerical primitive type that should not be annotated with
-/// `#[ink(topic)]`
+/// `#[sheyth(topic)]`
 fn is_primitive_number_ty(ty: &Ty) -> bool {
     matches!(ty.kind(), ty::Int(_) | ty::Uint(_))
 }
@@ -164,12 +164,12 @@ fn report_field(cx: &LateContext, event_def_id: DefId, field_name: &str) {
                 cx,
                 PRIMITIVE_TOPIC,
                 field.span,
-                "using `#[ink(topic)]` for a field with a primitive number type",
+                "using `#[sheyth(topic)]` for a field with a primitive number type",
                 |diag| {
                     let snippet = snippet_opt(cx, field.span).expect("snippet must exist");
                     diag.span_suggestion(
                         field.span,
-                        "consider removing `#[ink(topic)]`".to_string(),
+                        "consider removing `#[sheyth(topic)]`".to_string(),
                         snippet,
                         Applicability::Unspecified,
                     );
@@ -197,7 +197,7 @@ impl<'tcx> LateLintPass<'tcx> for PrimitiveTopic {
     fn check_item(&mut self, cx: &LateContext<'tcx>, item: &'tcx Item<'_>) {
         if_chain! {
             if let ItemKind::Impl(topics_impl) = &item.kind;
-            if is_ink_event_impl(cx, item);
+            if is_sheyth_event_impl(cx, item);
             if let Some(event_def_id) = get_event_def_id(topics_impl);
             then {
                 topics_impl.items.iter().for_each(|impl_item| {

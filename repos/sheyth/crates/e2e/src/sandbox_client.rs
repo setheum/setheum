@@ -58,7 +58,7 @@ use crate::{
 };
 
 use frame_support::traits::fungible::Inspect;
-use ink_sandbox::{
+use sheyth_sandbox::{
     api::prelude::*,
     pallet_balances,
     pallet_contracts,
@@ -69,7 +69,7 @@ use ink_sandbox::{
 };
 use pallet_contracts::ContractResult;
 
-use ink_env::Environment;
+use sheyth_env::Environment;
 use jsonrpsee::core::async_trait;
 use pallet_contracts::{
     CodeUploadReturnValue,
@@ -192,7 +192,7 @@ where
     ) -> Result<Self::EventLog, Self::Error> {
         // Since in general, `ChainBackend::runtime_call` must be dynamic, we have to
         // perform some translation here in order to invoke strongly-typed
-        // [`ink_sandbox::Sandbox`] API.
+        // [`sheyth_sandbox::Sandbox`] API.
 
         // Get metadata of the Sandbox runtime, so that we can encode the call object.
         // Panic on error - metadata of the static im-memory runtime should always be
@@ -485,7 +485,7 @@ where
 /// Exposes preset sandbox configurations to be used in tests.
 pub mod preset {
     pub mod mock_network {
-        use ink_sandbox::{
+        use sheyth_sandbox::{
             frame_system,
             AccountIdFor,
             BlockBuilder,
@@ -497,11 +497,11 @@ pub mod preset {
         pub use pallet_contracts_mock_network::*;
         use sp_runtime::traits::Dispatchable;
 
-        /// A [`ink_sandbox::Sandbox`] that can be used to test contracts
+        /// A [`sheyth_sandbox::Sandbox`] that can be used to test contracts
         /// with a mock network of relay chain and parachains.
         ///
         /// ```no_compile
-        /// #[ink_e2e::test(backend(runtime_only(sandbox = MockNetworkSandbox)))]
+        /// #[sheyth_e2e::test(backend(runtime_only(sandbox = MockNetworkSandbox)))]
         /// async fn my_test<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
         ///   // ...
         /// }
@@ -587,11 +587,11 @@ pub mod preset {
                 })
             }
 
-            fn restore_snapshot(&mut self, snapshot: ink_sandbox::Snapshot) {
+            fn restore_snapshot(&mut self, snapshot: sheyth_sandbox::Snapshot) {
                 EXT_PARAA.with(|v| {
                     let mut v = v.borrow_mut();
 
-                    *v = ink_sandbox::TestExternalities::from_raw_snapshot(
+                    *v = sheyth_sandbox::TestExternalities::from_raw_snapshot(
                         snapshot.storage,
                         snapshot.storage_root,
                         Default::default(),

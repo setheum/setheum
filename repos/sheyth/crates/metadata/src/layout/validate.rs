@@ -40,8 +40,8 @@ use crate::layout::{
     MetadataError,
     StructLayout,
 };
-use ink_prelude::collections::HashMap;
-use ink_primitives::Key;
+use sheyth_prelude::collections::HashMap;
+use sheyth_primitives::Key;
 use scale_info::form::MetaForm;
 
 /// It validates that the storage layout doesn't have conflicting storage keys.
@@ -125,7 +125,7 @@ mod tests {
         StructLayout,
         ValidateLayout,
     };
-    use ink_primitives::Key;
+    use sheyth_primitives::Key;
     use std::collections::BTreeSet;
 
     #[test]

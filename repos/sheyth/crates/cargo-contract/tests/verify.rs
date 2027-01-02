@@ -58,30 +58,30 @@ fn compile_reference_contract() -> (Vec<u8>, Vec<u8>) {
     let contract = r#"
     #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-    #[ink::contract]
+    #[sheyth::contract]
     mod incrementer {
-        #[ink(storage)]
+        #[sheyth(storage)]
         pub struct Incrementer {
             value: i32,
         }
 
         impl Incrementer {
-            #[ink(constructor)]
+            #[sheyth(constructor)]
             pub fn new(init_value: i32) -> Self {
                 Self { value: init_value }
             }
 
-            #[ink(constructor)]
+            #[sheyth(constructor)]
             pub fn new_default() -> Self {
                 Self::new(Default::default())
             }
 
-            #[ink(message)]
+            #[sheyth(message)]
             pub fn inc(&mut self, by: i32) {
                 self.value = self.value.saturating_add(by);
             }
 
-            #[ink(message, selector = 0xCACACACA)]
+            #[sheyth(message, selector = 0xCACACACA)]
             pub fn get(&self) -> i32 {
                 self.value
             }
@@ -111,11 +111,11 @@ fn compile_reference_contract() -> (Vec<u8>, Vec<u8>) {
         .assert()
         .success();
 
-    let bundle_path = project_dir.join("target/ink/incrementer.contract");
+    let bundle_path = project_dir.join("target/sheyth/incrementer.contract");
     let bundle = std::fs::read(bundle_path)
         .expect("Failed to read the content of the contract bundle!");
 
-    let wasm_path = project_dir.join("target/ink/incrementer.wasm");
+    let wasm_path = project_dir.join("target/sheyth/incrementer.wasm");
     let wasm = std::fs::read(wasm_path)
         .expect("Failed to read the content of the contract binary!");
 
@@ -128,30 +128,30 @@ fn verify_equivalent_contracts() {
     let contract = r#"
     #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-    #[ink::contract]
+    #[sheyth::contract]
     mod incrementer {
-        #[ink(storage)]
+        #[sheyth(storage)]
         pub struct Incrementer {
             value: i32,
         }
 
         impl Incrementer {
-            #[ink(constructor)]
+            #[sheyth(constructor)]
             pub fn new(init_value: i32) -> Self {
                 Self { value: init_value }
             }
 
-            #[ink(constructor)]
+            #[sheyth(constructor)]
             pub fn new_default() -> Self {
                 Self::new(Default::default())
             }
 
-            #[ink(message)]
+            #[sheyth(message)]
             pub fn inc(&mut self, by: i32) {
                 self.value = self.value.saturating_add(by);
             }
 
-            #[ink(message, selector = 0xCACACACA)]
+            #[sheyth(message, selector = 0xCACACACA)]
             pub fn get(&self) -> i32 {
                 self.value
             }
@@ -212,30 +212,30 @@ fn verify_different_contracts() {
     let contract = r#"
     #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-    #[ink::contract]
+    #[sheyth::contract]
     mod incrementer {
-        #[ink(storage)]
+        #[sheyth(storage)]
         pub struct Incrementer {
             value: i32,
         }
 
         impl Incrementer {
-            #[ink(constructor)]
+            #[sheyth(constructor)]
             pub fn new(init_value: i32) -> Self {
                 Self { value: init_value }
             }
 
-            #[ink(constructor)]
+            #[sheyth(constructor)]
             pub fn new_default() -> Self {
                 Self::new(Default::default())
             }
 
-            #[ink(message)]
+            #[sheyth(message)]
             pub fn inc(&mut self, by: i32) {
                 self.value = self.value.saturating_add(by);
             }
 
-            #[ink(message, selector = 0xCBCBCBCB)]
+            #[sheyth(message, selector = 0xCBCBCBCB)]
             pub fn get(&self) -> i32 {
                 self.value
             }
@@ -390,18 +390,18 @@ fn create_and_compile_minimal_contract(
     let contract = r#"
     #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-    #[ink::contract]
+    #[sheyth::contract]
     mod minimal {
-        #[ink(storage)]
+        #[sheyth(storage)]
         pub struct Minimal {}
 
         impl Minimal {
-            #[ink(constructor)]
+            #[sheyth(constructor)]
             pub fn new() -> Self {
                 Self { }
             }
 
-            #[ink(message)]
+            #[sheyth(message)]
             pub fn void(&self) { }
         }
     }"#;
@@ -421,7 +421,7 @@ fn create_and_compile_minimal_contract(
         .assert()
         .success();
 
-    let bundle_path = project_dir.join("target/ink/minimal.contract");
+    let bundle_path = project_dir.join("target/sheyth/minimal.contract");
     let bundle = std::fs::read(bundle_path)
         .expect("Failed to read the content of the contract bundle!");
     let metadata_json: Map<String, Value> = serde_json::from_slice(&bundle).unwrap();

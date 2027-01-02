@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "InkProject",
-  "description": "An entire ink! project for metadata file generation purposes.",
+  "title": "SheythProject",
+  "description": "An entire sheyth! project for metadata file generation purposes.",
   "type": "object",
   "required": [
     "spec",
@@ -462,7 +462,7 @@
       }
     },
     "Layout_for_PortableForm": {
-      "description": "Represents the static storage layout of an ink! smart contract.",
+      "description": "Represents the static storage layout of an sheyth! smart contract.",
       "oneOf": [
         {
           "description": "An encoded cell.\n\nThis is the only leaf node within the layout graph. All layout nodes have this node type as their leafs.",
@@ -491,7 +491,7 @@
           "additionalProperties": false
         },
         {
-          "description": "A layout that hashes values into the entire storage key space.\n\nThis is commonly used by ink! hashmaps and similar data structures.",
+          "description": "A layout that hashes values into the entire storage key space.\n\nThis is commonly used by sheyth! hashmaps and similar data structures.",
           "type": "object",
           "required": [
             "hash"
@@ -620,7 +620,7 @@
           }
         },
         "label": {
-          "description": "The label of the message.\n\nIn case of trait provided messages and constructors the prefix by convention in ink! is the label of the trait.",
+          "description": "The label of the message.\n\nIn case of trait provided messages and constructors the prefix by convention in sheyth! is the label of the trait.",
           "type": "string"
         },
         "mutates": {
@@ -653,7 +653,7 @@
       }
     },
     "MetadataVersion": {
-      "description": "The metadata version of the generated ink! contract.\n\nThe serialized metadata format (which this represents) is different from the version of this crate or the contract for Rust semantic versioning purposes.\n\n# Note\n\nVersions other than the `Default` are considered deprecated. If you want to deserialize legacy metadata versions you will need to use an old version of this crate.",
+      "description": "The metadata version of the generated sheyth! contract.\n\nThe serialized metadata format (which this represents) is different from the version of this crate or the contract for Rust semantic versioning purposes.\n\n# Note\n\nVersions other than the `Default` are considered deprecated. If you want to deserialize legacy metadata versions you will need to use an old version of this crate.",
       "type": "string",
       "enum": [
         "4"

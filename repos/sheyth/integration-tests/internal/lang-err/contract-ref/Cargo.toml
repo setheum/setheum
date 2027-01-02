@@ -10,18 +10,18 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std", "integration_flipper/std",]
-ink-as-dependency = []
+std = [ "sheyth/std", "integration_flipper/std",]
+sheyth-as-dependency = []
 e2e-tests = []
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false
 
 [dependencies.integration_flipper]
 path = "../integration-flipper"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]
 
-[dev-dependencies.ink_e2e]
+[dev-dependencies.sheyth_e2e]
 workspace = true

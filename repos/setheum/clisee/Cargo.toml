@@ -35,7 +35,7 @@ workspace = true
 [dependencies.hex]
 workspace = true
 
-[dependencies.ink_metadata]
+[dependencies.sheyth_metadata]
 workspace = true
 features = [ "derive",]
 

@@ -1,6 +1,6 @@
 # contract-build
 
-A crate for building [`ink!`](https://github.com/use-ink/ink) smart contracts. Used by
+A crate for building [`sheyth!`](https://github.com/use-ink/ink) smart contracts. Used by
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue?logo=apache&style=flat-square)](./LICENSE) [![License: MIT](https://img.shields.io/badge/License-MIT-green?logo=mit&style=flat-square)](./LICENSE)
 
 [`cargo-contract`](https://github.com/use-ink/cargo-contract).

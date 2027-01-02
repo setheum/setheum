@@ -47,7 +47,7 @@ use crate::{
 };
 
 use anyhow::Result;
-use ink_env::Environment;
+use sheyth_env::Environment;
 use subxt::{
     backend::{
         legacy::LegacyRpcMethods,

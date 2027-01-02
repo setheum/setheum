@@ -35,7 +35,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use ink_env::{
+use sheyth_env::{
     call::{
         utils::{
             ReturnType,
@@ -59,7 +59,7 @@ pub type CreateBuilderPartial<E, ContractRef, Args, R> = CreateBuilder<
     Set<LimitParamsV2<E>>,
     Unset<<E as Environment>::Balance>,
     Set<ExecutionInput<Args>>,
-    Unset<ink_env::call::state::Salt>,
+    Unset<sheyth_env::call::state::Salt>,
     Set<ReturnType<R>>,
 >;
 
@@ -73,7 +73,7 @@ where
     // set all the other properties to default values, we only require the `exec_input`.
     builder
         .endowment(0u32.into())
-        .code_hash(ink_primitives::Clear::CLEAR_HASH)
+        .code_hash(sheyth_primitives::Clear::CLEAR_HASH)
         .salt_bytes(Vec::new())
         .params()
         .exec_input()

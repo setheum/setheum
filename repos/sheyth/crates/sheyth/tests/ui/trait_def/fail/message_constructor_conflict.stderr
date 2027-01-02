@@ -1,0 +1,5 @@
+error: encountered conflicting sheyth! attribute argument
+ --> tests/ui/trait_def/fail/message_constructor_conflict.rs:3:20
+  |
+3 |     #[sheyth(message, constructor)]
+  |                    ^^^^^^^^^^^

@@ -1,13 +1,13 @@
 [package]
-name = "ink_e2e_macro"
+name = "sheyth_e2e_macro"
 license = "Apache-2.0 OR MIT"
 readme = "../README.md"
 documentation = "https://docs.rs/ink_macro/"
-description = "[ink!] Macro for generating end-to-end tests"
+description = "[sheyth!] Macro for generating end-to-end tests"
 include = [ "Cargo.toml", "src/**/*.rs", "README.md", "LICENSE",]
 
 [lib]
-name = "ink_e2e_macro"
+name = "sheyth_e2e_macro"
 proc-macro = true
 
 [dev-dependencies]
@@ -41,7 +41,7 @@ workspace = true
 [dependencies.darling]
 workspace = true
 
-[dependencies.ink_ir]
+[dependencies.sheyth_ir]
 workspace = true
 default-features = true
 
@@ -66,9 +66,9 @@ workspace = true
 [dependencies.quote]
 workspace = true
 
-[dev-dependencies.ink]
+[dev-dependencies.sheyth]
 workspace = true
 
-[dev-dependencies.ink_e2e]
+[dev-dependencies.sheyth_e2e]
 workspace = true
 features = [ "sandbox",]

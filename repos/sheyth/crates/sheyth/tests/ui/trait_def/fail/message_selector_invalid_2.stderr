@@ -1,0 +1,5 @@
+error: encountered #[sheyth(selector)] that is missing its u32 parameter. Did you mean #[sheyth(selector = value: u32)] ?
+ --> tests/ui/trait_def/fail/message_selector_invalid_2.rs:3:20
+  |
+3 |     #[sheyth(message, selector)]
+  |                    ^^^^^^^^

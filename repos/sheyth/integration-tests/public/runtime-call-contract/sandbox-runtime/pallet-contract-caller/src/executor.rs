@@ -40,7 +40,7 @@ use crate::{
     BalanceOf,
 };
 use frame_support::pallet_prelude::Weight;
-use ink::env::{
+use sheyth::env::{
     call::{
         ExecutionInput,
         Executor,
@@ -67,7 +67,7 @@ where
     fn exec<Args, Output>(
         &self,
         input: &ExecutionInput<Args>,
-    ) -> Result<ink::MessageResult<Output>, Self::Error>
+    ) -> Result<sheyth::MessageResult<Output>, Self::Error>
     where
         Args: codec::Encode,
         Output: codec::Decode,

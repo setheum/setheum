@@ -37,7 +37,7 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-use ink::env::{
+use sheyth::env::{
     DefaultEnvironment,
     Environment,
 };
@@ -45,7 +45,7 @@ use ink::env::{
 /// Our custom environment diverges from the `DefaultEnvironment` in the event topics
 /// limit.
 #[derive(Debug, Clone, PartialEq, Eq)]
-#[ink::scale_derive(TypeInfo)]
+#[sheyth::scale_derive(TypeInfo)]
 pub enum EnvironmentWithManyTopics {}
 
 impl Environment for EnvironmentWithManyTopics {
@@ -64,32 +64,32 @@ impl Environment for EnvironmentWithManyTopics {
     type ChainExtension = <DefaultEnvironment as Environment>::ChainExtension;
 }
 
-#[ink::contract(env = crate::EnvironmentWithManyTopics)]
+#[sheyth::contract(env = crate::EnvironmentWithManyTopics)]
 mod runtime_call {
     /// Trivial contract with a single message that emits an event with many topics.
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct Topics;
 
     /// An event that would be forbidden in the default environment, but is completely
     /// valid in our custom one.
-    #[ink(event)]
+    #[sheyth(event)]
     #[derive(Default)]
     pub struct EventWithTopics {
-        #[ink(topic)]
+        #[sheyth(topic)]
         first_topic: Balance,
-        #[ink(topic)]
+        #[sheyth(topic)]
         second_topic: Balance,
     }
 
     impl Topics {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Default::default()
         }
 
         /// Emit an event with many topics.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn trigger(&mut self) {
             self.env().emit_event(EventWithTopics::default());
         }
@@ -99,15 +99,15 @@ mod runtime_call {
     mod tests {
         use super::*;
 
-        #[ink::test]
+        #[sheyth::test]
         fn emits_event_with_many_topics() {
             let mut contract = Topics::new();
             contract.trigger();
 
-            let emitted_events = ink::env::test::recorded_events().collect::<Vec<_>>();
+            let emitted_events = sheyth::env::test::recorded_events().collect::<Vec<_>>();
             assert_eq!(emitted_events.len(), 1);
 
-            let emitted_event = <EventWithTopics as ink::scale::Decode>::decode(
+            let emitted_event = <EventWithTopics as sheyth::scale::Decode>::decode(
                 &mut &emitted_events[0].data[..],
             );
 
@@ -118,19 +118,19 @@ mod runtime_call {
     #[cfg(all(test, feature = "e2e-tests"))]
     mod e2e_tests {
         use super::*;
-        use ink_e2e::ContractsBackend;
+        use sheyth_e2e::ContractsBackend;
 
         type E2EResult<T> = Result<T, Box<dyn std::error::Error>>;
 
         #[cfg(feature = "permissive-node")]
-        #[ink_e2e::test(environment = crate::EnvironmentWithManyTopics)]
+        #[sheyth_e2e::test(environment = crate::EnvironmentWithManyTopics)]
         async fn calling_custom_environment_works<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             // given
             let mut constructor = TopicsRef::new();
             let contract = client
-                .instantiate("custom-environment", &ink_e2e::alice(), &mut constructor)
+                .instantiate("custom-environment", &sheyth_e2e::alice(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
@@ -140,7 +140,7 @@ mod runtime_call {
             let message = call_builder.trigger();
 
             let call_res = client
-                .call(&ink_e2e::alice(), &message)
+                .call(&sheyth_e2e::alice(), &message)
                 .submit()
                 .await
                 .expect("call failed");
@@ -152,7 +152,7 @@ mod runtime_call {
         }
 
         #[cfg(not(feature = "permissive-node"))]
-        #[ink_e2e::test(environment = crate::EnvironmentWithManyTopics)]
+        #[sheyth_e2e::test(environment = crate::EnvironmentWithManyTopics)]
         async fn calling_custom_environment_fails_if_incompatible_with_node<
             Client: E2EBackend,
         >(
@@ -161,7 +161,7 @@ mod runtime_call {
             // given
             let mut constructor = TopicsRef::new();
             let contract = client
-                .instantiate("custom-environment", &ink_e2e::alice(), &mut constructor)
+                .instantiate("custom-environment", &sheyth_e2e::alice(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
@@ -170,7 +170,7 @@ mod runtime_call {
             let message = call_builder.trigger();
 
             // when
-            let call_res = client.call(&ink_e2e::alice(), &message).dry_run().await;
+            let call_res = client.call(&sheyth_e2e::alice(), &message).dry_run().await;
 
             // then
             assert!(call_res.is_err());

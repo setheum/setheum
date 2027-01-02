@@ -36,7 +36,7 @@
 // SOFTWARE.
 
 use crate::call::Selector;
-use ink_prelude::{
+use sheyth_prelude::{
     vec,
     vec::Vec,
 };

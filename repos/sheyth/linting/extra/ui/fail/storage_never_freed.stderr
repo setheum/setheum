@@ -9,7 +9,7 @@ LL |         map_1: Mapping<AccountId, AccountId>,
 note: the lint level is defined here
   --> $DIR/storage_never_freed.rs:2:46
    |
-LL | #![cfg_attr(dylint_lib = "ink_linting", deny(storage_never_freed))]
+LL | #![cfg_attr(dylint_lib = "sheyth_linting", deny(storage_never_freed))]
    |                                              ^^^^^^^^^^^^^^^^^^^
 
 error: field's storage cannot be freed

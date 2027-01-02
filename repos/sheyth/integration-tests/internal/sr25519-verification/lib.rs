@@ -37,31 +37,31 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod sr25519_verification {
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct Sr25519Verification {}
 
     impl Sr25519Verification {
         /// Creates a new sr25519 verification smart contract initialized with the given
         /// value.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {}
         }
 
         /// Dummy method to satisfy constaint of more than 0 messages per contract.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn foobar(&self) {
-            ink::env::debug_println!("foobar - this method does nothing");
+            sheyth::env::debug_println!("foobar - this method does nothing");
         }
     }
 
     #[cfg(test)]
     mod tests {
 
-        #[ink::test]
+        #[sheyth::test]
         fn test_sr25519_verify_valid() {
             // "<Bytes>hello<Bytes>" as bytes
             let message: [u8; 49] = [
@@ -83,11 +83,11 @@ pub mod sr25519_verification {
                 141, 157, 242, 19, 91, 99, 62, 171, 139, 251, 23, 119, 232, 47, 173, 58,
                 143,
             ];
-            let result = ink::env::sr25519_verify(&signature, &message, &public_key);
+            let result = sheyth::env::sr25519_verify(&signature, &message, &public_key);
             assert_eq!(result, Ok(()));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn test_sr25519_verify_invalid_public_key() {
             // "<Bytes>hello<Bytes>" as bytes
             let message: [u8; 49] = [
@@ -109,14 +109,14 @@ pub mod sr25519_verification {
                 141, 157, 242, 19, 91, 99, 62, 171, 139, 251, 23, 119, 232, 47, 173, 58,
                 143,
             ];
-            let result = ink::env::sr25519_verify(&signature, &message, &public_key);
+            let result = sheyth::env::sr25519_verify(&signature, &message, &public_key);
             assert_eq!(
                 result,
-                Err(ink::env::ReturnErrorCode::Sr25519VerifyFailed.into())
+                Err(sheyth::env::ReturnErrorCode::Sr25519VerifyFailed.into())
             );
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn test_sr25519_verify_invalid_message() {
             // "<Bytes>hello<Bytes>" as bytes - off by 1 at start
             let message: [u8; 49] = [
@@ -138,14 +138,14 @@ pub mod sr25519_verification {
                 141, 157, 242, 19, 91, 99, 62, 171, 139, 251, 23, 119, 232, 47, 173, 58,
                 143,
             ];
-            let result = ink::env::sr25519_verify(&signature, &message, &public_key);
+            let result = sheyth::env::sr25519_verify(&signature, &message, &public_key);
             assert_eq!(
                 result,
-                Err(ink::env::ReturnErrorCode::Sr25519VerifyFailed.into())
+                Err(sheyth::env::ReturnErrorCode::Sr25519VerifyFailed.into())
             );
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn test_sr25519_verify_invalid_signature() {
             // "<Bytes>hello<Bytes>" as bytes
             let message: [u8; 49] = [
@@ -167,10 +167,10 @@ pub mod sr25519_verification {
                 141, 157, 242, 19, 91, 99, 62, 171, 139, 251, 23, 119, 232, 47, 173, 58,
                 143,
             ];
-            let result = ink::env::sr25519_verify(&signature, &message, &public_key);
+            let result = sheyth::env::sr25519_verify(&signature, &message, &public_key);
             assert_eq!(
                 result,
-                Err(ink::env::ReturnErrorCode::Sr25519VerifyFailed.into())
+                Err(sheyth::env::ReturnErrorCode::Sr25519VerifyFailed.into())
             );
         }
     }

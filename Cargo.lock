@@ -1691,8 +1691,6 @@ dependencies = [
  "contract-transcode",
  "current_platform",
  "hex",
- "ink_env",
- "ink_metadata",
  "jsonschema",
  "predicates",
  "primitive-types 0.13.1",
@@ -1701,6 +1699,8 @@ dependencies = [
  "semver 1.0.27",
  "serde",
  "serde_json",
+ "sheyth_env",
+ "sheyth_metadata",
  "sp-core 37.0.0",
  "sp-weights 32.0.0",
  "substrate-build-script-utils",
@@ -1984,7 +1984,6 @@ dependencies = [
  "dialoguer",
  "env_logger 0.10.2",
  "hex",
- "ink_metadata",
  "log",
  "pallet-staking 41.0.0",
  "parity-scale-codec",
@@ -1992,6 +1991,7 @@ dependencies = [
  "serde_json",
  "setheum-primitives",
  "setheum_client",
+ "sheyth_metadata",
  "sp-core 37.0.0",
  "tokio",
 ]
@@ -2265,9 +2265,6 @@ dependencies = [
  "derivative",
  "futures 0.3.32",
  "hex",
- "ink",
- "ink_env",
- "ink_metadata",
  "itertools 0.12.1",
  "parity-scale-codec",
  "predicates",
@@ -2276,7 +2273,10 @@ dependencies = [
  "scale-info",
  "serde",
  "serde_json",
+ "sheyth",
  "sheyth-vm-uapi",
+ "sheyth_env",
+ "sheyth_metadata",
  "sp-core 37.0.0",
  "sp-runtime 42.0.0",
  "sp-weights 32.0.0",
@@ -2314,9 +2314,6 @@ dependencies = [
  "escape8259",
  "hex",
  "indexmap 2.13.0",
- "ink",
- "ink_env",
- "ink_metadata",
  "itertools 0.12.1",
  "nom",
  "nom-supreme",
@@ -2325,6 +2322,9 @@ dependencies = [
  "scale-info",
  "serde",
  "serde_json",
+ "sheyth",
+ "sheyth_env",
+ "sheyth_metadata",
  "sp-core 37.0.0",
  "sp-keyring",
  "strsim 0.11.1",
@@ -6128,276 +6128,6 @@ name = "indexmap-nostd"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8e04e2fd2b8188ea827b32ef11de88377086d690286ab35747ef7f9bf3ccb590"
-
-[[package]]
-name = "ink"
-version = "0.9.81+dev"
-dependencies = [
- "derive_more 1.0.0",
- "ink_env",
- "ink_ir",
- "ink_macro",
- "ink_metadata",
- "ink_prelude",
- "ink_primitives",
- "ink_storage",
- "parity-scale-codec",
- "scale-info",
- "sheyth-vm-derive",
- "sheyth-vm-uapi",
- "staging-xcm 17.0.1",
- "trybuild",
-]
-
-[[package]]
-name = "ink_allocator"
-version = "0.9.81+dev"
-dependencies = [
- "cfg-if",
- "quickcheck",
- "quickcheck_macros",
-]
-
-[[package]]
-name = "ink_codegen"
-version = "0.9.81+dev"
-dependencies = [
- "blake2 0.10.6",
- "derive_more 1.0.0",
- "either",
- "heck 0.5.0",
- "impl-serde 0.4.0",
- "ink_ir",
- "ink_primitives",
- "itertools 0.12.1",
- "parity-scale-codec",
- "proc-macro2",
- "quote",
- "serde",
- "serde_json",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "ink_e2e"
-version = "0.9.81+dev"
-dependencies = [
- "cargo_metadata 0.18.1",
- "contract-build",
- "frame-support 41.0.2",
- "funty",
- "impl-serde 0.4.0",
- "ink",
- "ink_e2e_macro",
- "ink_env",
- "ink_primitives",
- "ink_sandbox",
- "jsonrpsee 0.24.10",
- "pallet-contracts 41.0.0",
- "pallet-contracts-mock-network",
- "parity-scale-codec",
- "regex",
- "scale-info",
- "serde",
- "serde_json",
- "sp-core 37.0.0",
- "sp-keyring",
- "sp-runtime 42.0.0",
- "sp-weights 32.0.0",
- "subxt 0.35.3",
- "subxt-metadata 0.35.3",
- "subxt-signer 0.35.3",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
- "tracing-subscriber 0.3.23",
- "wasm-instrument",
- "which",
-]
-
-[[package]]
-name = "ink_e2e_macro"
-version = "0.9.81+dev"
-dependencies = [
- "darling 0.20.11",
- "derive_more 1.0.0",
- "ink",
- "ink_e2e",
- "ink_ir",
- "proc-macro2",
- "quote",
- "serde_json",
- "syn 2.0.117",
- "temp-env",
- "tracing-subscriber 0.3.23",
-]
-
-[[package]]
-name = "ink_engine"
-version = "0.9.81+dev"
-dependencies = [
- "blake2 0.10.6",
- "derive_more 1.0.0",
- "ink_primitives",
- "parity-scale-codec",
- "secp256k1 0.28.2",
- "sha2 0.10.9",
- "sha3",
- "sheyth-vm-uapi",
-]
-
-[[package]]
-name = "ink_env"
-version = "0.9.81+dev"
-dependencies = [
- "blake2 0.10.6",
- "cfg-if",
- "const_env",
- "derive_more 1.0.0",
- "ink",
- "ink_allocator",
- "ink_engine",
- "ink_prelude",
- "ink_primitives",
- "ink_storage_traits",
- "num-traits",
- "parity-scale-codec",
- "paste",
- "rlibc",
- "scale-decode 0.11.1",
- "scale-encode 0.6.0",
- "scale-info",
- "schnorrkel",
- "secp256k1 0.28.2",
- "sha2 0.10.9",
- "sha3",
- "sheyth-vm-uapi",
- "staging-xcm 17.0.1",
- "static_assertions",
-]
-
-[[package]]
-name = "ink_ir"
-version = "0.9.81+dev"
-dependencies = [
- "blake2 0.10.6",
- "either",
- "impl-serde 0.4.0",
- "ink_prelude",
- "itertools 0.12.1",
- "proc-macro2",
- "quote",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "ink_macro"
-version = "0.9.81+dev"
-dependencies = [
- "ink",
- "ink_codegen",
- "ink_env",
- "ink_ir",
- "ink_metadata",
- "ink_prelude",
- "ink_primitives",
- "ink_storage",
- "parity-scale-codec",
- "proc-macro2",
- "quote",
- "scale-info",
- "syn 2.0.117",
- "synstructure 0.13.2",
-]
-
-[[package]]
-name = "ink_metadata"
-version = "0.9.81+dev"
-dependencies = [
- "derive_more 1.0.0",
- "impl-serde 0.4.0",
- "ink_prelude",
- "ink_primitives",
- "linkme",
- "parity-scale-codec",
- "pretty_assertions",
- "scale-info",
- "schemars 0.8.22",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "ink_prelude"
-version = "0.9.81+dev"
-dependencies = [
- "cfg-if",
-]
-
-[[package]]
-name = "ink_primitives"
-version = "0.9.81+dev"
-dependencies = [
- "derive_more 1.0.0",
- "ink_prelude",
- "parity-scale-codec",
- "scale-decode 0.11.1",
- "scale-encode 0.6.0",
- "scale-info",
- "xxhash-rust",
-]
-
-[[package]]
-name = "ink_sandbox"
-version = "5.1.1"
-dependencies = [
- "frame-metadata 16.0.0",
- "frame-support 41.0.2",
- "frame-system 41.0.2",
- "pallet-balances 42.0.0",
- "pallet-contracts 41.0.0",
- "pallet-timestamp 40.0.0",
- "parity-scale-codec",
- "paste",
- "scale-info",
- "sp-core 37.0.0",
- "sp-externalities 0.30.0",
- "sp-io 41.0.1",
- "wat",
-]
-
-[[package]]
-name = "ink_storage"
-version = "0.9.81+dev"
-dependencies = [
- "array-init",
- "cfg-if",
- "derive_more 1.0.0",
- "ink",
- "ink_env",
- "ink_metadata",
- "ink_prelude",
- "ink_primitives",
- "ink_storage_traits",
- "itertools 0.12.1",
- "parity-scale-codec",
- "quickcheck",
- "quickcheck_macros",
- "scale-info",
- "sheyth-vm-uapi",
-]
-
-[[package]]
-name = "ink_storage_traits"
-version = "0.9.81+dev"
-dependencies = [
- "ink_metadata",
- "ink_prelude",
- "ink_primitives",
- "parity-scale-codec",
- "paste",
- "scale-info",
-]
 
 [[package]]
 name = "inout"
@@ -15753,13 +15483,13 @@ dependencies = [
  "contract-transcode",
  "futures 0.3.32",
  "hex",
- "ink_metadata",
  "log",
  "pallet-contracts 41.0.0",
  "parity-scale-codec",
  "serde",
  "serde_json",
  "setheum-primitives",
+ "sheyth_metadata",
  "subxt 0.35.3",
  "thiserror 1.0.69",
  "tokio",
@@ -15858,6 +15588,26 @@ name = "shell-words"
 version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dc6fe69c597f9c37bfeeeeeb33da3530379845f10be461a66d16d03eca2ded77"
+
+[[package]]
+name = "sheyth"
+version = "0.9.81+dev"
+dependencies = [
+ "derive_more 1.0.0",
+ "parity-scale-codec",
+ "scale-info",
+ "sheyth-vm-derive",
+ "sheyth-vm-uapi",
+ "sheyth_env",
+ "sheyth_ir",
+ "sheyth_macro",
+ "sheyth_metadata",
+ "sheyth_prelude",
+ "sheyth_primitives",
+ "sheyth_storage",
+ "staging-xcm 17.0.1",
+ "trybuild",
+]
 
 [[package]]
 name = "sheyth-vm"
@@ -15963,6 +15713,255 @@ dependencies = [
  "bitflags 2.13.1",
  "parity-scale-codec",
  "scale-info",
+]
+
+[[package]]
+name = "sheyth_allocator"
+version = "0.9.81+dev"
+dependencies = [
+ "cfg-if",
+ "quickcheck",
+ "quickcheck_macros",
+]
+
+[[package]]
+name = "sheyth_codegen"
+version = "0.9.81+dev"
+dependencies = [
+ "blake2 0.10.6",
+ "derive_more 1.0.0",
+ "either",
+ "heck 0.5.0",
+ "impl-serde 0.4.0",
+ "itertools 0.12.1",
+ "parity-scale-codec",
+ "proc-macro2",
+ "quote",
+ "serde",
+ "serde_json",
+ "sheyth_ir",
+ "sheyth_primitives",
+ "syn 2.0.117",
+]
+
+[[package]]
+name = "sheyth_e2e"
+version = "0.9.81+dev"
+dependencies = [
+ "cargo_metadata 0.18.1",
+ "contract-build",
+ "frame-support 41.0.2",
+ "funty",
+ "impl-serde 0.4.0",
+ "jsonrpsee 0.24.10",
+ "pallet-contracts 41.0.0",
+ "pallet-contracts-mock-network",
+ "parity-scale-codec",
+ "regex",
+ "scale-info",
+ "serde",
+ "serde_json",
+ "sheyth",
+ "sheyth_e2e_macro",
+ "sheyth_env",
+ "sheyth_primitives",
+ "sheyth_sandbox",
+ "sp-core 37.0.0",
+ "sp-keyring",
+ "sp-runtime 42.0.0",
+ "sp-weights 32.0.0",
+ "subxt 0.35.3",
+ "subxt-metadata 0.35.3",
+ "subxt-signer 0.35.3",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+ "tracing-subscriber 0.3.23",
+ "wasm-instrument",
+ "which",
+]
+
+[[package]]
+name = "sheyth_e2e_macro"
+version = "0.9.81+dev"
+dependencies = [
+ "darling 0.20.11",
+ "derive_more 1.0.0",
+ "proc-macro2",
+ "quote",
+ "serde_json",
+ "sheyth",
+ "sheyth_e2e",
+ "sheyth_ir",
+ "syn 2.0.117",
+ "temp-env",
+ "tracing-subscriber 0.3.23",
+]
+
+[[package]]
+name = "sheyth_engine"
+version = "0.9.81+dev"
+dependencies = [
+ "blake2 0.10.6",
+ "derive_more 1.0.0",
+ "parity-scale-codec",
+ "secp256k1 0.28.2",
+ "sha2 0.10.9",
+ "sha3",
+ "sheyth-vm-uapi",
+ "sheyth_primitives",
+]
+
+[[package]]
+name = "sheyth_env"
+version = "0.9.81+dev"
+dependencies = [
+ "blake2 0.10.6",
+ "cfg-if",
+ "const_env",
+ "derive_more 1.0.0",
+ "num-traits",
+ "parity-scale-codec",
+ "paste",
+ "rlibc",
+ "scale-decode 0.11.1",
+ "scale-encode 0.6.0",
+ "scale-info",
+ "schnorrkel",
+ "secp256k1 0.28.2",
+ "sha2 0.10.9",
+ "sha3",
+ "sheyth",
+ "sheyth-vm-uapi",
+ "sheyth_allocator",
+ "sheyth_engine",
+ "sheyth_prelude",
+ "sheyth_primitives",
+ "sheyth_storage_traits",
+ "staging-xcm 17.0.1",
+ "static_assertions",
+]
+
+[[package]]
+name = "sheyth_ir"
+version = "0.9.81+dev"
+dependencies = [
+ "blake2 0.10.6",
+ "either",
+ "impl-serde 0.4.0",
+ "itertools 0.12.1",
+ "proc-macro2",
+ "quote",
+ "sheyth_prelude",
+ "syn 2.0.117",
+]
+
+[[package]]
+name = "sheyth_macro"
+version = "0.9.81+dev"
+dependencies = [
+ "parity-scale-codec",
+ "proc-macro2",
+ "quote",
+ "scale-info",
+ "sheyth",
+ "sheyth_codegen",
+ "sheyth_env",
+ "sheyth_ir",
+ "sheyth_metadata",
+ "sheyth_prelude",
+ "sheyth_primitives",
+ "sheyth_storage",
+ "syn 2.0.117",
+ "synstructure 0.13.2",
+]
+
+[[package]]
+name = "sheyth_metadata"
+version = "0.9.81+dev"
+dependencies = [
+ "derive_more 1.0.0",
+ "impl-serde 0.4.0",
+ "linkme",
+ "parity-scale-codec",
+ "pretty_assertions",
+ "scale-info",
+ "schemars 0.8.22",
+ "serde",
+ "serde_json",
+ "sheyth_prelude",
+ "sheyth_primitives",
+]
+
+[[package]]
+name = "sheyth_prelude"
+version = "0.9.81+dev"
+dependencies = [
+ "cfg-if",
+]
+
+[[package]]
+name = "sheyth_primitives"
+version = "0.9.81+dev"
+dependencies = [
+ "derive_more 1.0.0",
+ "parity-scale-codec",
+ "scale-decode 0.11.1",
+ "scale-encode 0.6.0",
+ "scale-info",
+ "sheyth_prelude",
+ "xxhash-rust",
+]
+
+[[package]]
+name = "sheyth_sandbox"
+version = "5.1.1"
+dependencies = [
+ "frame-support 41.0.2",
+ "frame-system 41.0.2",
+ "pallet-balances 42.0.0",
+ "pallet-contracts 41.0.0",
+ "pallet-timestamp 40.0.0",
+ "parity-scale-codec",
+ "paste",
+ "scale-info",
+ "sp-core 37.0.0",
+ "sp-externalities 0.30.0",
+ "sp-io 41.0.1",
+ "wat",
+]
+
+[[package]]
+name = "sheyth_storage"
+version = "0.9.81+dev"
+dependencies = [
+ "array-init",
+ "cfg-if",
+ "derive_more 1.0.0",
+ "itertools 0.12.1",
+ "parity-scale-codec",
+ "quickcheck",
+ "quickcheck_macros",
+ "scale-info",
+ "sheyth",
+ "sheyth-vm-uapi",
+ "sheyth_env",
+ "sheyth_metadata",
+ "sheyth_prelude",
+ "sheyth_primitives",
+ "sheyth_storage_traits",
+]
+
+[[package]]
+name = "sheyth_storage_traits"
+version = "0.9.81+dev"
+dependencies = [
+ "parity-scale-codec",
+ "paste",
+ "scale-info",
+ "sheyth_metadata",
+ "sheyth_prelude",
+ "sheyth_primitives",
 ]
 
 [[package]]
@@ -17938,8 +17937,8 @@ dependencies = [
  "contract-build",
  "contract-transcode",
  "crossterm 0.26.1",
- "ink_sandbox",
  "ratatui",
+ "sheyth_sandbox",
  "spinit",
  "thiserror 1.0.69",
 ]

@@ -46,15 +46,15 @@ use derive_more::From;
 use proc_macro2::TokenStream as TokenStream2;
 use quote::quote;
 
-/// Generates code for the `[ink_e2e::test]` macro.
+/// Generates code for the `[sheyth_e2e::test]` macro.
 #[derive(From)]
-pub struct InkE2ETest {
+pub struct SheythE2ETest {
     /// The test function to generate code for.
-    test: ir::InkE2ETest,
+    test: ir::SheythE2ETest,
 }
 
-impl InkE2ETest {
-    /// Generates the code for `#[ink_e2e:test]`.
+impl SheythE2ETest {
+    /// Generates the code for `#[sheyth_e2e:test]`.
     pub fn generate_code(&self) -> TokenStream2 {
         #[cfg(clippy)]
         if true {
@@ -76,10 +76,10 @@ impl InkE2ETest {
             .test
             .config
             .environment()
-            .unwrap_or_else(|| syn::parse_quote! { ::ink::env::DefaultEnvironment });
+            .unwrap_or_else(|| syn::parse_quote! { ::sheyth::env::DefaultEnvironment });
 
         let exec_build_contracts = quote! {
-            ::ink_e2e::build_root_and_contract_dependencies()
+            ::sheyth_e2e::build_root_and_contract_dependencies()
         };
 
         let client_building = match self.test.config.backend() {
@@ -96,15 +96,15 @@ impl InkE2ETest {
             #( #attrs )*
             #[test]
             #vis fn #fn_name () #ret {
-                use ::ink_e2e::log_info;
-                ::ink_e2e::LOG_PREFIX.with(|log_prefix| {
+                use ::sheyth_e2e::log_info;
+                ::sheyth_e2e::LOG_PREFIX.with(|log_prefix| {
                     let str = format!("test: {}", stringify!(#fn_name));
                     *log_prefix.borrow_mut() = String::from(str);
                 });
                 log_info("setting up e2e test");
 
-                ::ink_e2e::INIT.call_once(|| {
-                    ::ink_e2e::tracing_subscriber::fmt::init();
+                ::sheyth_e2e::INIT.call_once(|| {
+                    ::sheyth_e2e::tracing_subscriber::fmt::init();
                 });
 
                 log_info("creating new client");
@@ -119,7 +119,7 @@ impl InkE2ETest {
                 };
 
                 {
-                    return ::ink_e2e::tokio::runtime::Builder::new_current_thread()
+                    return ::sheyth_e2e::tokio::runtime::Builder::new_current_thread()
                         .enable_all()
                         .build()
                         .unwrap_or_else(|err| panic!("Failed building the Runtime: {err}"))
@@ -139,13 +139,13 @@ fn build_full_client(
         Some(url) => {
             quote! {
                 let contracts = #contracts;
-                let rpc = ::ink_e2e::RpcClient::from_url(#url)
+                let rpc = ::sheyth_e2e::RpcClient::from_url(#url)
                     .await
                     .unwrap_or_else(|err|
                         ::core::panic!("Error connecting to node at {}: {err:?}", #url)
                     );
-                let mut client = ::ink_e2e::Client::<
-                    ::ink_e2e::PolkadotConfig,
+                let mut client = ::sheyth_e2e::Client::<
+                    ::sheyth_e2e::PolkadotConfig,
                     #environment
                 >::new(rpc, contracts).await?;
             }
@@ -153,15 +153,15 @@ fn build_full_client(
         None => {
             quote! {
                 let contracts = #contracts;
-                let node_rpc = ::ink_e2e::TestNodeProcess::<::ink_e2e::PolkadotConfig>
+                let node_rpc = ::sheyth_e2e::TestNodeProcess::<::sheyth_e2e::PolkadotConfig>
                     ::build_with_env_or_default()
                     .spawn()
                     .await
                     .unwrap_or_else(|err|
                         ::core::panic!("Error spawning substrate-contracts-node: {err:?}")
                     );
-                let mut client = ::ink_e2e::Client::<
-                    ::ink_e2e::PolkadotConfig,
+                let mut client = ::sheyth_e2e::Client::<
+                    ::sheyth_e2e::PolkadotConfig,
                     #environment
                 >::new(node_rpc.rpc(), contracts).await?;
             }
@@ -173,6 +173,6 @@ fn build_full_client(
 fn build_runtime_client(contracts: TokenStream2, runtime: syn::Path) -> TokenStream2 {
     quote! {
         let contracts = #contracts;
-        let mut client = ::ink_e2e::SandboxClient::<_, _, #runtime>::new(contracts);
+        let mut client = ::sheyth_e2e::SandboxClient::<_, _, #runtime>::new(contracts);
     }
 }

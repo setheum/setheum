@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- For ink! 5.1 support: Bump `ink`, `cargo-contract`, `frame-` and `sp-` crates.
+- For sheyth! 5.1 support: Bump `ink`, `cargo-contract`, `frame-` and `sp-` crates.
 - Use Rust 1.81 as the default toolchain.
 
 ## [0.17.0]
@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Migrate `Sandbox` related code to `ink_sandbox` crate.
+- Migrate `Sandbox` related code to `sheyth_sandbox` crate.
 
 ## [0.14.0]
 

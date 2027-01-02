@@ -70,14 +70,14 @@ impl ContractBundle {
             Error::BundleLoadFailed(format!("Failed to load the contract file:\n{e:?}"))
         })?;
 
-        let ink_metadata = serde_json::from_value(serde_json::Value::Object(metadata.abi))
+        let sheyth_metadata = serde_json::from_value(serde_json::Value::Object(metadata.abi))
             .map_err(|e| {
                 Error::BundleLoadFailed(format!(
                     "Failed to parse metadata from the contract file:\n{e:?}"
                 ))
             })?;
 
-        let transcoder = Arc::new(ContractMessageTranscoder::new(ink_metadata));
+        let transcoder = Arc::new(ContractMessageTranscoder::new(sheyth_metadata));
 
         let binary = metadata
             .source
@@ -96,7 +96,7 @@ impl ContractBundle {
     pub fn local(project_dir: &str, contract_file_name: String) -> Self {
         let mut path = PathBuf::from(project_dir);
         path.push("target");
-        path.push("ink");
+        path.push("sheyth");
         path.push(contract_file_name);
         Self::load(path).expect("Loading the local bundle failed")
     }

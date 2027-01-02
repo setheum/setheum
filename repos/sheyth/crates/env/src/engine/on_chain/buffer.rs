@@ -43,7 +43,7 @@ pub struct StaticBuffer {
 impl StaticBuffer {
     /// The capacity of the static buffer.
     /// Usually set to 16 kB.
-    /// Can be modified by setting `INK_STATIC_BUFFER_SIZE` environmental variable.
+    /// Can be modified by setting `SHEYTH_STATIC_BUFFER_SIZE` environmental variable.
     const CAPACITY: usize = crate::BUFFER_SIZE;
 
     /// Creates a new static buffer.
@@ -132,7 +132,7 @@ impl<'a> scale::Output for EncodeScope<'a> {
 ///
 /// # Note
 ///
-/// This is used to efficiently chunk up ink!'s internal static 16 kB buffer
+/// This is used to efficiently chunk up sheyth!'s internal static 16 kB buffer
 /// into smaller sub buffers for processing different parts of computations.
 #[derive(Debug)]
 pub struct ScopedBuffer<'a> {
@@ -203,12 +203,12 @@ impl<'a> ScopedBuffer<'a> {
     #[inline(always)]
     pub fn take_storable_encoded<T>(&mut self, value: &T) -> &'a mut [u8]
     where
-        T: ink_storage_traits::Storable,
+        T: sheyth_storage_traits::Storable,
     {
         debug_assert_eq!(self.offset, 0);
         let buffer = core::mem::take(&mut self.buffer);
         let mut encode_scope = EncodeScope::from(buffer);
-        ink_storage_traits::Storable::encode(value, &mut encode_scope);
+        sheyth_storage_traits::Storable::encode(value, &mut encode_scope);
         let encode_len = encode_scope.len();
         let _ = core::mem::replace(&mut self.buffer, encode_scope.into_buffer());
         self.take(encode_len)

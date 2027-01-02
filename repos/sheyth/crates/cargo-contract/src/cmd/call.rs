@@ -41,7 +41,7 @@ use crate::{
 };
 
 use contract_build::util::DEFAULT_KEY_COL_WIDTH;
-use ink_env::Environment;
+use sheyth_env::Environment;
 use serde::Serialize;
 use std::{
     fmt::{

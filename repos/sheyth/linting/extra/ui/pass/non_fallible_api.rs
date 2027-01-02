@@ -37,15 +37,15 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-use ink_primitives::AccountId;
+use sheyth_primitives::AccountId;
 
 pub type TyAlias1 = AccountId;
 pub type TyAlias2 = TyAlias1;
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod non_fallible_api {
     use crate::TyAlias2;
-    use ink::{
+    use sheyth::{
         prelude::string::String,
         storage::{
             Lazy,
@@ -54,7 +54,7 @@ pub mod non_fallible_api {
         },
     };
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct NonFallibleAPI {
         map_1: Mapping<AccountId, AccountId>,
         map_2: Mapping<AccountId, [AccountId; 1]>,
@@ -66,7 +66,7 @@ pub mod non_fallible_api {
     }
 
     impl NonFallibleAPI {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {
                 map_1: Mapping::new(),
@@ -80,7 +80,7 @@ pub mod non_fallible_api {
         }
 
         // Don't generate warnings when using the fallible API
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn fallible(&mut self, a: AccountId, b: AccountId) {
             // Mapping
             let _ = self.map_1.try_insert(a, &b);
@@ -101,7 +101,7 @@ pub mod non_fallible_api {
 
         // Don't raise warnings when using non-fallible API with argument which encoded
         // size is statically known.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn non_fallible_statically_known(&mut self, a: AccountId, b: AccountId) {
             // Mapping
             let _ = self.map_1.insert(a, &b);
@@ -125,9 +125,9 @@ pub mod non_fallible_api {
         }
 
         // Check if local suppressions work
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn suppressions(&mut self, a: String) {
-            #[cfg_attr(dylint_lib = "ink_linting", allow(non_fallible_api))]
+            #[cfg_attr(dylint_lib = "sheyth_linting", allow(non_fallible_api))]
             self.lazy_3.set(&a);
         }
     }

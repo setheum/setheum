@@ -43,38 +43,38 @@
 /// - a message `flip` that flips the stored `bool` value from `true` to `false` or vice versa,
 /// - a getter message `get` that returns the current `bool` value.
 ///
-/// Additionally, we use the `debug_println` macro from the `ink_env` crate to produce some debug
+/// Additionally, we use the `debug_println` macro from the `sheyth_env` crate to produce some debug
 /// logs from the contract.
-#[ink::contract]
+#[sheyth::contract]
 mod flipper {
-    // TODO: Requires `debug_println` in `ink_env`.
-    // use ink::env::debug_println;
+    // TODO: Requires `debug_println` in `sheyth_env`.
+    // use sheyth::env::debug_println;
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Flipper {
         value: bool,
     }
 
     impl Flipper {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(init: bool) -> Self {
-            // TODO: Requires `debug_println` in `ink_env`.
+            // TODO: Requires `debug_println` in `sheyth_env`.
             // debug_println!("Initializing contract with: `{init}`");
             Self { value: init }
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn flip(&mut self) {
-            // TODO: Requires `debug_println` in `ink_env`.
+            // TODO: Requires `debug_println` in `sheyth_env`.
             // debug_println!("Previous value: `{}`", self.value);
             self.value = !self.value;
-            // TODO: Requires `debug_println` in `ink_env`.
+            // TODO: Requires `debug_println` in `sheyth_env`.
             // debug_println!("Flipped to:     `{}`", self.value);
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get(&self) -> bool {
-            // TODO: Requires `debug_println` in `ink_env`.
+            // TODO: Requires `debug_println` in `sheyth_env`.
             // debug_println!("Reading value from storage");
             self.value
         }

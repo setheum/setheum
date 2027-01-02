@@ -50,12 +50,12 @@ use toml::{
 ///
 /// # Note
 ///
-/// `ink!` dependencies are copied from the containing contract workspace to ensure the
+/// `sheyth!` dependencies are copied from the containing contract workspace to ensure the
 /// same versions are utilized.
 pub(super) fn generate_package<P: AsRef<Path>>(
     target_dir: P,
     contract_package_name: &str,
-    mut ink_crate_dependency: Table,
+    mut sheyth_crate_dependency: Table,
     contract_features: &Table,
 ) -> Result<()> {
     let dir = target_dir.as_ref();
@@ -83,13 +83,13 @@ pub(super) fn generate_package<P: AsRef<Path>>(
         .expect("contract dependency is a table specified in the template");
     contract.insert("package".into(), contract_package_name.into());
 
-    // make ink_metadata dependency use default features
-    ink_crate_dependency.remove("default-features");
-    ink_crate_dependency.remove("features");
-    ink_crate_dependency.remove("optional");
+    // make sheyth_metadata dependency use default features
+    sheyth_crate_dependency.remove("default-features");
+    sheyth_crate_dependency.remove("features");
+    sheyth_crate_dependency.remove("optional");
 
-    // add ink dependencies copied from contract manifest
-    deps.insert("ink".into(), ink_crate_dependency.into());
+    // add sheyth dependencies copied from contract manifest
+    deps.insert("sheyth".into(), sheyth_crate_dependency.into());
 
     // add features from contract
     let features = cargo_toml

@@ -36,15 +36,15 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-//! Utilities in use by ink!.
+//! Utilities in use by sheyth!.
 //!
-//! These are kept separate from ink! core utilities to allow for more dynamic inter-crate
+//! These are kept separate from sheyth! core utilities to allow for more dynamic inter-crate
 //! dependencies. The main problem is that today Cargo manages crate features on a
 //! per-crate basis instead of a per-crate-target basis thus making dependencies from
-//! `ink` (or others) to `ink_env` or `ink_storage` impossible.
+//! `ink` (or others) to `sheyth_env` or `sheyth_storage` impossible.
 //!
-//! By introducing `ink_primitives` we have a way to share utility components between
-//! `ink_env` or `ink_storage` and other parts of the framework, like `ink`.
+//! By introducing `sheyth_primitives` we have a way to share utility components between
+//! `sheyth_env` or `sheyth_storage` and other parts of the framework, like `ink`.
 
 #![doc(
     html_logo_url = "https://use.ink/img/crate-docs/logo.png",
@@ -81,8 +81,8 @@ pub enum LangError {
     CouldNotReadInput = 1u32,
 }
 
-/// The `Result` type for ink! messages.
+/// The `Result` type for sheyth! messages.
 pub type MessageResult<T> = ::core::result::Result<T, LangError>;
 
-/// The `Result` type for ink! constructors.
+/// The `Result` type for sheyth! constructors.
 pub type ConstructorResult<T> = ::core::result::Result<T, LangError>;

@@ -39,7 +39,7 @@ use core::marker::PhantomData;
 
 /// Represents a return type.
 ///
-/// Used as a marker type to define the return type of an ink! message in call builders.
+/// Used as a marker type to define the return type of an sheyth! message in call builders.
 #[derive(Debug)]
 pub struct ReturnType<T>(PhantomData<fn() -> T>);
 

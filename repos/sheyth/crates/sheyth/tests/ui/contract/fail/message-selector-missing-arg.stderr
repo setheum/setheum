@@ -1,0 +1,5 @@
+error: encountered #[sheyth(selector)] that is missing its u32 parameter. Did you mean #[sheyth(selector = value: u32)] ?
+  --> tests/ui/contract/fail/message-selector-missing-arg.rs:12:24
+   |
+12 |         #[sheyth(message, selector)]
+   |                        ^^^^^^^^

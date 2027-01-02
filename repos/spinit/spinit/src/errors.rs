@@ -73,6 +73,6 @@ pub enum LangError {
     CouldNotReadInput = 1u32,
 }
 
-/// The `Result` type for ink! messages.
+/// The `Result` type for sheyth! messages.
 pub type MessageResult<T> = Result<T, LangError>;
 

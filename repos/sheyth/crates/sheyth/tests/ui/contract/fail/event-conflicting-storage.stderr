@@ -1,0 +1,5 @@
+error: encountered conflicting sheyth! attribute argument
+ --> tests/ui/contract/fail/event-conflicting-storage.rs:7:11
+  |
+7 |     #[sheyth(storage)]
+  |           ^^^^^^^

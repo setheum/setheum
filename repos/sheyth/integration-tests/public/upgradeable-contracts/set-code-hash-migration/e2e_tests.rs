@@ -36,40 +36,40 @@
 // SOFTWARE.
 
 use super::incrementer::*;
-use ink_e2e::ContractsBackend;
+use sheyth_e2e::ContractsBackend;
 
 type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-#[ink_e2e::test]
+#[sheyth_e2e::test]
 async fn migration_works<Client: E2EBackend>(mut client: Client) -> E2EResult<()> {
     // Given
     let mut constructor = IncrementerRef::new();
     let contract = client
-        .instantiate("incrementer", &ink_e2e::alice(), &mut constructor)
+        .instantiate("incrementer", &sheyth_e2e::alice(), &mut constructor)
         .submit()
         .await
         .expect("instantiate failed");
     let mut call_builder = contract.call_builder::<Incrementer>();
 
     let get = call_builder.get();
-    let get_res = client.call(&ink_e2e::alice(), &get).dry_run().await?;
+    let get_res = client.call(&sheyth_e2e::alice(), &get).dry_run().await?;
     assert_eq!(get_res.return_value(), 0);
 
     let inc = call_builder.inc();
     let _inc_result = client
-        .call(&ink_e2e::alice(), &inc)
+        .call(&sheyth_e2e::alice(), &inc)
         .submit()
         .await
         .expect("`inc` failed");
 
     let get = call_builder.get();
-    let get_res = client.call(&ink_e2e::alice(), &get).dry_run().await?;
+    let get_res = client.call(&sheyth_e2e::alice(), &get).dry_run().await?;
     let pre_migration_value = get_res.return_value();
     assert_eq!(pre_migration_value, 1);
 
     // Upload the code for the contract to be updated to after the migration.
     let new_code_hash = client
-        .upload("updated-incrementer", &ink_e2e::alice())
+        .upload("updated-incrementer", &sheyth_e2e::alice())
         .submit()
         .await
         .expect("uploading `updated-incrementer` failed")
@@ -78,7 +78,7 @@ async fn migration_works<Client: E2EBackend>(mut client: Client) -> E2EResult<()
 
     // Upload the code for the migration contract.
     let migration_contract = client
-        .upload("migration", &ink_e2e::alice())
+        .upload("migration", &sheyth_e2e::alice())
         .submit()
         .await
         .expect("uploading `migration` failed");
@@ -89,7 +89,7 @@ async fn migration_works<Client: E2EBackend>(mut client: Client) -> E2EResult<()
     // Set the code hash to the migration contract
     let set_code = call_builder.set_code(migration_code_hash);
     let _set_code_result = client
-        .call(&ink_e2e::alice(), &set_code)
+        .call(&sheyth_e2e::alice(), &set_code)
         .submit()
         .await
         .expect("`set_code` failed");
@@ -102,7 +102,7 @@ async fn migration_works<Client: E2EBackend>(mut client: Client) -> E2EResult<()
         .migrate(NEW_INC_BY, new_code_hash);
 
     let _migration_result = client
-        .call(&ink_e2e::alice(), &migrate)
+        .call(&sheyth_e2e::alice(), &migrate)
         .submit()
         .await
         .expect("`migrate` failed");
@@ -113,13 +113,13 @@ async fn migration_works<Client: E2EBackend>(mut client: Client) -> E2EResult<()
         .inc();
 
     let _inc_result = client
-        .call(&ink_e2e::alice(), &inc)
+        .call(&sheyth_e2e::alice(), &inc)
         .submit()
         .await
         .expect("`inc` failed");
 
     let get = call_builder.get();
-    let get_res = client.call(&ink_e2e::alice(), &get).dry_run().await?;
+    let get_res = client.call(&sheyth_e2e::alice(), &get).dry_run().await?;
 
     // Remember, we updated our incrementer contract to increment by `4`.
     assert_eq!(

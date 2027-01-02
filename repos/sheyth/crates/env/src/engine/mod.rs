@@ -48,7 +48,7 @@ use crate::{
     Result as EnvResult,
 };
 use cfg_if::cfg_if;
-use ink_primitives::{
+use sheyth_primitives::{
     ConstructorResult,
     LangError,
 };
@@ -252,14 +252,14 @@ mod decode_instantiate_result_tests {
     #[test]
     fn dispatch_error_gets_decoded_correctly() {
         let return_value =
-            ConstructorResult::Err(ink_primitives::LangError::CouldNotReadInput);
+            ConstructorResult::Err(sheyth_primitives::LangError::CouldNotReadInput);
 
         let decoded_result = encode_and_decode_return_value(return_value);
 
         assert!(matches!(
             decoded_result,
             EnvResult::Ok(ConstructorResult::Err(
-                ink_primitives::LangError::CouldNotReadInput
+                sheyth_primitives::LangError::CouldNotReadInput
             ))
         ))
     }

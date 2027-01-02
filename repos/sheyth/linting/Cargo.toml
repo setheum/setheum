@@ -5,10 +5,10 @@ edition = "2021"
 license = "Apache-2.0 OR MIT"
 repository = "https://github.com/use-ink/ink"
 homepage = "https://use.ink"
-keywords = ["ink", "blockchain", "edsl", "dylint", "linting"]
+keywords = ["sheyth", "blockchain", "edsl", "dylint", "linting"]
 
 [workspace.dependencies]
-ink_linting_utils = { path = "utils" }
+sheyth_linting_utils = { path = "utils" }
 
 [workspace.metadata.dylint]
 libraries = [

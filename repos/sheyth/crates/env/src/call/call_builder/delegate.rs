@@ -163,7 +163,7 @@ where
     ///
     /// # Panics
     ///
-    /// This method panics if it encounters an [`ink::env::Error`][`crate::Error`]
+    /// This method panics if it encounters an [`sheyth::env::Error`][`crate::Error`]
     /// If you want to handle those use the [`try_invoke`][`CallBuilder::try_invoke`]
     /// method instead.
     pub fn invoke(self) {
@@ -174,9 +174,9 @@ where
     ///
     /// # Note
     ///
-    /// On failure this an [`ink::env::Error`][`crate::Error`] which can be handled by the
+    /// On failure this an [`sheyth::env::Error`][`crate::Error`] which can be handled by the
     /// caller.
-    pub fn try_invoke(self) -> Result<ink_primitives::MessageResult<()>, Error> {
+    pub fn try_invoke(self) -> Result<sheyth_primitives::MessageResult<()>, Error> {
         self.params().try_invoke()
     }
 }
@@ -193,8 +193,8 @@ where
     ///
     /// # Panics
     ///
-    /// This method panics if it encounters an [`ink::env::Error`][`crate::Error`] or an
-    /// [`ink::primitives::LangError`][`ink_primitives::LangError`]. If you want to handle
+    /// This method panics if it encounters an [`sheyth::env::Error`][`crate::Error`] or an
+    /// [`sheyth::primitives::LangError`][`sheyth_primitives::LangError`]. If you want to handle
     /// those use the [`try_invoke`][`CallBuilder::try_invoke`] method instead.
     pub fn invoke(self) -> R {
         self.params().invoke()
@@ -205,10 +205,10 @@ where
     ///
     /// # Note
     ///
-    /// On failure this returns an outer [`ink::env::Error`][`crate::Error`] or inner
-    /// [`ink::primitives::LangError`][`ink_primitives::LangError`], both of which can be
+    /// On failure this returns an outer [`sheyth::env::Error`][`crate::Error`] or inner
+    /// [`sheyth::primitives::LangError`][`sheyth_primitives::LangError`], both of which can be
     /// handled by the caller.
-    pub fn try_invoke(self) -> Result<ink_primitives::MessageResult<R>, Error> {
+    pub fn try_invoke(self) -> Result<sheyth_primitives::MessageResult<R>, Error> {
         self.params().try_invoke()
     }
 }
@@ -243,8 +243,8 @@ where
     ///
     /// # Panics
     ///
-    /// This method panics if it encounters an [`ink::env::Error`][`crate::Error`] or an
-    /// [`ink::primitives::LangError`][`ink_primitives::LangError`]. If you want to handle
+    /// This method panics if it encounters an [`sheyth::env::Error`][`crate::Error`] or an
+    /// [`sheyth::primitives::LangError`][`sheyth_primitives::LangError`]. If you want to handle
     /// those use the [`try_invoke`][`CallParams::try_invoke`] method instead.
     pub fn invoke(&self) -> R {
         crate::invoke_contract_delegate(self)
@@ -263,10 +263,10 @@ where
     ///
     /// # Note
     ///
-    /// On failure this returns an outer [`ink::env::Error`][`crate::Error`] or inner
-    /// [`ink::primitives::LangError`][`ink_primitives::LangError`], both of which can be
+    /// On failure this returns an outer [`sheyth::env::Error`][`crate::Error`] or inner
+    /// [`sheyth::primitives::LangError`][`sheyth_primitives::LangError`], both of which can be
     /// handled by the caller.
-    pub fn try_invoke(&self) -> Result<ink_primitives::MessageResult<R>, crate::Error> {
+    pub fn try_invoke(&self) -> Result<sheyth_primitives::MessageResult<R>, crate::Error> {
         crate::invoke_contract_delegate(self)
     }
 }

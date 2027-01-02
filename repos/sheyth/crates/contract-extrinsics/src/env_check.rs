@@ -40,7 +40,7 @@ use contract_build::{
     verbose_eprintln,
     Verbosity,
 };
-use ink_metadata::InkProject;
+use sheyth_metadata::SheythProject;
 use scale_info::{
     form::PortableForm,
     Field,
@@ -121,7 +121,7 @@ pub(crate) fn resolve_type_definition(
 /// in the contract's `Environment` trait.
 pub fn compare_node_env_with_contract(
     node_registry: &PortableRegistry,
-    contract_metadata: &InkProject,
+    contract_metadata: &SheythProject,
     verbosity: &Verbosity,
 ) -> Result<()> {
     let Some(env_fields) = get_node_env_fields(node_registry, verbosity)? else {
@@ -146,7 +146,7 @@ pub fn compare_node_env_with_contract(
 fn compare_type(
     type_name: &str,
     type_def: TypeDef<PortableForm>,
-    contract_metadata: &InkProject,
+    contract_metadata: &SheythProject,
     node_registry: &PortableRegistry,
 ) -> Result<bool> {
     let contract_registry = contract_metadata.registry();
@@ -184,7 +184,7 @@ fn compare_type(
 #[cfg(test)]
 mod tests {
     use contract_build::Verbosity;
-    use ink_metadata::{
+    use sheyth_metadata::{
         layout::{
             Layout,
             LayoutKey,
@@ -193,7 +193,7 @@ mod tests {
         ConstructorSpec,
         ContractSpec,
         EnvironmentSpec,
-        InkProject,
+        SheythProject,
         MessageParamSpec,
         MessageSpec,
         ReturnTypeSpec,
@@ -306,7 +306,7 @@ mod tests {
         let _ = resolve_type_definition(&portable, 15).unwrap();
     }
 
-    fn generate_contract_ink_project<A, BA, BN, H, T>() -> InkProject
+    fn generate_contract_sheyth_project<A, BA, BN, H, T>() -> SheythProject
     where
         A: TypeInfo + 'static,
         BA: TypeInfo + 'static,
@@ -392,7 +392,7 @@ mod tests {
             )
             .done();
 
-        InkProject::new(layout, contract)
+        SheythProject::new(layout, contract)
     }
 
     #[test]
@@ -402,7 +402,7 @@ mod tests {
 
         let portable: PortableRegistry = registry.into();
 
-        let ink_project = generate_contract_ink_project::<
+        let sheyth_project = generate_contract_sheyth_project::<
             AccountId,
             Balance,
             BlockNumber,
@@ -411,7 +411,7 @@ mod tests {
         >();
 
         let valid =
-            compare_node_env_with_contract(&portable, &ink_project, &Verbosity::Default);
+            compare_node_env_with_contract(&portable, &sheyth_project, &Verbosity::Default);
         assert!(valid.is_ok(), "{}", valid.err().unwrap())
     }
 
@@ -422,11 +422,11 @@ mod tests {
 
         let portable: PortableRegistry = registry.into();
 
-        let ink_project =
-            generate_contract_ink_project::<AccountId, Balance, BlockNumber, Hash, u8>();
+        let sheyth_project =
+            generate_contract_sheyth_project::<AccountId, Balance, BlockNumber, Hash, u8>();
 
         let result =
-            compare_node_env_with_contract(&portable, &ink_project, &Verbosity::Default);
+            compare_node_env_with_contract(&portable, &sheyth_project, &Verbosity::Default);
         assert_eq!(
             result.err().unwrap().to_string(),
             "Failed to validate the field: timestamp"

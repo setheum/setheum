@@ -37,9 +37,9 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod mother {
-    use ink::prelude::{
+    use sheyth::prelude::{
         format,
         string::{
             String,
@@ -48,7 +48,7 @@ mod mother {
         vec::Vec,
     };
 
-    use ink::storage::{
+    use sheyth::storage::{
         Mapping,
         StorageVec,
     };
@@ -57,14 +57,14 @@ mod mother {
     /// Vector index corresponds to sample number.
     /// Wrapping vector, just added for testing UI components.
     #[derive(Default, PartialEq, Eq, Debug, Clone)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub struct Bids(Vec<Vec<Option<(AccountId, Balance)>>>);
 
     /// Auction outline.
     #[derive(PartialEq, Eq, Debug, Clone)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum Outline {
         NoWinner,
         WinnerDetected,
@@ -75,8 +75,8 @@ mod mother {
     /// Logic inspired by
     /// [Parachain Auction](https://github.com/paritytech/polkadot/blob/master/runtime/common/src/traits.rs#L160)
     #[derive(PartialEq, Eq, Debug, Clone)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum Status {
         /// An auction has not started yet.
         NotStarted,
@@ -97,8 +97,8 @@ mod mother {
 
     /// Struct for storing auction data.
     #[derive(Debug, PartialEq, Eq, Clone)]
-    #[cfg_attr(feature = "std", derive(ink::storage::traits::StorageLayout))]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[cfg_attr(feature = "std", derive(sheyth::storage::traits::StorageLayout))]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub struct Auction {
         /// Branded name of the auction event.
         name: String,
@@ -134,20 +134,20 @@ mod mother {
 
     /// Way to fail a contract execution.
     #[derive(Debug, Eq, PartialEq, Clone)]
-    #[ink::scale_derive(Encode, Decode, TypeInfo)]
+    #[sheyth::scale_derive(Encode, Decode, TypeInfo)]
     pub enum Failure {
         Revert(String),
         Panic,
     }
 
     /// Event emitted when an auction being echoed.
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct AuctionEchoed {
         auction: Auction,
     }
 
     /// Storage of the contract.
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct Mother {
         auction: Auction,
@@ -156,7 +156,7 @@ mod mother {
     }
 
     impl Mother {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(auction: Auction) -> Self {
             Self {
                 balances: Default::default(),
@@ -165,13 +165,13 @@ mod mother {
             }
         }
 
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new_default() -> Self {
             Default::default()
         }
 
         /// Demonstrates the ability to fail a constructor safely.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn failed_new(fail: bool) -> Result<Self, Failure> {
             if fail {
                 Err(Failure::Revert("Reverting instantiation".to_string()))
@@ -181,7 +181,7 @@ mod mother {
         }
 
         /// Takes an auction data struct as input and returns it back.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn echo_auction(&mut self, auction: Auction) -> Auction {
             self.env().emit_event(AuctionEchoed {
                 auction: auction.clone(),
@@ -190,7 +190,7 @@ mod mother {
         }
 
         /// Fails contract execution in the required way.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn revert_or_trap(&mut self, fail: Option<Failure>) -> Result<(), Failure> {
             match fail {
                 Some(Failure::Revert(_)) => {
@@ -204,13 +204,13 @@ mod mother {
         }
 
         /// Prints the specified string into node's debug log.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn debug_log(&mut self, _message: String) {
-            ink::env::debug_println!("debug_log: {}", _message);
+            sheyth::env::debug_println!("debug_log: {}", _message);
         }
 
         /// Mutates the input string to return "Hello, { name }"
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn mut_hello_world(&self, mut message: String) -> String {
             message = format!("Hello, {}", message);
             message
@@ -221,14 +221,14 @@ mod mother {
     mod tests {
         use super::*;
 
-        #[ink::test]
+        #[sheyth::test]
         fn echo_auction_works() {
             let auction = Auction::default();
             let mut contract = Mother::new_default();
             assert_eq!(contract.echo_auction(auction.clone()), auction);
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn revert_works() {
             let mut contract = Mother::default();
             assert_eq!(
@@ -242,7 +242,7 @@ mod mother {
                 .expect("Contract unexpected failure!");
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn constructor_works_or_fails() {
             let contract = Mother::failed_new(true);
             assert!(contract.is_err());
@@ -255,14 +255,14 @@ mod mother {
             assert!(contract.is_ok());
         }
 
-        #[ink::test]
+        #[sheyth::test]
         #[should_panic]
         fn trap_works() {
             let mut contract = Mother::default();
             let _ = contract.revert_or_trap(Some(Failure::Panic));
         }
 
-        #[ink::test]
+        #[sheyth::test]
         fn mut_works() {
             let contract = Mother::default();
             let res = contract.mut_hello_world("Alice".to_string());

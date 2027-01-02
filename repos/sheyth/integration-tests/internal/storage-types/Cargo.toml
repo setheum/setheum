@@ -11,12 +11,12 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std",]
-ink-as-dependency = []
+std = [ "sheyth/std",]
+sheyth-as-dependency = []
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false
 
-[dev-dependencies.ink_e2e]
+[dev-dependencies.sheyth_e2e]
 workspace = true

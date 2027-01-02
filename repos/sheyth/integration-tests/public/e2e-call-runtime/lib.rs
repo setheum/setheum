@@ -37,19 +37,19 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod e2e_call_runtime {
-    #[ink(storage)]
+    #[sheyth(storage)]
     #[derive(Default)]
     pub struct Contract {}
 
     impl Contract {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {}
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_contract_balance(&self) -> Balance {
             self.env().balance()
         }
@@ -58,7 +58,7 @@ pub mod e2e_call_runtime {
     #[cfg(all(test, feature = "e2e-tests"))]
     mod e2e_tests {
         use super::*;
-        use ink_e2e::{
+        use sheyth_e2e::{
             subxt::dynamic::Value,
             ChainBackend,
             ContractsBackend,
@@ -66,14 +66,14 @@ pub mod e2e_call_runtime {
 
         type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn call_runtime_works<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             // given
             let mut constructor = ContractRef::new();
             let contract = client
-                .instantiate("e2e_call_runtime", &ink_e2e::alice(), &mut constructor)
+                .instantiate("e2e_call_runtime", &sheyth_e2e::alice(), &mut constructor)
                 .submit()
                 .await
                 .expect("instantiate failed");
@@ -93,7 +93,7 @@ pub mod e2e_call_runtime {
 
             let get_balance = call_builder.get_contract_balance();
             let pre_balance = client
-                .call(&ink_e2e::alice(), &get_balance)
+                .call(&sheyth_e2e::alice(), &get_balance)
                 .dry_run()
                 .await?
                 .return_value();
@@ -101,7 +101,7 @@ pub mod e2e_call_runtime {
             // Send funds from Alice to the contract using Balances::transfer
             client
                 .runtime_call(
-                    &ink_e2e::alice(),
+                    &sheyth_e2e::alice(),
                     "Balances",
                     "transfer_allow_death",
                     call_data,
@@ -112,7 +112,7 @@ pub mod e2e_call_runtime {
             // then
             let get_balance = call_builder.get_contract_balance();
             let get_balance_res = client
-                .call(&ink_e2e::alice(), &get_balance)
+                .call(&sheyth_e2e::alice(), &get_balance)
                 .dry_run()
                 .await?;
 

@@ -1,5 +1,0 @@
-error: ink! constructors must not have explicit ABI
- --> tests/ui/contract/fail/constructor-abi.rs:8:13
-  |
-8 |         pub extern "C" fn constructor() -> Self {
-  |             ^^^^^^^^^^

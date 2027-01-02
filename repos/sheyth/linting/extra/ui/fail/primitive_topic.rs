@@ -40,34 +40,34 @@
 pub type TyAlias1 = i32;
 pub type TyAlias2 = TyAlias1;
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod primitive_topic {
 
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Transaction {
         // Bad
-        #[ink(topic)]
+        #[sheyth(topic)]
         value_1: u8,
         // Bad
-        #[ink(topic)]
+        #[sheyth(topic)]
         value_2: Balance,
         // Bad
-        #[ink(topic)]
+        #[sheyth(topic)]
         value_3: crate::TyAlias1,
         // Bad
-        #[ink(topic)]
+        #[sheyth(topic)]
         value_4: crate::TyAlias2,
     }
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct PrimitiveTopic {}
 
     impl PrimitiveTopic {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {}
         }
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn do_nothing(&mut self) {}
     }
 }

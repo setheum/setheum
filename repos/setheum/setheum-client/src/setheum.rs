@@ -20058,7 +20058,7 @@ pub mod api {
                     #[doc = "The contract's code was found to be invalid during validation."]
                     #[doc = ""]
                     #[doc = "The most likely cause of this is that an API was used which is not supported by the"]
-                    #[doc = "node. This happens if an older node is used with a new version of ink!. Try updating"]
+                    #[doc = "node. This happens if an older node is used with a new version of sheyth!. Try updating"]
                     #[doc = "your node to the newest available version."]
                     #[doc = ""]
                     #[doc = "A more detailed error can be found on the node console if debug messages are enabled"]

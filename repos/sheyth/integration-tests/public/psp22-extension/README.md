@@ -6,15 +6,15 @@ It is an example implementation of the
 [PSP22 Fungible Token Standard](https://github.com/w3f/PSPs/blob/master/PSPs/psp-22.md)
 as a chain extension, supporting a multi-token system provided by the
 [FRAME assets pallet](https://docs.substrate.io/rustdocs/latest/pallet_assets/index.html).
-It effectively allows ink! contracts (L2) to interact with native assets (L1) from the
+It effectively allows sheyth! contracts (L2) to interact with native assets (L1) from the
 chain runtime in a standardized way.
 
 See [this chapter](https://use-ink.github.io/ink-docs/macros-attributes/chain-extension)
-in our ink! documentation for more details about chain extensions.
+in our sheyth! documentation for more details about chain extensions.
 
 There are two parts to this example:
 
-* Defining and calling the extension in ink!.
+* Defining and calling the extension in sheyth!.
 * Defining the extension in Substrate.
 
 ## Chain-side Integration
@@ -36,7 +36,7 @@ To integrate this example into Substrate you need to do two things:
   }
   ```
 
-## ink! Integration
+## sheyth! Integration
 
 See the example contract in [`lib.rs`](lib.rs).
 

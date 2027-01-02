@@ -37,9 +37,9 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 mod contract {
-    use ink::{
+    use sheyth::{
         env::{
             call::{build_call, ExecutionInput, Selector},
             DefaultEnvironment,
@@ -47,23 +47,23 @@ mod contract {
         H160, U256,
     };
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct CrossCallingContract;
 
     impl CrossCallingContract {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         #[allow(clippy::new_without_default)]
         pub fn new() -> Self {
             Self {}
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn outer_call(&self, next_callee: H160, next_next_callee: H160, arg: u32) -> u32 {
             build_call::<DefaultEnvironment>()
                 .call(next_callee)
                 .transferred_value(U256::zero())
                 .exec_input(
-                    ExecutionInput::new(Selector::new(ink::selector_bytes!("middle_call")))
+                    ExecutionInput::new(Selector::new(sheyth::selector_bytes!("middle_call")))
                         .push_arg(next_next_callee)
                         .push_arg(arg),
                 )
@@ -71,20 +71,20 @@ mod contract {
                 .invoke()
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn middle_call(&self, next_callee: H160, arg: u32) -> u32 {
             build_call::<DefaultEnvironment>()
                 .call(next_callee)
                 .transferred_value(U256::zero())
                 .exec_input(
-                    ExecutionInput::new(Selector::new(ink::selector_bytes!("inner_call")))
+                    ExecutionInput::new(Selector::new(sheyth::selector_bytes!("inner_call")))
                         .push_arg(arg),
                 )
                 .returns::<u32>()
                 .invoke()
         }
 
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn inner_call(&self, arg: u32) -> u32 {
             match arg % 2 {
                 0 => arg.checked_div(2).unwrap(),
@@ -104,7 +104,7 @@ mod contract {
 //         pallet_revive_debugging::{TracingExt, TracingExtT},
 //         session::{contract_transcode::Value, Session, NO_ARGS, NO_ENDOWMENT},
 //     };
-//     use ink::{storage::traits::Storable, H160};
+//     use sheyth::{storage::traits::Storable, H160};
 
 //     #[spinit::contract_bundle_provider]
 //     enum BundleProvider {}

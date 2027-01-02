@@ -46,11 +46,11 @@ use core::marker::PhantomData;
 
 /// Implemented by error codes in order to construct them from status codes.
 ///
-/// A status code is returned by calling an ink! chain extension method.
+/// A status code is returned by calling an sheyth! chain extension method.
 /// It is the `u32` return value.
 ///
 /// The purpose of an `ErrorCode` type that implements this trait is to provide
-/// more context information about the status of an ink! chain extension method call.
+/// more context information about the status of an sheyth! chain extension method call.
 pub trait FromStatusCode: Sized {
     /// Returns `Ok` if the status code for the called chain extension method is valid.
     ///
@@ -253,7 +253,7 @@ where
     /// ```should_panic
     /// # // Panics because the off-chain environment has not
     /// # // registered a chain extension method for the ID.
-    /// # use ink_env::chain_extension::{ChainExtensionMethod, FromStatusCode};
+    /// # use sheyth_env::chain_extension::{ChainExtensionMethod, FromStatusCode};
     /// let result = ChainExtensionMethod::build(5)
     ///     .input::<(bool, i32)>()
     ///     .output::<Result<i32, MyError>, true>()
@@ -329,7 +329,7 @@ where
     /// ```should_panic
     /// # // Panics because the off-chain environment has not
     /// # // registered a chain extension method for the ID.
-    /// # use ink_env::chain_extension::{ChainExtensionMethod};
+    /// # use sheyth_env::chain_extension::{ChainExtensionMethod};
     /// let result = ChainExtensionMethod::build(5)
     ///     .input::<(bool, i32)>()
     ///     .output::<Result<i32, MyError>, true>()
@@ -401,7 +401,7 @@ where
     /// ```should_panic
     /// # // Panics because the off-chain environment has not
     /// # // registered a chain extension method for the ID.
-    /// # use ink_env::chain_extension::{ChainExtensionMethod, FromStatusCode};
+    /// # use sheyth_env::chain_extension::{ChainExtensionMethod, FromStatusCode};
     /// let result = ChainExtensionMethod::build(5)
     ///     .input::<(bool, i32)>()
     ///     .output::<i32, false>()
@@ -455,7 +455,7 @@ where
     /// ```should_panic
     /// # // Panics because the off-chain environment has not
     /// # // registered a chain extension method for the ID.
-    /// # use ink_env::chain_extension::ChainExtensionMethod;
+    /// # use sheyth_env::chain_extension::ChainExtensionMethod;
     /// let result = ChainExtensionMethod::build(5)
     ///     .input::<(bool, i32)>()
     ///     .output::<i32, false>()

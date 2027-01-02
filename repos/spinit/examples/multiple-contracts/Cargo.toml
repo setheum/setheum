@@ -12,17 +12,17 @@ path = "lib.rs"
 
 [features]
 default = [ "std",]
-std = [ "ink/std", "flipper/std",]
-ink-as-dependency = []
+std = [ "sheyth/std", "flipper/std",]
+sheyth-as-dependency = []
 
-[dependencies.ink]
+[dependencies.sheyth]
 workspace = true
 default-features = false
 
 [dependencies.flipper]
 path = "../flipper"
 default-features = false
-features = [ "ink-as-dependency",]
+features = [ "sheyth-as-dependency",]
 
 [dev-dependencies.spinit]
 workspace = true

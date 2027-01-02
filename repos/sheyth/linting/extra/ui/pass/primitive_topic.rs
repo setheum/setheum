@@ -37,32 +37,32 @@
 
 #![cfg_attr(not(feature = "std"), no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod primitive_topic {
 
-    #[ink(event)]
+    #[sheyth(event)]
     pub struct Transaction {
-        #[ink(topic)]
+        #[sheyth(topic)]
         src: Option<AccountId>,
-        #[ink(topic)]
+        #[sheyth(topic)]
         dst: Option<AccountId>,
         // Good: no topic annotation
         value_1: Balance,
         // Good: suppressed warning
-        #[ink(topic)]
-        #[cfg_attr(dylint_lib = "ink_linting", allow(primitive_topic))]
+        #[sheyth(topic)]
+        #[cfg_attr(dylint_lib = "sheyth_linting", allow(primitive_topic))]
         value_2: Balance,
     }
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct PrimitiveTopic {}
 
     impl PrimitiveTopic {
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new() -> Self {
             Self {}
         }
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn do_nothing(&mut self) {}
     }
 }

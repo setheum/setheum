@@ -37,9 +37,9 @@
 
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
-#[ink::contract]
+#[sheyth::contract]
 pub mod delegator {
-    use ink::{
+    use sheyth::{
         env::{
             call::{
                 build_call,
@@ -56,7 +56,7 @@ pub mod delegator {
         },
     };
 
-    #[ink(storage)]
+    #[sheyth(storage)]
     pub struct Delegator {
         addresses: Mapping<AccountId, i32, ManualKey<0x23>>,
         counter: i32,
@@ -69,7 +69,7 @@ pub mod delegator {
         ///
         /// Additionally, this code hash will be locked to prevent its deletion, since
         /// this contract depends on it.
-        #[ink(constructor)]
+        #[sheyth(constructor)]
         pub fn new(init_value: i32, hash: Hash) -> Self {
             let v = Mapping::new();
 
@@ -92,7 +92,7 @@ pub mod delegator {
         ///   delegated to code to be removed.
         /// - Adds a new delegate dependency lock, ensuring that the new delegated to code
         ///   cannot be removed.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn update_delegate_to(&mut self, hash: Hash) {
             if let Some(old_hash) = self.delegate_to.get() {
                 self.env().unlock_delegate_dependency(&old_hash)
@@ -102,9 +102,9 @@ pub mod delegator {
         }
 
         /// Increment the current value using delegate call.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn inc_delegate(&mut self) {
-            let selector = ink::selector_bytes!("inc");
+            let selector = sheyth::selector_bytes!("inc");
             let _ = build_call::<DefaultEnvironment>()
                 .delegate(self.delegate_to())
                 // We specify `CallFlags::TAIL_CALL` to use the delegatee last memory frame
@@ -124,9 +124,9 @@ pub mod delegator {
         /// Adds entry to `addresses` using delegate call.
         /// Note that we don't need `CallFlags::TAIL_CALL` flag
         /// because `Mapping` updates the storage instantly on-demand.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn add_entry_delegate(&mut self) {
-            let selector = ink::selector_bytes!("append_address_value");
+            let selector = sheyth::selector_bytes!("append_address_value");
             let _ = build_call::<DefaultEnvironment>()
                 .delegate(self.delegate_to())
                 .exec_input(ExecutionInput::new(Selector::new(selector)))
@@ -135,13 +135,13 @@ pub mod delegator {
         }
 
         /// Returns the current value of the counter.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_counter(&self) -> i32 {
             self.counter
         }
 
         /// Returns the current value of the address.
-        #[ink(message)]
+        #[sheyth(message)]
         pub fn get_value(&self, address: AccountId) -> (AccountId, Option<i32>) {
             (self.env().caller(), self.addresses.get(address))
         }
@@ -156,20 +156,20 @@ pub mod delegator {
     #[cfg(all(test, feature = "e2e-tests"))]
     mod e2e_tests {
         use super::*;
-        use ink_e2e::{
+        use sheyth_e2e::{
             ChainBackend,
             ContractsBackend,
         };
 
         type E2EResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_counter_mutated<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             // given
             let origin = client
-                .create_and_fund_account(&ink_e2e::alice(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::alice(), 10_000_000_000_000)
                 .await;
 
             let code_hash = client
@@ -216,12 +216,12 @@ pub mod delegator {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn e2e_mapping_mutated<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             let origin = client
-                .create_and_fund_account(&ink_e2e::alice(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::alice(), 10_000_000_000_000)
                 .await;
 
             let code_hash = client
@@ -270,13 +270,13 @@ pub mod delegator {
             Ok(())
         }
 
-        #[ink_e2e::test]
+        #[sheyth_e2e::test]
         async fn update_delegate<Client: E2EBackend>(
             mut client: Client,
         ) -> E2EResult<()> {
             // given
             let origin = client
-                .create_and_fund_account(&ink_e2e::alice(), 10_000_000_000_000)
+                .create_and_fund_account(&sheyth_e2e::alice(), 10_000_000_000_000)
                 .await;
 
             let code_hash = client

@@ -9,7 +9,7 @@ repository = "https://github.com/use-ink/cargo-contract"
 documentation = "https://docs.rs/contract-analyze"
 homepage = "https://www.substrate.io/"
 description = "Library determining source language for smart contracts on substrate"
-keywords = [ "wasm", "ink", "webassembly", "blockchain", "edsl",]
+keywords = [ "wasm", "sheyth", "webassembly", "blockchain", "edsl",]
 include = [ "Cargo.toml", "*.rs", "LICENSE",]
 
 [dependencies]

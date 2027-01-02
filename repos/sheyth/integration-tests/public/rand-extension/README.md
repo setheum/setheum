@@ -2,14 +2,14 @@
 
 ## What is this example about?
 
-It demonstrates how to call a custom Substrate function from ink!.
+It demonstrates how to call a custom Substrate function from sheyth!.
 
 See [this chapter](https://use.ink/macros-attributes/chain-extension)
-in our ink! documentation for more details.
+in our sheyth! documentation for more details.
 
 There are two parts to this example:
 
-* Defining and calling the extension in ink!.
+* Defining and calling the extension in sheyth!.
 * Defining the extension in Substrate.
 
 ## Chain-side Integration
@@ -30,6 +30,6 @@ To integrate this example into Substrate you need to do two things:
   }
   ```
 
-## ink! Integration
+## sheyth! Integration
 
 See the example contract in [`lib.rs`](lib.rs).

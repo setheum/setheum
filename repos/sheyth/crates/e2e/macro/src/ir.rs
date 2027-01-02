@@ -43,7 +43,7 @@ use darling::{
 use proc_macro2::TokenStream as TokenStream2;
 
 /// The End-to-End test with all required information.
-pub struct InkE2ETest {
+pub struct SheythE2ETest {
     /// The function which was annotated.
     pub item_fn: E2EFn,
     /// The specified configuration.
@@ -57,9 +57,9 @@ pub struct E2EFn {
     pub item_fn: syn::ItemFn,
 }
 
-impl InkE2ETest {
+impl SheythE2ETest {
     /// Returns `Ok` if the test matches all requirements for an
-    /// ink! E2E test definition.
+    /// sheyth! E2E test definition.
     pub fn new(attrs: TokenStream2, input: TokenStream2) -> Result<Self, syn::Error> {
         let e2e_config = E2EConfig::from_list(&NestedMeta::parse_meta_list(attrs)?)?;
         let item_fn = syn::parse2::<syn::ItemFn>(input)?;
