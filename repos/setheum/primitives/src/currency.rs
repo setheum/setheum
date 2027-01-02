@@ -112,6 +112,7 @@ macro_rules! create_currency_id {
 		#[test]
 		#[ignore]
 		fn generate_token_resources() {
+			use crate::TradingPair;
 			use crate::TokenSymbol::*;
 
 			#[allow(non_snake_case)]

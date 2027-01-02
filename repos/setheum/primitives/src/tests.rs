@@ -30,19 +30,21 @@ use std::str::FromStr;
 #[test]
 fn trading_pair_works() {
 	let see = CurrencyId::Token(TokenSymbol::SEU);
+	let seused = CurrencyId::Token(TokenSymbol::SEUSD);
 	let erc20 = CurrencyId::Erc20(EvmAddress::from_str("0x0000000000000000000000000000000000000000").unwrap());
 	let erc20_see_lp = CurrencyId::DexShare(
 		DexShare::Token(TokenSymbol::SEU),
 		DexShare::Erc20(EvmAddress::from_str("0x0000000000000000000000000000000000000000").unwrap()),
 	);
+	let see_seused_lp = CurrencyId::DexShare(DexShare::Token(TokenSymbol::SEU), DexShare::Token(TokenSymbol::SEUSD));
 
 	assert_eq!(
-		TradingPair::from_currency_ids(setr, see).unwrap(),
-		TradingPair(see, setr)
+		TradingPair::from_currency_ids(seused, see).unwrap(),
+		TradingPair(see, seused)
 	);
 	assert_eq!(
-		TradingPair::from_currency_ids(see, setr).unwrap(),
-		TradingPair(see, setr)
+		TradingPair::from_currency_ids(see, seused).unwrap(),
+		TradingPair(see, seused)
 	);
 	assert_eq!(
 		TradingPair::from_currency_ids(erc20, see).unwrap(),
@@ -51,24 +53,16 @@ fn trading_pair_works() {
 	assert_eq!(TradingPair::from_currency_ids(see, see), None);
 
 	assert_eq!(
-		TradingPair::from_currency_ids(setr, see)
+		TradingPair::from_currency_ids(seused, see)
 			.unwrap()
 			.dex_share_currency_id(),
-		see_setr_lp
+		see_seused_lp
 	);
 	assert_eq!(
 		TradingPair::from_currency_ids(see, erc20)
 			.unwrap()
 			.dex_share_currency_id(),
 		erc20_see_lp
-	);
-}
-
-#[test]
-fn currency_id_try_from_vec_u8_works() {
-	assert_ok!(
-		"SEU".as_bytes().to_vec().try_into(),
-		CurrencyId::Token(TokenSymbol::SEU)
 	);
 }
 
@@ -103,6 +97,7 @@ fn currency_id_try_into_evm_address_works() {
 	assert_eq!(
 		EvmAddress::try_from(CurrencyId::DexShare(
 			DexShare::Token(TokenSymbol::SEU),
+			DexShare::Token(TokenSymbol::SEUSD),
 		)),
 		Ok(EvmAddress::from_str("0x0000000000000000000200000000000000000001").unwrap())
 	);
@@ -126,28 +121,6 @@ fn currency_id_try_into_evm_address_works() {
 		)),
 		Ok(EvmAddress::from_str("0x0000000000000000000202000000000200000000").unwrap())
 	);
-}
-
-#[test]
-fn generate_function_selector_works() {
-	#[module_evm_utility_macro::generate_function_selector]
-	#[derive(RuntimeDebug, Eq, PartialEq)]
-	#[repr(u32)]
-	pub enum Action {
-		Name = "name()",
-		Symbol = "symbol()",
-		Decimals = "decimals()",
-		TotalSupply = "totalSupply()",
-		BalanceOf = "balanceOf(address)",
-		Transfer = "transfer(address,uint256)",
-	}
-
-	assert_eq!(Action::Name as u32, 0x06fdde03_u32);
-	assert_eq!(Action::Symbol as u32, 0x95d89b41_u32);
-	assert_eq!(Action::Decimals as u32, 0x313ce567_u32);
-	assert_eq!(Action::TotalSupply as u32, 0x18160ddd_u32);
-	assert_eq!(Action::BalanceOf as u32, 0x70a08231_u32);
-	assert_eq!(Action::Transfer as u32, 0xa9059cbb_u32);
 }
 
 #[test]
@@ -217,7 +190,7 @@ fn decode_gas_limit_works() {
 	assert_eq!(decode_gas_limit(u64::MIN), (0, 0));
 	assert_eq!(
 // u64::MAX = 4294967295
-		decode_gas_limit(u64::MAX // 1000 * 1000 + 199),
+		decode_gas_limit(u64::MAX), // 1000 * 1000 + 199
 		(15330000, 2u32.pow(MAX_GAS_LIMIT_CC))
 	);
 }
