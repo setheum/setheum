@@ -51,7 +51,7 @@ default-features = false
 
 [dependencies.itertools]
 workspace = true
-default-features = false
+features = [ "use_std",]
 
 [dependencies.tracing]
 workspace = true

@@ -42,8 +42,22 @@
 #![allow(dead_code)]
 
 bitflags::bitflags! {
+	#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 	pub struct ReturnFlags: u32 {
 		const REVERT = 0x01;
+	}
+}
+
+impl scale_info::TypeInfo for ReturnFlags {
+	type Identity = Self;
+
+	fn type_info() -> scale_info::Type {
+		scale_info::Type::builder()
+			.path(scale_info::Path::new("ReturnFlags", module_path!()))
+			.composite(
+				scale_info::build::Fields::unnamed()
+					.field(|f| f.ty::<u32>()),
+			)
 	}
 }
 

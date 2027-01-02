@@ -170,7 +170,7 @@ async fn submit_extrinsic<C, Call, Signer>(
 ) -> core::result::Result<blocks::ExtrinsicEvents<C>, subxt::Error>
 where
     C: Config,
-    Call: tx::Payload,
+    Call: tx::TxPayload,
     Signer: tx::Signer<C>,
     <C::ExtrinsicParams as ExtrinsicParams<C>>::Params:
         From<<DefaultExtrinsicParams<C> as ExtrinsicParams<C>>::Params>,
