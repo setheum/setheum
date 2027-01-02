@@ -41,11 +41,34 @@ use primitives::Balance;
 use subxt::{blocks::ExtrinsicEvents, config::Hasher, Config};
 
 use crate::{
+    api,
     api::transaction_payment::events::TransactionFeePaid,
     connections::{AsConnection, TxInfo},
-    pallets::{committee_management::CommitteeManagementApi, staking::StakingApi},
+    pallets::staking::StakingApi,
     BlockHash, BlockNumber, EraIndex, SessionIndex, SetBFTConfig,
 };
+
+/// Access to the runtime's session period.
+#[async_trait::async_trait]
+pub trait SessionPeriodApi {
+    /// Returns the session period (in blocks).
+    async fn get_session_period(&self) -> anyhow::Result<u32>;
+}
+
+#[async_trait::async_trait]
+impl<C: AsConnection + Sync> SessionPeriodApi for C {
+    async fn get_session_period(&self) -> anyhow::Result<u32> {
+        let payload = api::apis().set_bft_session_api().session_period();
+        self.as_connection()
+            .as_client()
+            .runtime_api()
+            .at_latest()
+            .await?
+            .call(payload)
+            .await
+            .map_err(|e| e.into())
+    }
+}
 
 /// Block info API.
 #[async_trait::async_trait]
@@ -101,7 +124,7 @@ impl<C: AsConnection + Sync> BlocksApi for C {
         &self,
         session: SessionIndex,
     ) -> anyhow::Result<Option<BlockHash>> {
-        let period = self.get_session_period().await?;
+        let period = <Self as SessionPeriodApi>::get_session_period(self).await?;
         let block_num = period * session;
 
         self.get_block_hash(block_num).await
@@ -109,10 +132,10 @@ impl<C: AsConnection + Sync> BlocksApi for C {
 
     async fn get_block_hash(&self, block: BlockNumber) -> anyhow::Result<Option<BlockHash>> {
         debug!(target: "setheum-client", "querying block hash for number #{}", block);
-        self.as_connection()
-            .as_client()
-            .rpc()
-            .block_hash(Some(block.into()))
+        let rpc = subxt::backend::legacy::LegacyRpcMethods::<SetBFTConfig>::new(
+            self.as_connection().rpc.clone(),
+        );
+        rpc.chain_get_block_hash(Some(block.into()))
             .await
             .map_err(|e| e.into())
     }
@@ -122,10 +145,10 @@ impl<C: AsConnection + Sync> BlocksApi for C {
     }
 
     async fn get_finalized_block_hash(&self) -> anyhow::Result<BlockHash> {
-        self.as_connection()
-            .as_client()
-            .rpc()
-            .finalized_head()
+        let rpc = subxt::backend::legacy::LegacyRpcMethods::<SetBFTConfig>::new(
+            self.as_connection().rpc.clone(),
+        );
+        rpc.chain_get_finalized_head()
             .await
             .map_err(|e| e.into())
     }
@@ -138,10 +161,10 @@ impl<C: AsConnection + Sync> BlocksApi for C {
         &self,
         block: Option<BlockHash>,
     ) -> anyhow::Result<Option<BlockNumber>> {
-        self.as_connection()
-            .as_client()
-            .rpc()
-            .header(block)
+        let rpc = subxt::backend::legacy::LegacyRpcMethods::<SetBFTConfig>::new(
+            self.as_connection().rpc.clone(),
+        );
+        rpc.chain_get_header(block)
             .await
             .map(|maybe_header| maybe_header.map(|header| header.number))
             .map_err(|e| e.into())
@@ -151,23 +174,23 @@ impl<C: AsConnection + Sync> BlocksApi for C {
         &self,
         tx_info: TxInfo,
     ) -> anyhow::Result<ExtrinsicEvents<SetBFTConfig>> {
-        let block_body = self
+        let block = self
             .as_connection()
             .as_client()
             .blocks()
             .at(tx_info.block_hash)
-            .await?
-            .body()
             .await?;
+        let extrinsics = block.extrinsics().await?;
 
-        let extrinsic_events = block_body
-            .extrinsics()
+        let found = extrinsics
             .iter()
             .find(|tx| match tx {
                 Ok(tx) => tx_info.tx_hash == <SetBFTConfig as Config>::Hasher::hash_of(&tx.bytes()),
                 _ => false,
             })
-            .ok_or_else(|| anyhow!("Couldn't find the transaction in the block."))??
+            .ok_or_else(|| anyhow!("Couldn't find the transaction in the block."))??;
+
+        let extrinsic_events = found
             .events()
             .await
             .map_err(|e| anyhow!("Couldn't fetch events for the transaction: {e:?}"))?;

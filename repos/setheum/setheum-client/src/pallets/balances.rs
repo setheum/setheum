@@ -35,7 +35,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use subxt::utils::{MultiAddress, Static};
+use subxt::utils::MultiAddress;
 
 use crate::{
     connections::TxInfo,
@@ -129,7 +129,7 @@ impl<C: ConnectionApi + AsConnection> BalanceApi for C {
         account: AccountId,
         at: Option<BlockHash>,
     ) -> Vec<BalanceLock<Balance>> {
-        let address = setheum::api::storage().balances().locks(Static(account));
+        let address = setheum::api::storage().balances().locks(account);
 
         self.get_storage_entry(&address, at).await.0
     }

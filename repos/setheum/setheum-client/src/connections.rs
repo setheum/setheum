@@ -43,12 +43,12 @@ use log::{debug, info};
 use primitives::Nonce;
 use serde::{Deserialize, Serialize};
 use subxt::{
+    backend::rpc::{RpcClient, RpcParams},
     blocks::ExtrinsicEvents,
     ext::sp_core::Bytes,
     metadata::DecodeWithMetadata,
-    rpc::RpcParams,
     storage::{
-        address::{Address, StaticStorageMapKey, Yes},
+        address::{Address, StorageKey, Yes},
         StorageAddress,
     },
     tx::{SubmittableExtrinsic as SubxtSubmittable, TxPayload},
@@ -64,6 +64,8 @@ use crate::{
 pub struct Connection {
     /// inner subxt type
     pub client: SubxtClient,
+    /// raw RPC client
+    pub rpc: RpcClient,
 }
 
 /// Any connection that is signed by some key.
@@ -103,9 +105,14 @@ pub trait ConnectionApi: Sync {
     /// or there is no such value
     /// * `addrs` - represents a storage key, see [more info about keys](https://docs.substrate.io/fundamentals/state-transitions-and-storage/#querying-storage)
     /// * `at` - optional block hash to query state from
-    async fn get_storage_entry<T: DecodeWithMetadata + Sync, Defaultable: Sync, Iterable: Sync>(
+    async fn get_storage_entry<
+        Keys: StorageKey + Send + Sync,
+        T: DecodeWithMetadata + Sync,
+        Defaultable: Sync,
+        Iterable: Sync,
+    >(
         &self,
-        addrs: &Address<StaticStorageMapKey, T, Yes, Defaultable, Iterable>,
+        addrs: &Address<Keys, T, Yes, Defaultable, Iterable>,
         at: Option<BlockHash>,
     ) -> T;
 
@@ -123,12 +130,13 @@ pub trait ConnectionApi: Sync {
     ///     get_storage_entry_maybe(&addrs, None).await
     /// ```
     async fn get_storage_entry_maybe<
+        Keys: StorageKey + Send + Sync,
         T: DecodeWithMetadata + Sync,
         Defaultable: Sync,
         Iterable: Sync,
     >(
         &self,
-        addrs: &Address<StaticStorageMapKey, T, Yes, Defaultable, Iterable>,
+        addrs: &Address<Keys, T, Yes, Defaultable, Iterable>,
         at: Option<BlockHash>,
     ) -> Option<T>;
 
@@ -301,9 +309,14 @@ impl AsSigned for RootConnection {
 
 #[async_trait::async_trait]
 impl<C: AsConnection + Sync> ConnectionApi for C {
-    async fn get_storage_entry<T: DecodeWithMetadata + Sync, Defaultable: Sync, Iterable: Sync>(
+    async fn get_storage_entry<
+        Keys: StorageKey + Send + Sync,
+        T: DecodeWithMetadata + Sync,
+        Defaultable: Sync,
+        Iterable: Sync,
+    >(
         &self,
-        addrs: &Address<StaticStorageMapKey, T, Yes, Defaultable, Iterable>,
+        addrs: &Address<Keys, T, Yes, Defaultable, Iterable>,
         at: Option<BlockHash>,
     ) -> T {
         self.get_storage_entry_maybe(addrs, at)
@@ -312,12 +325,13 @@ impl<C: AsConnection + Sync> ConnectionApi for C {
     }
 
     async fn get_storage_entry_maybe<
+        Keys: StorageKey + Send + Sync,
         T: DecodeWithMetadata + Sync,
         Defaultable: Sync,
         Iterable: Sync,
     >(
         &self,
-        addrs: &Address<StaticStorageMapKey, T, Yes, Defaultable, Iterable>,
+        addrs: &Address<Keys, T, Yes, Defaultable, Iterable>,
         at: Option<BlockHash>,
     ) -> Option<T> {
         info!(target: "setheum-client", "accessing storage at {}::{} at block {:?}", addrs.pallet_name(), addrs.entry_name(), at);
@@ -335,8 +349,7 @@ impl<C: AsConnection + Sync> ConnectionApi for C {
         info!(target: "setheum-client", "submitting rpc call `{}`, with params {:?}", func_name, params.clone().build());
         let bytes: Bytes = self
             .as_connection()
-            .as_client()
-            .rpc()
+            .rpc
             .request(&func_name, params)
             .await?;
 
@@ -347,8 +360,7 @@ impl<C: AsConnection + Sync> ConnectionApi for C {
         info!(target: "setheum-client", "submitting rpc call `{}`, with params {:?}", func_name, params.clone().build());
         let _: () = self
             .as_connection()
-            .as_client()
-            .rpc()
+            .rpc
             .request(&func_name, params)
             .await?;
 
@@ -359,15 +371,31 @@ impl<C: AsConnection + Sync> ConnectionApi for C {
 impl SubmittableExtrinsic {
     pub async fn submit(&self, status: TxStatus) -> anyhow::Result<TxInfo> {
         Ok(match status {
-            TxStatus::InBlock => self
-                .submittable
-                .submit_and_watch()
-                .await?
-                .wait_for_in_block()
-                .await?
-                .wait_for_success()
-                .await?
-                .into(),
+            TxStatus::InBlock => {
+                let mut progress = self.submittable.submit_and_watch().await?;
+                loop {
+                    match progress.next().await {
+                        Some(Ok(subxt::tx::TxStatus::InBestBlock(in_block))) => {
+                            break in_block.wait_for_success().await?.into();
+                        }
+                        Some(Ok(subxt::tx::TxStatus::InFinalizedBlock(in_block))) => {
+                            break in_block.wait_for_success().await?.into();
+                        }
+                        Some(Ok(subxt::tx::TxStatus::Error { message })) => {
+                            return Err(anyhow!(message));
+                        }
+                        Some(Ok(subxt::tx::TxStatus::Invalid { message })) => {
+                            return Err(anyhow!(message));
+                        }
+                        Some(Ok(subxt::tx::TxStatus::Dropped { message })) => {
+                            return Err(anyhow!(message));
+                        }
+                        Some(Ok(_)) => continue,
+                        Some(Err(e)) => return Err(e.into()),
+                        None => return Err(anyhow!("subscription closed")),
+                    }
+                }
+            }
             TxStatus::Finalized => self
                 .submittable
                 .submit_and_watch()
@@ -406,10 +434,9 @@ impl<S: AsSigned + Sync> SignedConnectionApi for S {
     ) -> anyhow::Result<TxInfo> {
         if let Some(details) = tx.validation_details() {
             info!(
-                target:"setheum-client", "Sending extrinsic {}.{} with params: {:?}",
+                target:"setheum-client", "Sending extrinsic {}.{}",
                 details.pallet_name,
                 details.call_name,
-                params,
             );
         }
 
@@ -417,7 +444,7 @@ impl<S: AsSigned + Sync> SignedConnectionApi for S {
             .as_connection()
             .as_client()
             .tx()
-            .create_signed(&tx, &self.as_signed().signer().inner, params)
+            .create_signed(&tx, &self.as_signed().signer().inner, params.build())
             .await?
             .into();
         let info = signed.submit(status).await?;
@@ -436,7 +463,11 @@ impl<S: AsSigned + Sync> SignedConnectionApi for S {
             .as_connection()
             .as_client()
             .tx()
-            .create_signed_with_nonce(&tx, &self.as_signed().signer().inner, nonce.into(), params)?
+            .create_signed_offline(
+                &tx,
+                &self.as_signed().signer().inner,
+                params.nonce(nonce.into()).build(),
+            )?
             .into())
     }
 
@@ -471,9 +502,15 @@ impl Connection {
     async fn new_with_retries(address: &str, mut retries: u32) -> Connection {
         loop {
             debug!(target: "setheum-client", "new_with_retries: address={address} retries_left={retries}");
-            let client = SubxtClient::from_url(&address).await;
+            let client = match RpcClient::from_insecure_url(address).await {
+                Ok(rpc) => match SubxtClient::from_rpc_client(rpc.clone()).await {
+                    Ok(client) => Ok((client, rpc)),
+                    Err(e) => Err(e),
+                },
+                Err(e) => Err(e),
+            };
             match (retries, client) {
-                (_, Ok(client)) => return Connection { client },
+                (_, Ok((client, rpc))) => return Connection { client, rpc },
                 (0, Err(e)) => panic!("new_with_retries failed for address {address}: {e:?}"),
                 _ => {
                     sleep(Duration::from_secs(Self::RETRY_WAIT_SECS));
@@ -535,7 +572,7 @@ impl RootConnection {
             Ok(Some(account)) => account,
             _ => return Err(anyhow!("Could not read sudo key from chain")),
         }
-        .0;
+        ;
 
         if root != *signer.account_id() {
             return Err(anyhow!(

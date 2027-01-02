@@ -36,10 +36,10 @@
 // SOFTWARE.
 
 use codec::Encode;
+use futures::StreamExt;
 use subxt::{
     ext::sp_runtime::Perbill as SPerbill,
-    storage::StorageKey,
-    utils::{KeyedVec, MultiAddress, Static},
+    utils::{KeyedVec, MultiAddress},
 };
 
 use crate::{
@@ -51,16 +51,20 @@ use crate::{
             ConfigOp,
             ConfigOp::{Noop, Set},
         },
-        EraRewardPoints, Exposure, IndividualExposure, RewardDestination, StakingLedger,
-        ValidatorPrefs,
+        EraRewardPoints, RewardDestination, StakingLedger, ValidatorPrefs,
     },
     pallet_sudo::pallet::Call::sudo_as,
     pallets::utility::UtilityApi,
     sp_arithmetic::per_things::Perbill,
+    sp_staking::Exposure,
     AccountId, Balance, BlockHash,
     Call::{Staking, Sudo},
     ConnectionApi, EraIndex, RootConnection, SignedConnectionApi, SudoCall, TxStatus,
 };
+
+/// A raw storage key.
+#[derive(Clone, Debug)]
+pub struct StorageKey(pub Vec<u8>);
 
 /// Any object that implements pallet staking read-only api.
 #[async_trait::async_trait]
@@ -283,13 +287,13 @@ impl<C: ConnectionApi + AsConnection> StakingApi for C {
     }
 
     async fn get_bonded(&self, stash: AccountId, at: Option<BlockHash>) -> Option<AccountId> {
-        let addrs = api::storage().staking().bonded(Static(stash));
+        let addrs = api::storage().staking().bonded(stash);
 
-        self.get_storage_entry_maybe(&addrs, at).await.map(|x| x.0)
+        self.get_storage_entry_maybe(&addrs, at).await
     }
 
     async fn get_ledger(&self, controller: AccountId, at: Option<BlockHash>) -> StakingLedger {
-        let addrs = api::storage().staking().ledger(Static(controller));
+        let addrs = api::storage().staking().ledger(controller);
 
         self.get_storage_entry(&addrs, at).await
     }
@@ -308,20 +312,13 @@ impl<C: ConnectionApi + AsConnection> StakingApi for C {
     ) -> Exposure<AccountId, Balance> {
         let addrs = api::storage()
             .staking()
-            .eras_stakers(era, Static(account_id.clone()));
+            .eras_stakers(era, account_id.clone());
 
         let exposure = self.get_storage_entry(&addrs, at).await;
         Exposure {
             total: exposure.total,
             own: exposure.own,
-            others: exposure
-                .others
-                .into_iter()
-                .map(|x| IndividualExposure {
-                    who: x.who.0,
-                    value: x.value,
-                })
-                .collect(),
+            others: exposure.others,
         }
     }
 
@@ -339,7 +336,6 @@ impl<C: ConnectionApi + AsConnection> StakingApi for C {
                 individual: x
                     .individual
                     .into_iter()
-                    .map(|(k, v)| (k.0, v))
                     .collect::<KeyedVec<AccountId, u32>>(),
             })
     }
@@ -393,7 +389,7 @@ impl<S: SignedConnectionApi> StakingUserApi for S {
     ) -> anyhow::Result<TxInfo> {
         let tx = api::tx()
             .staking()
-            .payout_stakers(Static(stash_account), era);
+            .payout_stakers(stash_account, era);
 
         self.send_tx(tx, status).await
     }
@@ -405,7 +401,7 @@ impl<S: SignedConnectionApi> StakingUserApi for S {
     ) -> anyhow::Result<TxInfo> {
         let tx = api::tx()
             .staking()
-            .nominate(vec![MultiAddress::Id(Static(nominee_account_id))]);
+            .nominate(vec![MultiAddress::Id(nominee_account_id)]);
 
         self.send_tx(tx, status).await
     }
@@ -456,6 +452,7 @@ impl StakingSudoApi for RootConnection {
             max_validator_count: convert(max_validator_count),
             chill_threshold: ConfigOp::Noop,
             min_commission: ConfigOp::Noop,
+            max_staked_rewards: ConfigOp::Noop,
         });
         self.sudo_unchecked(call, status).await
     }
@@ -473,7 +470,7 @@ impl<C: AsConnection + Sync> StakingRawApi for C {
         era: EraIndex,
         at: Option<BlockHash>,
     ) -> anyhow::Result<Vec<StorageKey>> {
-        let key_addrs = api::storage().staking().eras_stakers_root();
+        let key_addrs = api::storage().staking().eras_stakers_iter();
         let mut key = key_addrs.to_root_bytes();
         extend_with_twox64_concat_hash(&mut key, era);
 
@@ -482,7 +479,13 @@ impl<C: AsConnection + Sync> StakingRawApi for C {
             Some(block_hash) => storage.at(block_hash),
             None => storage.at_latest().await?,
         };
-        block.fetch_keys(&key, 10, None).await.map_err(|e| e.into())
+        let keys = block.fetch_raw_keys(key).await?;
+        let keys: Vec<Vec<u8>> = keys
+            .collect::<Vec<_>>()
+            .await
+            .into_iter()
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(keys.into_iter().map(StorageKey).collect())
     }
 
     async fn get_stakers_storage_keys_from_accounts(
@@ -491,7 +494,7 @@ impl<C: AsConnection + Sync> StakingRawApi for C {
         accounts: &[AccountId],
         _: Option<BlockHash>,
     ) -> Vec<StorageKey> {
-        let key_addrs = api::storage().staking().eras_stakers_root();
+        let key_addrs = api::storage().staking().eras_stakers_iter();
         let mut key = key_addrs.to_root_bytes();
         extend_with_twox64_concat_hash(&mut key, era);
         accounts
@@ -523,7 +526,7 @@ impl StakingApiExt for RootConnection {
                 });
 
                 Sudo(sudo_as {
-                    who: MultiAddress::Id(Static(s.clone())),
+                    who: MultiAddress::Id(s.clone()),
                     call: Box::new(b),
                 })
             })
@@ -541,10 +544,10 @@ impl StakingApiExt for RootConnection {
             .iter()
             .map(|(nominator, nominee)| {
                 let call = Staking(nominate {
-                    targets: vec![MultiAddress::Id(Static(nominee.clone()))],
+                    targets: vec![MultiAddress::Id(nominee.clone())],
                 });
                 Sudo(sudo_as {
-                    who: MultiAddress::Id(Static(nominator.clone())),
+                    who: MultiAddress::Id(nominator.clone()),
                     call: Box::new(call),
                 })
             })

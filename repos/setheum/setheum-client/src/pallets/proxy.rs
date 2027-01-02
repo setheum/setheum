@@ -39,7 +39,8 @@ use subxt::utils::MultiAddress;
 
 use crate::{
     api,
-    setheum_runtime::{ProxyType, RuntimeCall},
+    runtime_common::ProxyType,
+    setheum_runtime::RuntimeCall,
     AccountId, SignedConnectionApi, TxInfo, TxStatus,
 };
 

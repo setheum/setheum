@@ -35,50 +35,70 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use subxt::utils::{MultiAddress, Static};
+use subxt::utils::MultiAddress;
 
 use crate::{
-    api, connections::TxInfo, module_vesting::vesting_info::VestingInfo, AccountId, Balance,
-    BlockHash, BlockNumber, ConnectionApi, SignedConnectionApi, TxStatus,
+    api,
+    connections::TxInfo,
+    setheum_primitives::{
+        currency::{CurrencyId, TokenSymbol},
+        vesting::VestingSchedule,
+    },
+    AccountId, Balance, BlockHash, BlockNumber, ConnectionApi, SignedConnectionApi, TxStatus,
 };
 
 /// Read only pallet vesting API.
 #[async_trait::async_trait]
 pub trait VestingApi {
-    /// Returns [`VestingInfo`] of the given account.
-    /// * `who` - an account id
-    /// * `at` - optional hash of a block to query state from
+    /// Returns vesting schedules of the given account for the given currency.
+    /// * who - an account id
+    /// * currency_id - a currency id
+    /// * t - optional hash of a block to query state from
     async fn get_vesting(
         &self,
         who: AccountId,
+        currency_id: CurrencyId,
         at: Option<BlockHash>,
-    ) -> Vec<VestingInfo<Balance, BlockNumber>>;
+    ) -> Vec<VestingSchedule<BlockNumber, Balance>>;
 }
 
 /// Pallet vesting api.
 #[async_trait::async_trait]
 pub trait VestingUserApi {
-    /// API for [`vest`](https://paritytech.github.io/substrate/master/module_vesting/pallet/enum.Call.html#variant.vest) call.
-    async fn vest(&self, status: TxStatus) -> anyhow::Result<TxInfo>;
+    /// API for claim call.
+    async fn claim(&self, currency_id: CurrencyId, status: TxStatus) -> anyhow::Result<TxInfo>;
 
-    /// API for [`vest_other`](https://paritytech.github.io/substrate/master/module_vesting/pallet/enum.Call.html#variant.vest_other) call.
-    async fn vest_other(&self, status: TxStatus, other: AccountId) -> anyhow::Result<TxInfo>;
+    /// API for claim_for call.
+    async fn claim_for(
+        &self,
+        currency_id: CurrencyId,
+        dest: AccountId,
+        status: TxStatus,
+    ) -> anyhow::Result<TxInfo>;
 
-    /// API for [`vested_transfer`](https://paritytech.github.io/substrate/master/module_vesting/pallet/enum.Call.html#variant.vested_transfer) call.
+    /// API for ested_transfer call.
     async fn vested_transfer(
         &self,
+        currency_id: CurrencyId,
         receiver: AccountId,
-        schedule: VestingInfo<Balance, BlockNumber>,
+        schedule: VestingSchedule<BlockNumber, Balance>,
         status: TxStatus,
     ) -> anyhow::Result<TxInfo>;
 
-    /// API for [`merge_schedules`](https://paritytech.github.io/substrate/master/module_vesting/pallet/enum.Call.html#variant.merge_schedules) call.
-    async fn merge_schedules(
+    /// API for update_vesting_schedules call.
+    async fn update_vesting_schedules(
         &self,
-        idx1: u32,
-        idx2: u32,
+        currency_id: CurrencyId,
+        who: AccountId,
+        schedules: Vec<VestingSchedule<BlockNumber, Balance>>,
         status: TxStatus,
     ) -> anyhow::Result<TxInfo>;
+
+    /// Legacy alias for claim with the native currency.
+    async fn vest(&self, status: TxStatus) -> anyhow::Result<TxInfo>;
+
+    /// Legacy alias for claim_for with the native currency.
+    async fn vest_other(&self, status: TxStatus, other: AccountId) -> anyhow::Result<TxInfo>;
 }
 
 #[async_trait::async_trait]
@@ -86,51 +106,82 @@ impl<C: ConnectionApi> VestingApi for C {
     async fn get_vesting(
         &self,
         who: AccountId,
+        currency_id: CurrencyId,
         at: Option<BlockHash>,
-    ) -> Vec<VestingInfo<Balance, BlockNumber>> {
-        let addrs = api::storage().vesting().vesting(Static(who));
-
-        self.get_storage_entry(&addrs, at).await.0
+    ) -> Vec<VestingSchedule<BlockNumber, Balance>> {
+        match currency_id {
+            CurrencyId::Token(TokenSymbol::SEU) => {
+                let addrs = api::storage().vesting().native_vesting_schedules(who);
+                self.get_storage_entry(&addrs, at).await.0
+            }
+            CurrencyId::Token(TokenSymbol::SEUSD) => {
+                let addrs = api::storage().vesting().vesting_schedules(who);
+                self.get_storage_entry(&addrs, at).await.0
+            }
+            _ => Vec::new(),
+        }
     }
 }
 
 #[async_trait::async_trait]
 impl<S: SignedConnectionApi> VestingUserApi for S {
-    async fn vest(&self, status: TxStatus) -> anyhow::Result<TxInfo> {
-        let tx = api::tx().vesting().vest();
+    async fn claim(&self, currency_id: CurrencyId, status: TxStatus) -> anyhow::Result<TxInfo> {
+        let tx = api::tx().vesting().claim(currency_id);
 
         self.send_tx(tx, status).await
     }
 
-    async fn vest_other(&self, status: TxStatus, other: AccountId) -> anyhow::Result<TxInfo> {
+    async fn claim_for(
+        &self,
+        currency_id: CurrencyId,
+        dest: AccountId,
+        status: TxStatus,
+    ) -> anyhow::Result<TxInfo> {
         let tx = api::tx()
             .vesting()
-            .vest_other(MultiAddress::Id(other.into()));
+            .claim_for(currency_id, MultiAddress::Id(dest));
 
         self.send_tx(tx, status).await
     }
 
     async fn vested_transfer(
         &self,
+        currency_id: CurrencyId,
         receiver: AccountId,
-        schedule: VestingInfo<Balance, BlockNumber>,
+        schedule: VestingSchedule<BlockNumber, Balance>,
         status: TxStatus,
     ) -> anyhow::Result<TxInfo> {
-        let tx = api::tx()
-            .vesting()
-            .vested_transfer(MultiAddress::Id(receiver.into()), schedule);
+        let tx = api::tx().vesting().vested_transfer(
+            currency_id,
+            MultiAddress::Id(receiver),
+            schedule,
+        );
 
         self.send_tx(tx, status).await
     }
 
-    async fn merge_schedules(
+    async fn update_vesting_schedules(
         &self,
-        idx1: u32,
-        idx2: u32,
+        currency_id: CurrencyId,
+        who: AccountId,
+        schedules: Vec<VestingSchedule<BlockNumber, Balance>>,
         status: TxStatus,
     ) -> anyhow::Result<TxInfo> {
-        let tx = api::tx().vesting().merge_schedules(idx1, idx2);
+        let tx = api::tx().vesting().update_vesting_schedules(
+            currency_id,
+            MultiAddress::Id(who),
+            schedules,
+        );
 
         self.send_tx(tx, status).await
+    }
+
+    async fn vest(&self, status: TxStatus) -> anyhow::Result<TxInfo> {
+        self.claim(CurrencyId::Token(TokenSymbol::SEU), status).await
+    }
+
+    async fn vest_other(&self, status: TxStatus, other: AccountId) -> anyhow::Result<TxInfo> {
+        self.claim_for(CurrencyId::Token(TokenSymbol::SEU), other, status)
+            .await
     }
 }

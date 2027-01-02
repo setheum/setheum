@@ -38,12 +38,13 @@
 pub use crate::setheum::api::runtime_types::*;
 use crate::{
     api::runtime_types::{
-        primitives::app::Public as SetBFTPublic,
+        pallet_im_online::sr25519::app_sr25519::Public as ImOnlinePublic,
+        setheum_primitives::setbft::app::Public as SetBFTPublic,
+        sp_authority_discovery::app::Public as AuthorityDiscoveryPublic,
         sp_consensus_aura::sr25519::app_sr25519::Public as AuraPublic,
-        sp_core::{ed25519::Public as EdPublic, sr25519::Public as SrPublic},
     },
     pallet_staking::EraRewardPoints,
-    setheum_runtime::SessionKeys,
+    setheum_runtime::opaque::SessionKeys,
     sp_weights::weight_v2::Weight,
 };
 
@@ -59,18 +60,28 @@ impl<AccountId> Default for EraRewardPoints<AccountId> {
 // Manually implementing decoding
 impl From<Vec<u8>> for SessionKeys {
     fn from(bytes: Vec<u8>) -> Self {
-        assert_eq!(bytes.len(), 64);
+        assert_eq!(bytes.len(), 128);
         Self {
-            aura: AuraPublic(SrPublic(
+            aura: AuraPublic(
                 bytes[..32]
                     .try_into()
                     .expect("Failed to convert bytes slice to an Aura key!"),
-            )),
-            setbft: SetBFTPublic(EdPublic(
+            ),
+            setbft: SetBFTPublic(
                 bytes[32..64]
                     .try_into()
-                    .expect("Failed to convert bytes slice to an SetBFT key!"),
-            )),
+                    .expect("Failed to convert bytes slice to a SetBFT key!"),
+            ),
+            im_online: ImOnlinePublic(
+                bytes[64..96]
+                    .try_into()
+                    .expect("Failed to convert bytes slice to an ImOnline key!"),
+            ),
+            authority_discovery: AuthorityDiscoveryPublic(
+                bytes[96..128]
+                    .try_into()
+                    .expect("Failed to convert bytes slice to an AuthorityDiscovery key!"),
+            ),
         }
     }
 }

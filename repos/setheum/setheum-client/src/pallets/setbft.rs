@@ -41,8 +41,8 @@ use subxt::rpc_params;
 use crate::{
     api,
     api::runtime_types::{
-        module_setbft::pallet::Call::set_emergency_finalizer, primitives::app::Public,
-        sp_core::ed25519::Public as EdPublic,
+        module_setbft::pallet::Call::set_emergency_finalizer,
+        setheum_primitives::setbft::app::Public,
     },
     connections::TxInfo,
     module_setbft::pallet::Call::schedule_finality_version_change,
@@ -109,7 +109,7 @@ pub trait SetBFTRpc {
 #[async_trait::async_trait]
 impl<C: ConnectionApi> SetBFTApi for C {
     async fn finality_version(&self, at: Option<BlockHash>) -> Version {
-        let addrs = api::storage().setbft().finality_version();
+        let addrs = api::storage().set_bft().finality_version();
 
         self.get_storage_entry(&addrs, at).await
     }
@@ -123,11 +123,11 @@ impl<C: ConnectionApi> SetBFTApi for C {
     }
 
     async fn emergency_finalizer(&self, at: Option<BlockHash>) -> Option<[u8; 32]> {
-        let addrs = api::storage().setbft().emergency_finalizer();
+        let addrs = api::storage().set_bft().emergency_finalizer();
 
         self.get_storage_entry_maybe(&addrs, at)
             .await
-            .map(|public| public.0 .0)
+            .map(|public| public.0)
     }
 }
 
@@ -139,7 +139,7 @@ impl SetBFTSudoApi for RootConnection {
         status: TxStatus,
     ) -> anyhow::Result<TxInfo> {
         let call = SetBFT(set_emergency_finalizer {
-            emergency_finalizer: Public(EdPublic(finalizer.into())),
+            emergency_finalizer: Public(finalizer.0),
         });
         self.sudo_unchecked(call, status).await
     }

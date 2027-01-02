@@ -108,7 +108,7 @@ pub const AVERAGE_ON_INITIALIZE_RATIO: Perbill = Perbill::from_perthousand(25);
 /// used by  Operational  extrinsics.
 const NORMAL_DISPATCH_RATIO: Perbill = Perbill::from_percent(75);
 /// We allow for 1 seconds of compute with a 3 seconds average block time.
-pub const MAXIMUM_BLOCK_WEIGHT: Weight = Weight::from_parts(1000 * WEIGHT_PER_MILLIS, 0);
+pub const MAXIMUM_BLOCK_WEIGHT: Weight = Weight::from_parts(1000 * WEIGHT_PER_MILLIS, u64::MAX);
 
 const_assert!(NORMAL_DISPATCH_RATIO.deconstruct() >= AVERAGE_ON_INITIALIZE_RATIO.deconstruct());
 

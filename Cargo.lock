@@ -17923,6 +17923,7 @@ dependencies = [
  "serde_json",
  "sheyth-vm",
  "sheyth-vm-uapi",
+ "sp-core 37.0.0",
  "sp-runtime 42.0.0",
  "spinit-test-macro",
  "thiserror 1.0.69",
