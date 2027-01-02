@@ -81,7 +81,7 @@ impl ContractBundle {
 
         let binary = metadata
             .source
-            .contract_binary
+            .wasm
             .ok_or(Error::BundleLoadFailed(
                 "Failed to get the WASM blob from the contract file".to_string(),
             ))?

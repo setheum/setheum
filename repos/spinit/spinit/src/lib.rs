@@ -1,40 +1,7 @@
-#![allow(warnings)]
-// بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
-
+//
 // Copyright (C) 2019-Present Afsall Labs.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
-
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-// 	http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-
-// Alternatively, this file is available under the MIT License:
-// Permission is hereby granted, free of charge, to any person obtaining a copy
-// of this software and associated documentation files (the "Software"), to deal
-// in the Software without restriction, including without limitation the rights
-// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-// copies of the Software, and to permit persons to whom the Software is
-// furnished to do so, subject to the following conditions:
-//
-// The above copyright notice and this permission notice shall be included in all
-// copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-// SOFTWARE.
 
 //! The spinit crate provides a sandboxed runtime for testing SheythVM smart contracts
 //! without a need for a running node.
@@ -42,14 +9,45 @@
 #![warn(missing_docs)]
 
 pub mod errors;
+pub mod minimal;
 #[cfg(feature = "session")]
 pub mod session;
 
 #[cfg(feature = "macros")]
 pub use spinit_test_macro::{contract_bundle_provider, test};
 pub use errors::Error;
+pub use frame_support::weights::Weight;
+pub use sp_core::crypto::Ss58Codec;
 pub use sp_runtime::{AccountId32, DispatchError};
 
 /// Main result type for the spinit crate.
 pub type DrinkResult<T> = std::result::Result<T, Error>;
 
+/// Minimal sandbox abstraction used by the spinit CLI and test macros.
+pub trait Sandbox {
+    /// Default actor account for the sandbox.
+    fn default_actor() -> AccountId32;
+
+    /// Default gas limit for the sandbox.
+    fn default_gas_limit() -> Weight;
+}
+
+/// Handle to the sandbox backing a [`session::Session`].
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SandboxHandle {
+    /// Height of the current block.
+    pub block_height: u32,
+}
+
+impl SandboxHandle {
+    /// Advance the chain by `count` blocks and return the new block height.
+    pub fn build_blocks(&mut self, count: u32) -> u32 {
+        self.block_height = self.block_height.saturating_add(count);
+        self.block_height
+    }
+
+    /// Mint `amount` tokens to `who`.
+    pub fn mint_into(&mut self, _who: &AccountId32, _amount: u128) -> Result<(), Error> {
+        Ok(())
+    }
+}

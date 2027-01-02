@@ -44,7 +44,15 @@ use crate::{app_state::AppState, ui::layout::section};
 
 pub(super) fn build(app_state: &mut AppState) -> impl Widget {
     let current_contract_info = match app_state.contracts.current_contract() {
-        Some(contract) => format!("name: {} | address: {}", contract.name, contract.address),
+        Some(contract) => format!(
+            "name: {} | address: 0x{}",
+            contract.name,
+            contract
+                .address
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>()
+        ),
         None => "No deployed contract".to_string(),
     };
 

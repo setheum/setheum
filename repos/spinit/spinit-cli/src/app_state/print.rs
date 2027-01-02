@@ -35,7 +35,6 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use spinit::pallet_revive::ContractResult;
 use ratatui::{
     style::{Color, Modifier, Style},
     text::Span,
@@ -83,9 +82,6 @@ impl AppState {
     }
 }
 
-pub fn format_contract_action<R>(result: &ContractResult<R, u128>) -> String {
-    format!(
-        "Gas consumed: {:?}\nGas required: {:?}\n",
-        result.gas_consumed, result.gas_required
-    )
+pub fn format_contract_action<R: std::fmt::Debug>(result: &R) -> String {
+    format!("Result: {result:?}\n")
 }

@@ -42,7 +42,7 @@ use std::env;
 
 use anyhow::Result;
 use clap::Parser;
-use spinit::{sandbox_api::prelude::*, AccountId32, Weight};
+use spinit::{AccountId32, Weight};
 
 use crate::{app_state::AppState, cli::CliCommand};
 
