@@ -1,4 +1,3 @@
-// بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
 
 // Copyright (C) 2019-Present Afsall Labs.
@@ -40,7 +39,7 @@
 use super::*;
 use frame_support::{construct_runtime, derive_impl, ord_parameter_types, parameter_types, traits::ConstU64};
 use frame_system::EnsureSignedBy;
-use module_support::SwapLimit;
+use module_support::swap_legacy::{SwapLimit, SwapManager};
 use primitives::{DexShare, Moment, TokenSymbol};
 use sp_core::H160;
 use sp_runtime::{
@@ -53,12 +52,17 @@ pub type AccountId = u128;
 
 pub const SEU: CurrencyId = CurrencyId::Token(TokenSymbol::SEU);
 pub const SEUSD: CurrencyId = CurrencyId::Token(TokenSymbol::SEUSD);
+pub const FA: CurrencyId = CurrencyId::ForeignAsset(0);
+pub const LP_SEU_SEUSD: CurrencyId =
+	CurrencyId::DexShare(DexShare::Token(TokenSymbol::SEU), DexShare::Token(TokenSymbol::SEUSD));
 
 mod dex_oracle {
 	pub use super::super::*;
 }
 
 parameter_types! {
+	pub static SEUSEUSDPair: TradingPair = TradingPair::from_currency_ids(SEU, SEUSD).unwrap();
+	pub static FASEUSDPair: TradingPair = TradingPair::from_currency_ids(FA, SEUSD).unwrap();
 }
 
 #[derive_impl(frame_system::config_preludes::TestDefaultConfig as frame_system::DefaultConfig)]
@@ -77,9 +81,15 @@ impl pallet_timestamp::Config for Runtime {
 }
 
 thread_local! {
+	static SEU_SEUSD_POOL: RefCell<(Balance, Balance)> = RefCell::new((Zero::zero(), Zero::zero()));
+	static FA_SEUSD_POOL: RefCell<(Balance, Balance)> = RefCell::new((Zero::zero(), Zero::zero()));
 }
 
 pub fn set_pool(trading_pair: &TradingPair, pool_0: Balance, pool_1: Balance) {
+	if *trading_pair == SEUSEUSDPair::get() {
+		SEU_SEUSD_POOL.with(|v| *v.borrow_mut() = (pool_0, pool_1));
+	} else if *trading_pair == FASEUSDPair::get() {
+		FA_SEUSD_POOL.with(|v| *v.borrow_mut() = (pool_0, pool_1));
 	}
 }
 
@@ -88,6 +98,10 @@ impl SwapManager<AccountId, Balance, CurrencyId> for MockDEX {
 	fn get_liquidity_pool(currency_id_0: CurrencyId, currency_id_1: CurrencyId) -> (Balance, Balance) {
 		TradingPair::from_currency_ids(currency_id_0, currency_id_1)
 			.map(|trading_pair| {
+				if trading_pair == SEUSEUSDPair::get() {
+					SEU_SEUSD_POOL.with(|v| *v.borrow())
+				} else if trading_pair == FASEUSDPair::get() {
+					FA_SEUSD_POOL.with(|v| *v.borrow())
 				} else {
 					(0, 0)
 				}
@@ -162,7 +176,7 @@ construct_runtime!(
 	pub enum Runtime {
 		System: frame_system,
 		Timestamp: pallet_timestamp,
-		Oracle: oracle,
+		DexOracle: dex_oracle,
 	}
 );
 
