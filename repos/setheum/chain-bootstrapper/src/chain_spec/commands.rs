@@ -64,6 +64,7 @@ pub struct BootstrapChainCmd {
 }
 
 impl BootstrapChainCmd {
+	#[allow(clippy::result_large_err)]
 	pub fn run(&self) -> Result<(), Error> {
 		let base_path: BasePath = self.base_path.clone().into();
 		let backup_dir = &self.backup_dir;
@@ -113,6 +114,7 @@ pub struct ConvertChainspecToRawCmd {
 }
 
 impl ConvertChainspecToRawCmd {
+	#[allow(clippy::result_large_err)]
 	pub fn run(&self) -> Result<(), Error> {
 		let spec = SetheumChainSpec::from_json_file(self.chain.to_owned()).expect("Cannot read chainspec");
 

@@ -149,7 +149,7 @@ pub fn call(app_state: &mut AppState, message: String, args: Vec<String>) {
         .session
         .call_with_address::<()>(address, &message, &args)
     {
-        Ok(result) => app_state.print(&format!("Result: {:?}", result)),
+        Ok(result) => app_state.print(&format!("Result: {result:?}")),
         Err(err) => app_state.print_error(&format!("Failed to call contract\n{err}")),
     };
 

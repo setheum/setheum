@@ -146,6 +146,7 @@ fn generate_genesis_config(
 	})
 }
 
+#[allow(clippy::result_large_err)]
 pub fn build_chain_spec_json(
 	is_raw_chainspec: bool,
 	chain_params: &ChainSpecParams,

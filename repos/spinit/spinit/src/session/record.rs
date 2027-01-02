@@ -35,7 +35,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use parity_scale_codec::{Decode, Encode};
+use parity_scale_codec::Decode;
 
 use crate::{
     errors::MessageResult,
@@ -58,6 +58,7 @@ impl Record {
         self.deploy_returns.push(return_value);
     }
 
+    #[allow(dead_code)]
     pub(super) fn push_call_return(&mut self, return_value: Vec<u8>) {
         self.call_returns.push(return_value);
     }

@@ -132,14 +132,14 @@ impl RemoveCommand {
             .map(|b| parse_balance(&b, &token_metadata))
             .transpose()
             .map_err(|e| {
-                anyhow::anyhow!("Failed to parse storage_deposit_limit option: {}", e)
+                anyhow::anyhow!("Failed to parse storage_deposit_limit option: {e}")
             })?;
         let code_hash = self
             .code_hash
             .clone()
             .map(|h| parse_code_hash(&h))
             .transpose()
-            .map_err(|e| anyhow::anyhow!("Failed to parse code_hash option: {}", e))?;
+            .map_err(|e| anyhow::anyhow!("Failed to parse code_hash option: {e}"))?;
         let extrinsic_opts = ExtrinsicOptsBuilder::new(signer)
             .file(self.extrinsic_cli_opts.file.clone())
             .manifest_path(self.extrinsic_cli_opts.manifest_path.clone())
@@ -176,17 +176,16 @@ impl RemoveCommand {
                     "code_hash": remove_result,
                 });
                 let json_object = serde_json::to_string_pretty(&json_object)?;
-                println!("{}", json_object);
+                println!("{json_object}");
             } else {
-                println!("{}", output_events);
+                println!("{output_events}");
                 name_value_println!("Code hash", format!("{remove_result:?}"));
             }
             Result::<(), ErrorVariant>::Ok(())
         } else {
             let error_code_hash = hex::encode(remove_exec.final_code_hash());
             Err(anyhow::anyhow!(
-                "Error removing the code for the supplied code hash: {}",
-                error_code_hash
+                "Error removing the code for the supplied code hash: {error_code_hash}"
             )
             .into())
         }

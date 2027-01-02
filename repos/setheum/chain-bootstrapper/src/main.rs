@@ -78,6 +78,7 @@ pub enum Subcommand {
 	Key(sc_cli::KeySubcommand),
 }
 
+#[allow(clippy::result_large_err)]
 fn main() -> sc_cli::Result<()> {
 	let cli = Cli::parse();
 

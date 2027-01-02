@@ -39,6 +39,7 @@ use sc_chain_spec::ChainType;
 use sc_cli::Error;
 use sp_application_crypto::Ss58Codec;
 
+#[allow(clippy::result_large_err)]
 fn parse_chaintype(s: &str) -> Result<ChainType, Error> {
 	Ok(match s {
 		CHAINTYPE_DEV => ChainType::Development,
@@ -49,6 +50,7 @@ fn parse_chaintype(s: &str) -> Result<ChainType, Error> {
 }
 
 /// Generate AccountId based on string command line argument.
+#[allow(clippy::result_large_err)]
 fn parse_account_id(s: &str) -> Result<AccountId, Error> {
 	Ok(AccountId::from_string(s).expect("Passed string is not a hex encoding of a public key"))
 }
