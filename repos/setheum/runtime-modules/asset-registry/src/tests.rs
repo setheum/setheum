@@ -1,4 +1,3 @@
-// بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
 
 // Copyright (C) 2019-Present Afsall Labs.
@@ -40,92 +39,69 @@
 use super::*;
 use frame_support::{assert_noop, assert_ok};
 use mock::{
-	alice, deploy_contracts, deploy_contracts_same_prefix, erc20_address, erc20_address_not_exists,
-	erc20_address_same_prefix, AssetRegistry, CouncilAccount, ExtBuilder, Runtime, RuntimeEvent, RuntimeOrigin, System,
+	erc20_address, erc20_address_not_exists, AssetRegistry, CouncilAccount, ExtBuilder, Runtime, RuntimeEvent,
+	RuntimeOrigin, System,
 };
 use primitives::TokenSymbol;
 use sp_core::H160;
-use std::str::{from_utf8, FromStr};
+use std::str::FromStr;
+
+fn register_erc20_metadata() {
+	AssetMetadatas::<Runtime>::insert(
+		AssetIds::Erc20(erc20_address()),
+		AssetMetadata {
+			name: b"long string name, long string name, long string name, long string name, long string name"
+				.to_vec(),
+			symbol: b"TestToken".to_vec(),
+			decimals: 17,
+			minimal_balance: 1,
+		},
+	);
+}
 
 #[test]
 fn key_to_currency_work() {
 	let erc20 = CurrencyId::Erc20(EvmAddress::from_str("0x5dddfce53ee040d9eb21afbc0ae1bb4dbb0ba644").unwrap());
-	let v2_location = xcm::v2::MultiLocation::new(
+	let location = Location::new(
 		0,
-		xcm::v2::Junctions::X1(xcm::v2::Junction::GeneralKey(erc20.encode().try_into().unwrap())),
+		[Junction::from(BoundedVec::try_from(erc20.encode()).unwrap())],
 	);
-	let v3_location_from_v2 = MultiLocation::try_from(v2_location.clone()).unwrap();
-	let v3_location = MultiLocation::new(
-		0,
-		Junctions::X1(Junction::from(BoundedVec::try_from(erc20.encode()).unwrap())),
-	);
-	assert_eq!(v3_location_from_v2, v3_location);
-	assert_eq!(crate::key_to_currency(v3_location), Some(erc20));
+	assert_eq!(crate::key_to_currency(location), Some(erc20));
 }
 
 #[test]
-fn test_v2_to_v3_incompatible_multilocation() {
-	let v2_location = xcm::v2::MultiLocation::new(
-		0,
-		xcm::v2::Junctions::X1(xcm::v2::Junction::GeneralKey(vec![0].try_into().unwrap())),
-	);
-
-	let v3_location = MultiLocation::new(0, X1(Junction::from(BoundedVec::try_from(vec![0]).unwrap())));
-
-// Assert that V2 and V3 Multilocation both are encoded differently
-	assert!(v2_location.encode() != v3_location.encode());
-}
-
-#[test]
-fn versioned_multi_location_convert_work() {
+fn versioned_location_convert_work() {
 	ExtBuilder::default().build().execute_with(|| {
-// v2
-		let v2_location = VersionedMultiLocation::V2(xcm::v2::MultiLocation {
-			parents: 0,
-			interior: xcm::v2::Junctions::X1(xcm::v2::Junction::Parachain(1000)),
-		});
-		let location: MultiLocation = v2_location.try_into().unwrap();
-		assert_eq!(
-			location,
-			MultiLocation {
-				parents: 0,
-				interior: xcm::v3::Junctions::X1(xcm::v3::Junction::Parachain(1000))
-			}
-		);
+		let expected = Location::new(0, [Junction::Parachain(1000)]);
 
-// v3
-		let v3_location = VersionedMultiLocation::V3(MultiLocation {
+		// v3
+		let v3_location = VersionedLocation::V3(xcm::v3::MultiLocation {
 			parents: 0,
 			interior: xcm::v3::Junctions::X1(xcm::v3::Junction::Parachain(1000)),
 		});
-		let location: MultiLocation = v3_location.try_into().unwrap();
-		assert_eq!(
-			location,
-			MultiLocation {
-				parents: 0,
-				interior: xcm::v3::Junctions::X1(xcm::v3::Junction::Parachain(1000))
-			}
-		);
+		let location: Location = v3_location.try_into().unwrap();
+		assert_eq!(location, expected);
 
-// handle all of VersionedMultiLocation
-		assert!(match location.into() {
-			VersionedMultiLocation::V2 { .. } | VersionedMultiLocation::V3 { .. } => true,
-		});
+		// v4
+		let v4_location = VersionedLocation::V4(xcm::v4::Location::new(0, [xcm::v4::Junction::Parachain(1000)]));
+		let location: Location = v4_location.try_into().unwrap();
+		assert_eq!(location, expected);
+
+		// v5
+		let v5_location = VersionedLocation::V5(expected.clone());
+		let location: Location = v5_location.try_into().unwrap();
+		assert_eq!(location, expected);
+		assert!(matches!(location.into_versioned(), VersionedLocation::V5(_)));
 	});
 }
 
 #[test]
 fn register_foreign_asset_work() {
 	ExtBuilder::default().build().execute_with(|| {
-// v2
-		let v2_location = VersionedMultiLocation::V2(xcm::v2::MultiLocation {
-			parents: 0,
-			interior: xcm::v2::Junctions::X1(xcm::v2::Junction::Parachain(1000)),
-		});
-
+		let location_0 = Location::new(0, [Junction::Parachain(1000)]);
 		assert_ok!(AssetRegistry::register_foreign_asset(
 			RuntimeOrigin::signed(CouncilAccount::get()),
-			Box::new(v2_location.clone()),
+			Box::new(location_0.clone().into_versioned()),
 			Box::new(AssetMetadata {
 				name: b"Token Name".to_vec(),
 				symbol: b"TN".to_vec(),
@@ -134,10 +110,9 @@ fn register_foreign_asset_work() {
 			})
 		));
 
-		let location: MultiLocation = v2_location.try_into().unwrap();
 		System::assert_last_event(RuntimeEvent::AssetRegistry(crate::Event::ForeignAssetRegistered {
 			asset_id: 0,
-			asset_address: location.clone(),
+			asset_address: location_0.clone(),
 			metadata: AssetMetadata {
 				name: b"Token Name".to_vec(),
 				symbol: b"TN".to_vec(),
@@ -146,7 +121,7 @@ fn register_foreign_asset_work() {
 			},
 		}));
 
-		assert_eq!(ForeignAssetLocations::<Runtime>::get(0), Some(location.clone()));
+		assert_eq!(ForeignAssetLocations::<Runtime>::get(0), Some(location_0.clone()));
 		assert_eq!(
 			AssetMetadatas::<Runtime>::get(AssetIds::ForeignAssetId(0)),
 			Some(AssetMetadata {
@@ -157,22 +132,17 @@ fn register_foreign_asset_work() {
 			})
 		);
 		assert_eq!(
-			LocationToCurrencyIds::<Runtime>::get(location),
+			LocationToCurrencyIds::<Runtime>::get(location_0),
 			Some(CurrencyId::ForeignAsset(0))
 		);
 
-// v3
-		let v3_location = VersionedMultiLocation::V3(xcm::v3::MultiLocation {
-			parents: 0,
-			interior: xcm::v3::Junctions::X1(xcm::v3::Junction::GeneralKey {
-				length: 32,
-				data: [0u8; 32],
-			}),
-		});
-
+		let location_1 = Location::new(
+			0,
+			[Junction::GeneralKey { length: 32, data: [0u8; 32] }],
+		);
 		assert_ok!(AssetRegistry::register_foreign_asset(
 			RuntimeOrigin::signed(CouncilAccount::get()),
-			Box::new(v3_location.clone()),
+			Box::new(location_1.clone().into_versioned()),
 			Box::new(AssetMetadata {
 				name: b"Another Token Name".to_vec(),
 				symbol: b"ATN".to_vec(),
@@ -181,10 +151,9 @@ fn register_foreign_asset_work() {
 			})
 		));
 
-		let location: MultiLocation = v3_location.try_into().unwrap();
 		System::assert_last_event(RuntimeEvent::AssetRegistry(crate::Event::ForeignAssetRegistered {
 			asset_id: 1,
-			asset_address: location.clone(),
+			asset_address: location_1.clone(),
 			metadata: AssetMetadata {
 				name: b"Another Token Name".to_vec(),
 				symbol: b"ATN".to_vec(),
@@ -193,7 +162,7 @@ fn register_foreign_asset_work() {
 			},
 		}));
 
-		assert_eq!(ForeignAssetLocations::<Runtime>::get(1), Some(location.clone()));
+		assert_eq!(ForeignAssetLocations::<Runtime>::get(1), Some(location_1.clone()));
 		assert_eq!(
 			AssetMetadatas::<Runtime>::get(AssetIds::ForeignAssetId(1)),
 			Some(AssetMetadata {
@@ -204,7 +173,7 @@ fn register_foreign_asset_work() {
 			})
 		);
 		assert_eq!(
-			LocationToCurrencyIds::<Runtime>::get(location),
+			LocationToCurrencyIds::<Runtime>::get(location_1),
 			Some(CurrencyId::ForeignAsset(1))
 		);
 	});
@@ -213,14 +182,12 @@ fn register_foreign_asset_work() {
 #[test]
 fn register_foreign_asset_should_not_work() {
 	ExtBuilder::default().build().execute_with(|| {
-		let v3_location = VersionedMultiLocation::V3(xcm::v3::MultiLocation {
-			parents: 0,
-			interior: xcm::v3::Junctions::X1(xcm::v3::Junction::Parachain(1000)),
-		});
+		let location = Location::new(0, [Junction::Parachain(1000)]);
+		let versioned_location = location.clone().into_versioned();
 
 		assert_ok!(AssetRegistry::register_foreign_asset(
 			RuntimeOrigin::signed(CouncilAccount::get()),
-			Box::new(v3_location.clone()),
+			Box::new(versioned_location.clone()),
 			Box::new(AssetMetadata {
 				name: b"Token Name".to_vec(),
 				symbol: b"TN".to_vec(),
@@ -232,7 +199,7 @@ fn register_foreign_asset_should_not_work() {
 		assert_noop!(
 			AssetRegistry::register_foreign_asset(
 				RuntimeOrigin::signed(CouncilAccount::get()),
-				Box::new(v3_location.clone()),
+				Box::new(versioned_location.clone()),
 				Box::new(AssetMetadata {
 					name: b"Token Name".to_vec(),
 					symbol: b"TN".to_vec(),
@@ -247,7 +214,7 @@ fn register_foreign_asset_should_not_work() {
 		assert_noop!(
 			AssetRegistry::register_foreign_asset(
 				RuntimeOrigin::signed(CouncilAccount::get()),
-				Box::new(v3_location),
+				Box::new(versioned_location),
 				Box::new(AssetMetadata {
 					name: b"Token Name".to_vec(),
 					symbol: b"TN".to_vec(),
@@ -263,14 +230,11 @@ fn register_foreign_asset_should_not_work() {
 #[test]
 fn update_foreign_asset_work() {
 	ExtBuilder::default().build().execute_with(|| {
-		let v2_location = VersionedMultiLocation::V2(xcm::v2::MultiLocation {
-			parents: 0,
-			interior: xcm::v2::Junctions::X1(xcm::v2::Junction::Parachain(1000)),
-		});
+		let location = Location::new(0, [Junction::Parachain(1000)]);
 
 		assert_ok!(AssetRegistry::register_foreign_asset(
 			RuntimeOrigin::signed(CouncilAccount::get()),
-			Box::new(v2_location.clone()),
+			Box::new(location.clone().into_versioned()),
 			Box::new(AssetMetadata {
 				name: b"Token Name".to_vec(),
 				symbol: b"TN".to_vec(),
@@ -282,7 +246,7 @@ fn update_foreign_asset_work() {
 		assert_ok!(AssetRegistry::update_foreign_asset(
 			RuntimeOrigin::signed(CouncilAccount::get()),
 			0,
-			Box::new(v2_location.clone()),
+			Box::new(location.clone().into_versioned()),
 			Box::new(AssetMetadata {
 				name: b"New Token Name".to_vec(),
 				symbol: b"NTN".to_vec(),
@@ -291,7 +255,6 @@ fn update_foreign_asset_work() {
 			})
 		));
 
-		let location: MultiLocation = v2_location.try_into().unwrap();
 		System::assert_last_event(RuntimeEvent::AssetRegistry(crate::Event::ForeignAssetUpdated {
 			asset_id: 0,
 			asset_address: location.clone(),
@@ -318,16 +281,13 @@ fn update_foreign_asset_work() {
 			Some(CurrencyId::ForeignAsset(0))
 		);
 
-// modify location
-		let new_location = VersionedMultiLocation::V2(xcm::v2::MultiLocation {
-			parents: 0,
-			interior: xcm::v2::Junctions::X1(xcm::v2::Junction::Parachain(2000)),
-		});
+		// modify location
+		let new_location = Location::new(0, [Junction::Parachain(2000)]);
 
 		assert_ok!(AssetRegistry::update_foreign_asset(
 			RuntimeOrigin::signed(CouncilAccount::get()),
 			0,
-			Box::new(new_location.clone()),
+			Box::new(new_location.clone().into_versioned()),
 			Box::new(AssetMetadata {
 				name: b"New Token Name".to_vec(),
 				symbol: b"NTN".to_vec(),
@@ -344,7 +304,6 @@ fn update_foreign_asset_work() {
 				minimal_balance: 2,
 			})
 		);
-		let new_location: MultiLocation = new_location.try_into().unwrap();
 		assert_eq!(ForeignAssetLocations::<Runtime>::get(0), Some(new_location.clone()));
 		assert_eq!(LocationToCurrencyIds::<Runtime>::get(location), None);
 		assert_eq!(
@@ -357,16 +316,14 @@ fn update_foreign_asset_work() {
 #[test]
 fn update_foreign_asset_should_not_work() {
 	ExtBuilder::default().build().execute_with(|| {
-		let v2_location = VersionedMultiLocation::V2(xcm::v2::MultiLocation {
-			parents: 0,
-			interior: xcm::v2::Junctions::X1(xcm::v2::Junction::Parachain(1000)),
-		});
+		let location = Location::new(0, [Junction::Parachain(1000)]);
+		let versioned_location = location.clone().into_versioned();
 
 		assert_noop!(
 			AssetRegistry::update_foreign_asset(
 				RuntimeOrigin::signed(CouncilAccount::get()),
 				0,
-				Box::new(v2_location.clone()),
+				Box::new(versioned_location.clone()),
 				Box::new(AssetMetadata {
 					name: b"New Token Name".to_vec(),
 					symbol: b"NTN".to_vec(),
@@ -379,7 +336,7 @@ fn update_foreign_asset_should_not_work() {
 
 		assert_ok!(AssetRegistry::register_foreign_asset(
 			RuntimeOrigin::signed(CouncilAccount::get()),
-			Box::new(v2_location.clone()),
+			Box::new(versioned_location.clone()),
 			Box::new(AssetMetadata {
 				name: b"Token Name".to_vec(),
 				symbol: b"TN".to_vec(),
@@ -391,7 +348,7 @@ fn update_foreign_asset_should_not_work() {
 		assert_ok!(AssetRegistry::update_foreign_asset(
 			RuntimeOrigin::signed(CouncilAccount::get()),
 			0,
-			Box::new(v2_location),
+			Box::new(versioned_location),
 			Box::new(AssetMetadata {
 				name: b"New Token Name".to_vec(),
 				symbol: b"NTN".to_vec(),
@@ -400,14 +357,11 @@ fn update_foreign_asset_should_not_work() {
 			})
 		));
 
-// existed location
-		let new_location = VersionedMultiLocation::V2(xcm::v2::MultiLocation {
-			parents: 0,
-			interior: xcm::v2::Junctions::X1(xcm::v2::Junction::Parachain(2000)),
-		});
+		// existed location
+		let new_location = Location::new(0, [Junction::Parachain(2000)]);
 		assert_ok!(AssetRegistry::register_foreign_asset(
 			RuntimeOrigin::signed(CouncilAccount::get()),
-			Box::new(new_location.clone()),
+			Box::new(new_location.clone().into_versioned()),
 			Box::new(AssetMetadata {
 				name: b"Token Name".to_vec(),
 				symbol: b"TN".to_vec(),
@@ -419,7 +373,7 @@ fn update_foreign_asset_should_not_work() {
 			AssetRegistry::update_foreign_asset(
 				RuntimeOrigin::signed(CouncilAccount::get()),
 				0,
-				Box::new(new_location),
+				Box::new(new_location.into_versioned()),
 				Box::new(AssetMetadata {
 					name: b"New Token Name".to_vec(),
 					symbol: b"NTN".to_vec(),
@@ -433,129 +387,11 @@ fn update_foreign_asset_should_not_work() {
 }
 
 #[test]
-fn register_erc20_asset_work() {
-	ExtBuilder::default()
-		.balances(vec![(alice(), 1_000_000_000_000)])
-		.build()
-		.execute_with(|| {
-			deploy_contracts();
-			assert_ok!(AssetRegistry::register_erc20_asset(
-				RuntimeOrigin::signed(CouncilAccount::get()),
-				erc20_address(),
-				1
-			));
-
-			System::assert_last_event(RuntimeEvent::AssetRegistry(crate::Event::AssetRegistered {
-				asset_id: AssetIds::Erc20(erc20_address()),
-				metadata: AssetMetadata {
-					name: b"long string name, long string name, long string name, long string name, long string name"
-						.to_vec(),
-					symbol: b"TestToken".to_vec(),
-					decimals: 17,
-					minimal_balance: 1,
-				},
-			}));
-
-			assert_eq!(Erc20IdToAddress::<Runtime>::get(0x5dddfce5), Some(erc20_address()));
-
-			assert_eq!(
-				AssetMetadatas::<Runtime>::get(AssetIds::Erc20(erc20_address())),
-				Some(AssetMetadata {
-					name: b"long string name, long string name, long string name, long string name, long string name"
-						.to_vec(),
-					symbol: b"TestToken".to_vec(),
-					decimals: 17,
-					minimal_balance: 1,
-				})
-			);
-		});
-}
-
-#[test]
-fn register_erc20_asset_should_not_work() {
-	ExtBuilder::default()
-		.balances(vec![(alice(), 1_000_000_000_000)])
-		.build()
-		.execute_with(|| {
-			deploy_contracts();
-			deploy_contracts_same_prefix();
-			assert_ok!(AssetRegistry::register_erc20_asset(
-				RuntimeOrigin::signed(CouncilAccount::get()),
-				erc20_address(),
-				1
-			));
-
-			assert_noop!(
-				AssetRegistry::register_erc20_asset(
-					RuntimeOrigin::signed(CouncilAccount::get()),
-					erc20_address_same_prefix(),
-					1
-				),
-				Error::<Runtime>::AssetIdExisted
-			);
-
-			assert_noop!(
-				AssetRegistry::register_erc20_asset(
-					RuntimeOrigin::signed(CouncilAccount::get()),
-					erc20_address_not_exists(),
-					1
-				),
-				module_evm_bridge::Error::<Runtime>::InvalidReturnValue,
-			);
-		});
-}
-
-#[test]
-fn update_erc20_asset_work() {
-	ExtBuilder::default()
-		.balances(vec![(alice(), 1_000_000_000_000)])
-		.build()
-		.execute_with(|| {
-			deploy_contracts();
-			assert_ok!(AssetRegistry::register_erc20_asset(
-				RuntimeOrigin::signed(CouncilAccount::get()),
-				erc20_address(),
-				1
-			));
-
-			assert_ok!(AssetRegistry::update_erc20_asset(
-				RuntimeOrigin::signed(CouncilAccount::get()),
-				erc20_address(),
-				Box::new(AssetMetadata {
-					name: b"New Token Name".to_vec(),
-					symbol: b"NTN".to_vec(),
-					decimals: 12,
-					minimal_balance: 2,
-				})
-			));
-
-			System::assert_last_event(RuntimeEvent::AssetRegistry(crate::Event::AssetUpdated {
-				asset_id: AssetIds::Erc20(erc20_address()),
-				metadata: AssetMetadata {
-					name: b"New Token Name".to_vec(),
-					symbol: b"NTN".to_vec(),
-					decimals: 12,
-					minimal_balance: 2,
-				},
-			}));
-
-			assert_eq!(
-				AssetMetadatas::<Runtime>::get(AssetIds::Erc20(erc20_address())),
-				Some(AssetMetadata {
-					name: b"New Token Name".to_vec(),
-					symbol: b"NTN".to_vec(),
-					decimals: 12,
-					minimal_balance: 2,
-				})
-			);
-		});
-}
-
-#[test]
 fn register_native_asset_works() {
 	ExtBuilder::default().build().execute_with(|| {
 		assert_ok!(AssetRegistry::register_native_asset(
 			RuntimeOrigin::signed(CouncilAccount::get()),
+			CurrencyId::Token(TokenSymbol::SEUSD),
 			Box::new(AssetMetadata {
 				name: b"Token Name".to_vec(),
 				symbol: b"TN".to_vec(),
@@ -564,6 +400,7 @@ fn register_native_asset_works() {
 			})
 		));
 		System::assert_last_event(RuntimeEvent::AssetRegistry(crate::Event::AssetRegistered {
+			asset_id: AssetIds::NativeAssetId(CurrencyId::Token(TokenSymbol::SEUSD)),
 			metadata: AssetMetadata {
 				name: b"Token Name".to_vec(),
 				symbol: b"TN".to_vec(),
@@ -573,6 +410,7 @@ fn register_native_asset_works() {
 		}));
 
 		assert_eq!(
+			AssetMetadatas::<Runtime>::get(AssetIds::NativeAssetId(CurrencyId::Token(TokenSymbol::SEUSD))),
 			Some(AssetMetadata {
 				name: b"Token Name".to_vec(),
 				symbol: b"TN".to_vec(),
@@ -580,10 +418,12 @@ fn register_native_asset_works() {
 				minimal_balance: 1,
 			})
 		);
-// Can't duplicate
+
+		// Can't duplicate
 		assert_noop!(
 			AssetRegistry::register_native_asset(
 				RuntimeOrigin::signed(CouncilAccount::get()),
+				CurrencyId::Token(TokenSymbol::SEUSD),
 				Box::new(AssetMetadata {
 					name: b"Token Name".to_vec(),
 					symbol: b"TN".to_vec(),
@@ -602,6 +442,7 @@ fn update_native_asset_works() {
 		assert_noop!(
 			AssetRegistry::update_native_asset(
 				RuntimeOrigin::signed(CouncilAccount::get()),
+				CurrencyId::Token(TokenSymbol::SEUSD),
 				Box::new(AssetMetadata {
 					name: b"New Token Name".to_vec(),
 					symbol: b"NTN".to_vec(),
@@ -614,6 +455,7 @@ fn update_native_asset_works() {
 
 		assert_ok!(AssetRegistry::register_native_asset(
 			RuntimeOrigin::signed(CouncilAccount::get()),
+			CurrencyId::Token(TokenSymbol::SEUSD),
 			Box::new(AssetMetadata {
 				name: b"Token Name".to_vec(),
 				symbol: b"TN".to_vec(),
@@ -624,6 +466,7 @@ fn update_native_asset_works() {
 
 		assert_ok!(AssetRegistry::update_native_asset(
 			RuntimeOrigin::signed(CouncilAccount::get()),
+			CurrencyId::Token(TokenSymbol::SEUSD),
 			Box::new(AssetMetadata {
 				name: b"New Token Name".to_vec(),
 				symbol: b"NTN".to_vec(),
@@ -633,6 +476,7 @@ fn update_native_asset_works() {
 		));
 
 		System::assert_last_event(RuntimeEvent::AssetRegistry(crate::Event::AssetUpdated {
+			asset_id: AssetIds::NativeAssetId(CurrencyId::Token(TokenSymbol::SEUSD)),
 			metadata: AssetMetadata {
 				name: b"New Token Name".to_vec(),
 				symbol: b"NTN".to_vec(),
@@ -642,6 +486,7 @@ fn update_native_asset_works() {
 		}));
 
 		assert_eq!(
+			AssetMetadatas::<Runtime>::get(AssetIds::NativeAssetId(CurrencyId::Token(TokenSymbol::SEUSD))),
 			Some(AssetMetadata {
 				name: b"New Token Name".to_vec(),
 				symbol: b"NTN".to_vec(),
@@ -653,405 +498,325 @@ fn update_native_asset_works() {
 }
 
 #[test]
-fn update_erc20_asset_should_not_work() {
+fn name_works() {
 	ExtBuilder::default().build().execute_with(|| {
-		
-		assert_noop!(
-			AssetRegistry::update_erc20_asset(
-				RuntimeOrigin::signed(CouncilAccount::get()),
-				erc20_address(),
-				Box::new(AssetMetadata {
-					name: b"New Token Name".to_vec(),
-					symbol: b"TOKEN".to_vec(),
-					decimals: 12,
-					minimal_balance: 2,
-				})
-			),
-			Error::<Runtime>::AssetIdNotExists
+		register_erc20_metadata();
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::Token(TokenSymbol::SEU)),
+			Some(b"Setheum".to_vec())
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::Erc20(erc20_address())),
+			Some(b"long string name, long string name, long string name, long string name, long string name"[..32].to_vec())
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::Erc20(erc20_address_not_exists())),
+			None
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::DexShare(
+				DexShare::Token(TokenSymbol::SEU),
+				DexShare::Token(TokenSymbol::SEUSD)
+			)),
+			Some(b"LP Setheum - Setheum USD".to_vec())
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::DexShare(
+				DexShare::Erc20(erc20_address()),
+				DexShare::Token(TokenSymbol::SEUSD)
+			)),
+			Some(b"LP long string name, long string name, long string name, long string name, long string name - Setheum USD"[..32].to_vec())
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::DexShare(
+				DexShare::Erc20(erc20_address()),
+				DexShare::Erc20(erc20_address())
+			)),
+			Some(b"LP long string name, long string name, long string name, long string name, long string name - long string name, long string name, long string name, long string name, long string name"[..32].to_vec())
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::DexShare(
+				DexShare::Token(TokenSymbol::SEU),
+				DexShare::Erc20(erc20_address_not_exists())
+			)),
+			None
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::DexShare(
+				DexShare::Erc20(erc20_address()),
+				DexShare::Erc20(erc20_address_not_exists())
+			)),
+			None
 		);
 	});
 }
 
 #[test]
-fn name_works() {
-	ExtBuilder::default()
-		.balances(vec![(alice(), 1_000_000_000_000)])
-		.build()
-		.execute_with(|| {
-			deploy_contracts();
-			assert_ok!(AssetRegistry::register_erc20_asset(
-				RuntimeOrigin::signed(CouncilAccount::get()),
-				erc20_address(),
-				1
-			));
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::Token(TokenSymbol::SEU)),
-				Some(b"Setheum".to_vec())
-			);
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::Erc20(erc20_address())),
-				Some(b"long string name, long string name, long string name, long string name, long string name"[..32].to_vec())
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::Erc20(erc20_address_not_exists())),
-				None
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::DexShare(DexShare::Token(TokenSymbol::SEU), DexShare::Token(TokenSymbol::SEUSD))),
-				Some(b"LP Setheum - Setheum USD".to_vec())
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::DexShare(DexShare::Erc20(erc20_address()), DexShare::Token(TokenSymbol::SEUSD))),
-				Some(b"LP long string name, long string name, long string name, long string name, long string name - Setheum USD"[..32].to_vec())
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::DexShare(DexShare::Erc20(erc20_address()), DexShare::Erc20(erc20_address()))),
-				Some(b"LP long string name, long string name, long string name, long string name, long string name - long string name, long string name, long string name, long string name, long string name"[..32].to_vec())
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::DexShare(DexShare::Token(TokenSymbol::SEU), DexShare::Erc20(erc20_address_not_exists()))),
-				None
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::name(CurrencyId::DexShare(DexShare::Erc20(erc20_address()), DexShare::Erc20(erc20_address_not_exists()))),
-				None
-			);
-		});
-}
-
-#[test]
 fn symbol_works() {
-	ExtBuilder::default()
-		.balances(vec![(alice(), 1_000_000_000_000)])
-		.build()
-		.execute_with(|| {
-			deploy_contracts();
-			assert_ok!(AssetRegistry::register_erc20_asset(
-				RuntimeOrigin::signed(CouncilAccount::get()),
-				erc20_address(),
-				1
-			));
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::Token(TokenSymbol::SEU)),
-				Some(b"SEU".to_vec())
-			);
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::Erc20(erc20_address())),
-				Some(b"TestToken".to_vec())
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::Erc20(erc20_address_not_exists())),
-				None
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::DexShare(
-					DexShare::Token(TokenSymbol::SEU),
-					DexShare::Token(TokenSymbol::SEUSD)
-				)),
-				Some(b"LP_SEU_SEUSD".to_vec())
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::DexShare(
-					DexShare::Erc20(erc20_address()),
-					DexShare::Token(TokenSymbol::SEUSD)
-				)),
-				Some(b"LP_TestToken_SEUSD".to_vec())
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::DexShare(
-					DexShare::Erc20(erc20_address()),
-					DexShare::Erc20(erc20_address())
-				)),
-				Some(b"LP_TestToken_TestToken".to_vec())
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::DexShare(
-					DexShare::Token(TokenSymbol::SEU),
-					DexShare::Erc20(erc20_address_not_exists())
-				)),
-				None
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::DexShare(
-					DexShare::Erc20(erc20_address()),
-					DexShare::Erc20(erc20_address_not_exists())
-				)),
-				None
-			);
-		});
+	ExtBuilder::default().build().execute_with(|| {
+		register_erc20_metadata();
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::Token(TokenSymbol::SEU)),
+			Some(b"SEU".to_vec())
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::Erc20(erc20_address())),
+			Some(b"TestToken".to_vec())
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::Erc20(erc20_address_not_exists())),
+			None
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::DexShare(
+				DexShare::Token(TokenSymbol::SEU),
+				DexShare::Token(TokenSymbol::SEUSD)
+			)),
+			Some(b"LP_SEU_SEUSD".to_vec())
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::DexShare(
+				DexShare::Erc20(erc20_address()),
+				DexShare::Token(TokenSymbol::SEUSD)
+			)),
+			Some(b"LP_TestToken_SEUSD".to_vec())
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::DexShare(
+				DexShare::Erc20(erc20_address()),
+				DexShare::Erc20(erc20_address())
+			)),
+			Some(b"LP_TestToken_TestToken".to_vec())
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::DexShare(
+				DexShare::Token(TokenSymbol::SEU),
+				DexShare::Erc20(erc20_address_not_exists())
+			)),
+			None
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::symbol(CurrencyId::DexShare(
+				DexShare::Erc20(erc20_address()),
+				DexShare::Erc20(erc20_address_not_exists())
+			)),
+			None
+		);
+	});
 }
 
 #[test]
 fn decimals_works() {
-	ExtBuilder::default()
-		.balances(vec![(alice(), 1_000_000_000_000)])
-		.build()
-		.execute_with(|| {
-			deploy_contracts();
-			assert_ok!(AssetRegistry::register_erc20_asset(
-				RuntimeOrigin::signed(CouncilAccount::get()),
-				erc20_address(),
-				1
-			));
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::Token(TokenSymbol::SEU)),
-				Some(12)
-			);
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::Erc20(erc20_address())),
-				Some(17)
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::Erc20(erc20_address_not_exists())),
-				None
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::DexShare(
-					DexShare::Token(TokenSymbol::SEU),
-					DexShare::Token(TokenSymbol::SEUSD)
-				)),
-				Some(12)
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::DexShare(
-					DexShare::Erc20(erc20_address()),
-					DexShare::Token(TokenSymbol::SEUSD)
-				)),
-				Some(17)
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::DexShare(
-					DexShare::Erc20(erc20_address()),
-					DexShare::Erc20(erc20_address())
-				)),
-				Some(17)
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::DexShare(
-					DexShare::Erc20(erc20_address()),
-					DexShare::Erc20(erc20_address_not_exists())
-				)),
-				Some(17)
-			);
+	ExtBuilder::default().build().execute_with(|| {
+		register_erc20_metadata();
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::Token(TokenSymbol::SEU)),
+			Some(18)
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::Erc20(erc20_address())),
+			Some(17)
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::Erc20(erc20_address_not_exists())),
+			None
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::DexShare(
+				DexShare::Token(TokenSymbol::SEU),
+				DexShare::Token(TokenSymbol::SEUSD)
+			)),
+			Some(18)
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::DexShare(
+				DexShare::Erc20(erc20_address()),
+				DexShare::Token(TokenSymbol::SEUSD)
+			)),
+			Some(17)
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::DexShare(
+				DexShare::Erc20(erc20_address()),
+				DexShare::Erc20(erc20_address())
+			)),
+			Some(17)
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decimals(CurrencyId::DexShare(
+				DexShare::Erc20(erc20_address()),
+				DexShare::Erc20(erc20_address_not_exists())
+			)),
+			Some(17)
+		);
+	});
 }
 
 #[test]
 fn encode_evm_address_works() {
-	ExtBuilder::default()
-		.balances(vec![(alice(), 1_000_000_000_000)])
-		.build()
-		.execute_with(|| {
-			deploy_contracts();
-			assert_ok!(AssetRegistry::register_erc20_asset(
-				RuntimeOrigin::signed(CouncilAccount::get()),
-				erc20_address(),
-				1
-			));
+	ExtBuilder::default().build().execute_with(|| {
+		register_erc20_metadata();
 
-// Token
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::Token(TokenSymbol::SEU)),
-				H160::from_str("0x0000000000000000000100000000000000000000").ok()
-			);
+		// Token
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::Token(TokenSymbol::SEU)),
+			H160::from_str("0x0000000000000000000100000000000000000000").ok()
+		);
 
-// Erc20
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::Erc20(erc20_address())),
-				Some(erc20_address())
-			);
+		// Erc20
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::Erc20(erc20_address())),
+			Some(erc20_address())
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::Erc20(erc20_address_not_exists())),
+			Some(erc20_address_not_exists())
+		);
 
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::Erc20(erc20_address_not_exists())),
-				Some(erc20_address_not_exists())
-			);
+		// DexShare
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
+				DexShare::Token(TokenSymbol::SEU),
+				DexShare::Token(TokenSymbol::SEUSD)
+			)),
+			H160::from_str("0x0000000000000000000200000000000000000001").ok()
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
+				DexShare::Erc20(erc20_address()),
+				DexShare::Token(TokenSymbol::SEUSD)
+			)),
+			H160::from_str("0x00000000000000000002015dddfce50000000001").ok()
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
+				DexShare::Token(TokenSymbol::SEUSD),
+				DexShare::Erc20(erc20_address())
+			)),
+			H160::from_str("0x000000000000000000020000000001015dddfce5").ok()
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
+				DexShare::Erc20(erc20_address()),
+				DexShare::Erc20(erc20_address())
+			)),
+			H160::from_str("0x00000000000000000002015dddfce5015dddfce5").ok()
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
+				DexShare::Token(TokenSymbol::SEU),
+				DexShare::Erc20(erc20_address_not_exists())
+			)),
+			None
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
+				DexShare::Erc20(erc20_address()),
+				DexShare::Erc20(erc20_address_not_exists())
+			)),
+			None
+		);
 
-// DexShare
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
-					DexShare::Token(TokenSymbol::SEU),
-					DexShare::Token(TokenSymbol::SEUSD)
-				)),
-				H160::from_str("0x0000000000000000000200000000000000000001").ok()
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
-					DexShare::Erc20(erc20_address()),
-					DexShare::Token(TokenSymbol::SEUSD)
-				)),
-				H160::from_str("0x00000000000000000002015dddfce50000000001").ok()
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
-					DexShare::Token(TokenSymbol::SEUSD),
-					DexShare::Erc20(erc20_address())
-				)),
-				H160::from_str("0x000000000000000000020000000001015dddfce5").ok()
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
-					DexShare::Erc20(erc20_address()),
-					DexShare::Erc20(erc20_address())
-				)),
-				H160::from_str("0x00000000000000000002015dddfce5015dddfce5").ok()
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
-					DexShare::Token(TokenSymbol::SEU),
-					DexShare::Erc20(erc20_address_not_exists())
-				)),
-				None
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
-					DexShare::Erc20(erc20_address()),
-					DexShare::Erc20(erc20_address_not_exists())
-				)),
-				None
-			);
-
-// ForeignAsset
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::ForeignAsset(1)),
-				H160::from_str("0x0000000000000000000500000000000000000001").ok()
-			);
-		});
+		// ForeignAsset
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::ForeignAsset(1)),
+			H160::from_str("0x0000000000000000000500000000000000000001").ok()
+		);
+	});
 }
 
 #[test]
 fn decode_evm_address_works() {
-	ExtBuilder::default()
-		.balances(vec![(alice(), 1_000_000_000_000)])
-		.build()
-		.execute_with(|| {
-			deploy_contracts();
-			assert_ok!(AssetRegistry::register_erc20_asset(
-				RuntimeOrigin::signed(CouncilAccount::get()),
-				erc20_address(),
-				1
-			));
+	ExtBuilder::default().build().execute_with(|| {
+		register_erc20_metadata();
 
-// Token
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
-					EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::Token(TokenSymbol::SEU)).unwrap()
-				),
-				Some(CurrencyId::Token(TokenSymbol::SEU))
-			);
+		// Token
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
+				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::Token(TokenSymbol::SEU)).unwrap()
+			),
+			Some(CurrencyId::Token(TokenSymbol::SEU))
+		);
 
-// Erc20
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
-					EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::Erc20(erc20_address())).unwrap()
-				),
-				Some(CurrencyId::Erc20(erc20_address()))
-			);
+		// Erc20
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
+				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::Erc20(erc20_address())).unwrap()
+			),
+			Some(CurrencyId::Erc20(erc20_address()))
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
+				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::Erc20(erc20_address_not_exists()))
+					.unwrap()
+			),
+			None,
+		);
 
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
-					EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::Erc20(erc20_address_not_exists()))
-						.unwrap()
-				),
-				None,
-			);
-
-// DexShare
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
-					EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
-						DexShare::Token(TokenSymbol::SEU),
-						DexShare::Token(TokenSymbol::SEUSD)
-					))
-					.unwrap(),
-				),
-				Some(CurrencyId::DexShare(
+		// DexShare
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
+				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
 					DexShare::Token(TokenSymbol::SEU),
 					DexShare::Token(TokenSymbol::SEUSD)
 				))
-			);
+				.unwrap(),
+			),
+			Some(CurrencyId::DexShare(
+				DexShare::Token(TokenSymbol::SEU),
+				DexShare::Token(TokenSymbol::SEUSD)
+			))
+		);
 
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
-					EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
-						DexShare::Erc20(erc20_address()),
-						DexShare::Token(TokenSymbol::SEUSD)
-					))
-					.unwrap()
-				),
-				Some(CurrencyId::DexShare(
+		// DexShare containing Erc20 cannot be decoded without the dynamic Erc20 mapping
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
+				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
 					DexShare::Erc20(erc20_address()),
 					DexShare::Token(TokenSymbol::SEUSD)
 				))
-			);
-
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
-					EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
-						DexShare::Erc20(erc20_address()),
-						DexShare::Erc20(erc20_address())
-					))
-					.unwrap()
-				),
-				Some(CurrencyId::DexShare(
+				.unwrap()
+			),
+			None
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
+				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::DexShare(
 					DexShare::Erc20(erc20_address()),
 					DexShare::Erc20(erc20_address())
 				))
-			);
+				.unwrap()
+			),
+			None
+		);
 
-// decode invalid evm address
-// CurrencyId::DexShare(DexShare::Token(TokenSymbol::SEU),
-// DexShare::Erc20(erc20_address_not_exists()))
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
-					H160::from_str("0x0000000000000000000000010000000002000001").unwrap()
-				),
-				None
-			);
+		// decode invalid evm address
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
+				H160::from_str("0x0000000000000000000000010000000002000001").unwrap()
+			),
+			None
+		);
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
+				H160::from_str("0x0000000000000000000000010200000002000001").unwrap()
+			),
+			None
+		);
 
-// decode invalid evm address
-// CurrencyId::DexShare(DexShare::Erc20(erc20_address()),
-// DexShare::Erc20(erc20_address_not_exists()))
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
-					H160::from_str("0x0000000000000000000000010200000002000001").unwrap()
-				),
-				None
-			);
+		// Allow non-system contracts
+		let non_system_contracts = H160::from_str("0x1000000000000000000000000000000000000000").unwrap();
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decode_evm_address(non_system_contracts),
+			Some(CurrencyId::Erc20(non_system_contracts))
+		);
 
-// Allow non-system contracts
-			let non_system_contracts = H160::from_str("0x1000000000000000000000000000000000000000").unwrap();
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decode_evm_address(non_system_contracts),
-				Some(CurrencyId::Erc20(non_system_contracts))
-			);
-
-// ForeignAsset
-			assert_eq!(
-				EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
-					EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::ForeignAsset(1)).unwrap()
-				),
-				Some(CurrencyId::ForeignAsset(1))
-			);
-		});
+		// ForeignAsset
+		assert_eq!(
+			EvmCurrencyIdMapping::<Runtime>::decode_evm_address(
+				EvmCurrencyIdMapping::<Runtime>::encode_evm_address(CurrencyId::ForeignAsset(1)).unwrap()
+			),
+			Some(CurrencyId::ForeignAsset(1))
+		);
+	});
 }

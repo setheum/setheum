@@ -363,7 +363,7 @@ pub enum AssetIds {
 	NativeAssetId(CurrencyId),
 }
 
-#[derive(Clone, Eq, PartialEq, RuntimeDebug, Encode, Decode, TypeInfo)]
+#[derive(Clone, Eq, PartialEq, RuntimeDebug, Encode, Decode, DecodeWithMemTracking, TypeInfo)]
 pub struct AssetMetadata<Balance> {
 	pub name: Vec<u8>,
 	pub symbol: Vec<u8>,
