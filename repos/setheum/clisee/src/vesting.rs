@@ -21,8 +21,13 @@
 use log::{error, info};
 use primitives::{Balance, BlockNumber, TOKEN};
 use setheum_client::{
-	account_from_keypair, keypair_from_string, module_vesting::vesting_info::VestingInfo,
-	pallets::vesting::VestingUserApi, SignedConnection, TxStatus,
+	account_from_keypair, keypair_from_string,
+	pallets::vesting::VestingUserApi,
+	setheum_primitives::{
+		currency::{CurrencyId, TokenSymbol},
+		vesting::VestingSchedule,
+	},
+	SignedConnection, TxStatus,
 };
 
 /// Delegates to `setheum_client::vest`.
@@ -59,8 +64,11 @@ pub async fn vested_transfer(
 	starting_block: BlockNumber,
 ) {
 	let receiver = account_from_keypair(keypair_from_string(target_seed.as_str()).signer());
-	let schedule = VestingInfo { locked: amount_in_tokens as Balance * TOKEN, per_block, starting_block };
-	match connection.vested_transfer(receiver, schedule, TxStatus::Finalized).await {
+	let locked = amount_in_tokens as Balance * TOKEN;
+	let period_count = if per_block == 0 { 0 } else { (locked / per_block) as u32 };
+	let schedule = VestingSchedule { start: starting_block, period: 1, period_count, per_period: per_block };
+	let currency_id = CurrencyId::Token(TokenSymbol::SEU);
+	match connection.vested_transfer(currency_id, receiver, schedule, TxStatus::Finalized).await {
 		Ok(_) => info!("Vested transfer has succeeded"),
 		Err(e) => error!("Vested transfer has failed with:\n {:?}", e),
 	}

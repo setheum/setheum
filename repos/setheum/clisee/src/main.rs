@@ -22,11 +22,10 @@ use std::env;
 
 use clap::Parser;
 use clisee::{
-	bond, call, change_validators, code_info, finalize, force_new_era, instantiate, instantiate_with_code,
-	next_session_keys, nominate, prepare_keys, prompt_password_hidden, remove_code, rotate_keys, schedule_upgrade,
-	set_emergency_finalizer, set_keys, set_staking_limits, store_key, transfer_keep_alive, treasury_approve,
-	treasury_propose, treasury_reject, update_runtime, upload_code, validate, vest, vest_other, vested_transfer,
-	Command, ConnectionConfig, VkStorage,
+	bond, finalize, force_new_era, next_session_keys, nominate, prepare_keys, prompt_password_hidden, rotate_keys,
+	schedule_upgrade, set_emergency_finalizer, set_keys, set_staking_limits, transfer_keep_alive, treasury_payout,
+	treasury_propose, treasury_void_spend, update_runtime, validate, vest, vest_other, vested_transfer, Command,
+	ConnectionConfig,
 };
 use log::{error, info};
 use setheum_client::{account_from_keypair, keypair_from_string, setbft_keypair_from_string, Pair};
@@ -54,8 +53,7 @@ fn read_seed(command: &Command, seed: Option<String>) -> String {
 		Command::Finalize { block: _, hash: _, finalizer_seed: _ }
 		| Command::NextSessionKeys { .. }
 		| Command::RotateKeys
-		| Command::SeedToSS58 { .. }
-		| Command::ContractCodeInfo { .. } => String::new(),
+		| Command::SeedToSS58 { .. } => read_secret(seed, "Provide seed for the signer account:"),
 		_ => read_secret(seed, "Provide seed for the signer account:"),
 	}
 }
@@ -82,9 +80,6 @@ async fn main() -> anyhow::Result<()> {
 	let seed = read_seed(&command, seed);
 	let cfg = ConnectionConfig::new(node, seed.clone());
 	match command {
-		Command::ChangeValidators { change_validators_args } => {
-			change_validators(cfg.get_root_connection().await, change_validators_args).await
-		},
 		Command::PrepareKeys => prepare_keys(cfg.get_root_connection().await).await?,
 		Command::Bond { initial_stake_tokens } => bond(cfg.get_signed_connection().await, initial_stake_tokens).await,
 		Command::Finalize { block, hash, finalizer_seed } => {
@@ -108,10 +103,8 @@ async fn main() -> anyhow::Result<()> {
 		Command::TreasuryPropose { amount_in_tokens, beneficiary } => {
 			treasury_propose(cfg.get_signed_connection().await, amount_in_tokens, beneficiary).await
 		},
-		Command::TreasuryApprove { proposal_id } => {
-			treasury_approve(cfg.get_root_connection().await, proposal_id).await
-		},
-		Command::TreasuryReject { proposal_id } => treasury_reject(cfg.get_root_connection().await, proposal_id).await,
+		Command::TreasuryPayout { index } => treasury_payout(cfg.get_signed_connection().await, index).await,
+		Command::TreasuryVoidSpend { index } => treasury_void_spend(cfg.get_root_connection().await, index).await,
 		Command::RotateKeys => rotate_keys(cfg.get_connection().await).await,
 		Command::NextSessionKeys { account_id } => next_session_keys(cfg.get_connection().await, account_id).await,
 		Command::SetStakingLimits {
@@ -144,31 +137,6 @@ async fn main() -> anyhow::Result<()> {
 				.await
 		},
 		Command::Nominate { nominee } => nominate(cfg.get_signed_connection().await, nominee).await,
-		Command::ContractInstantiateWithCode(command) => {
-			match instantiate_with_code(cfg.get_signed_connection().await, command).await {
-				Ok(result) => println!("{}", serde_json::to_string(&result).expect("Can't encode the result as JSON")),
-				Err(why) => error!("Contract deployment failed {:?}", why),
-			};
-		},
-		Command::ContractUploadCode(command) => match upload_code(cfg.get_signed_connection().await, command).await {
-			Ok(result) => println!("{result:?}"),
-			Err(why) => error!("Contract upload failed {:?}", why),
-		},
-		Command::ContractCall(command) => match call(cfg.get_signed_connection().await, command).await {
-			Ok(result) => println!("{result:?}"),
-			Err(why) => error!("Contract call failed {:?}", why),
-		},
-		Command::ContractInstantiate(command) => match instantiate(cfg.get_signed_connection().await, command).await {
-			Ok(result) => println!("{result:?}"),
-			Err(why) => error!("Contract instantiate failed {:?}", why),
-		},
-		Command::ContractCodeInfo(command) => {
-			println!("{:#?}", code_info(cfg.get_connection().await, command).await)
-		},
-		Command::ContractRemoveCode(command) => match remove_code(cfg.get_signed_connection().await, command).await {
-			Ok(result) => println!("{result:?}"),
-			Err(why) => error!("Contract remove code failed {:?}", why),
-		},
 		Command::VersionUpgradeSchedule { version, session: session_for_upgrade, expected_state } => {
 			match schedule_upgrade(cfg.get_root_connection().await, version, session_for_upgrade, expected_state).await
 			{
@@ -177,13 +145,6 @@ async fn main() -> anyhow::Result<()> {
 			}
 		},
 
-		Command::VkStorage(cmd) => match cmd {
-			VkStorage::StoreKey { vk_file } => {
-				if let Err(why) = store_key(cfg.get_signed_connection().await, vk_file).await {
-					error!("Unable to store key: {why:?}")
-				}
-			},
-		},
 	}
 	Ok(())
 }

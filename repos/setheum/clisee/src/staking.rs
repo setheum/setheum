@@ -21,7 +21,7 @@
 use primitives::TOKEN;
 use setheum_client::{
 	pallets::staking::{StakingSudoApi, StakingUserApi},
-	AccountId, Balance, RootConnection, SignedConnection, Ss58Codec, TxStatus,
+	AccountId, Balance, RootConnection, SignedConnection, TxStatus,
 };
 
 pub async fn bond(stash_connection: SignedConnection, initial_stake_in_tokens: u32) {
@@ -34,7 +34,7 @@ pub async fn validate(connection: SignedConnection, commission_percentage: u8) {
 }
 
 pub async fn nominate(connection: SignedConnection, nominee: String) {
-	let nominee_account = AccountId::from_ss58check(&nominee).expect("Address is valid");
+	let nominee_account = nominee.parse::<AccountId>().expect("Address is valid");
 	connection.nominate(nominee_account, TxStatus::InBlock).await.unwrap();
 }
 

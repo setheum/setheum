@@ -44,7 +44,7 @@ workspace = true
 
 [dependencies.serde]
 workspace = true
-features = [ "derive",]
+features = [ "derive", "std",]
 default-features = false
 
 [dependencies.serde_json]
@@ -67,6 +67,7 @@ features = [ "full_crypto",]
 
 [dependencies.bcs]
 workspace = true
+features = [ "std",]
 
 [dependencies.setheum_client]
 workspace = true
