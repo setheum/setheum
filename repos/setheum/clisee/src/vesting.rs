@@ -36,7 +36,7 @@ use setheum_client::{
 pub async fn vest(connection: SignedConnection) {
 	match connection.vest(TxStatus::Finalized).await {
 		Ok(_) => info!("Vesting has succeeded"),
-		Err(e) => error!("Vesting has failed with:\n {:?}", e),
+		Err(e) => error!("Vesting has failed with:\n {e:?}"),
 	}
 }
 
@@ -47,7 +47,7 @@ pub async fn vest_other(connection: SignedConnection, vesting_account_seed: Stri
 	let vester = account_from_keypair(keypair_from_string(vesting_account_seed.as_str()).signer());
 	match connection.vest_other(TxStatus::Finalized, vester).await {
 		Ok(_) => info!("Vesting on behalf has succeeded"),
-		Err(e) => error!("Vesting on behalf has failed with:\n {:?}", e),
+		Err(e) => error!("Vesting on behalf has failed with:\n {e:?}"),
 	}
 }
 
@@ -70,6 +70,6 @@ pub async fn vested_transfer(
 	let currency_id = CurrencyId::Token(TokenSymbol::SEU);
 	match connection.vested_transfer(currency_id, receiver, schedule, TxStatus::Finalized).await {
 		Ok(_) => info!("Vested transfer has succeeded"),
-		Err(e) => error!("Vested transfer has failed with:\n {:?}", e),
+		Err(e) => error!("Vested transfer has failed with:\n {e:?}"),
 	}
 }

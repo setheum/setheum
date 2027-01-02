@@ -64,7 +64,7 @@ fn read_secret(secret: Option<String>, message: &str) -> String {
 		None => match prompt_password_hidden(message) {
 			Ok(secret) => secret,
 			Err(e) => {
-				error!("Failed to parse prompt with error {:?}! Exiting.", e);
+				error!("Failed to parse prompt with error {e:?}! Exiting.");
 				std::process::exit(1);
 			},
 		},
@@ -127,7 +127,7 @@ async fn main() -> anyhow::Result<()> {
 		},
 		Command::SeedToSS58 { input } => {
 			let input = read_secret(input, "Provide seed:");
-			info!("SS58 Address: {}", keypair_from_string(&input).signer().public().to_string())
+			info!("SS58 Address: {}", keypair_from_string(&input).signer().public())
 		},
 		Command::UpdateRuntime { runtime } => update_runtime(cfg.get_root_connection().await, runtime).await,
 		Command::Vest => vest(cfg.get_signed_connection().await).await,
@@ -141,7 +141,7 @@ async fn main() -> anyhow::Result<()> {
 			match schedule_upgrade(cfg.get_root_connection().await, version, session_for_upgrade, expected_state).await
 			{
 				Ok(_) => {},
-				Err(why) => error!("Unable to schedule an upgrade {:?}", why),
+				Err(why) => error!("Unable to schedule an upgrade {why:?}"),
 			}
 		},
 

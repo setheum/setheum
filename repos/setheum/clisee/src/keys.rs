@@ -52,7 +52,7 @@ pub async fn rotate_keys(connection: Connection) {
 			new_keys.im_online.0.encode_hex::<String>(),
 			new_keys.authority_discovery.0.encode_hex::<String>()
 		),
-		Err(e) => error!("Failed to rotate keys: {}.", e),
+		Err(e) => error!("Failed to rotate keys: {e}."),
 	}
 }
 
