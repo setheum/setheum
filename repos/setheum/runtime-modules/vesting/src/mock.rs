@@ -1,9 +1,8 @@
-// بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
 // This file is part of Setheum.
-
+//
 // Copyright (C) 2019-Present Afsall Labs.
 // SPDX-License-Identifier: Apache-2.0 OR MIT
-
+//
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -41,13 +40,12 @@
 
 use super::*;
 use frame_support::{
-	construct_runtime, parameter_types,
-	traits::{ConstU32, ConstU64, EnsureOrigin, Everything, Nothing},
+	construct_runtime, derive_impl, parameter_types,
+	traits::{ConstU32, EnsureOrigin, Nothing},
 };
 use frame_system::RawOrigin;
 use module_traits::parameter_type_with_key;
 use primitives::{Amount, TokenSymbol};
-use sp_core::H256;
 use sp_runtime::{traits::IdentityLookup, BuildStorage};
 
 mod vesting {
@@ -55,34 +53,24 @@ mod vesting {
 }
 
 pub type AccountId = u128;
+pub type Balance = u64;
 
+type Block = frame_system::mocking::MockBlock<Runtime>;
+
+construct_runtime!(
+	pub enum Runtime {
+		System: frame_system,
+		Vesting: vesting,
+		Tokens: module_tokens,
+	}
+);
+
+#[derive_impl(frame_system::config_preludes::TestDefaultConfig as frame_system::DefaultConfig)]
 impl frame_system::Config for Runtime {
-	type RuntimeOrigin = RuntimeOrigin;
-	type RuntimeCall = RuntimeCall;
-	type Nonce = u64;
-	type Hash = H256;
-	type Hashing = ::sp_runtime::traits::BlakeTwo256;
 	type AccountId = AccountId;
 	type Lookup = IdentityLookup<Self::AccountId>;
 	type Block = Block;
-	type RuntimeEvent = RuntimeEvent;
-	type BlockHashCount = ConstU64<250>;
-	type BlockWeights = ();
-	type BlockLength = ();
-	type Version = ();
-	type PalletInfo = PalletInfo;
-	type AccountData = ();
-	type OnNewAccount = ();
-	type OnKilledAccount = ();
-	type DbWeight = ();
-	type BaseCallFilter = Everything;
-	type SystemWeightInfo = ();
-	type SS58Prefix = ();
-	type OnSetCode = ();
-	type MaxConsumers = ConstU32<16>;
 }
-
-type Balance = u64;
 
 parameter_type_with_key! {
 	pub ExistentialDeposits: |_currency_id: CurrencyId| -> Balance {
@@ -91,15 +79,14 @@ parameter_type_with_key! {
 }
 
 impl module_tokens::Config for Runtime {
-	type RuntimeEvent = RuntimeEvent;
 	type Balance = Balance;
 	type Amount = Amount;
 	type CurrencyId = CurrencyId;
 	type WeightInfo = ();
 	type ExistentialDeposits = ExistentialDeposits;
 	type CurrencyHooks = ();
-	type MaxLocks = ();
-	type MaxReserves = ();
+	type MaxLocks = ConstU32<10>;
+	type MaxReserves = ConstU32<2>;
 	type ReserveIdentifier = [u8; 8];
 	type DustRemovalWhitelist = Nothing;
 }
@@ -125,36 +112,33 @@ impl EnsureOrigin<RuntimeOrigin> for EnsureAliceOrBob {
 }
 
 pub const SEU: CurrencyId = CurrencyId::Token(TokenSymbol::SEU);
+pub const SEUSD: CurrencyId = CurrencyId::Token(TokenSymbol::SEUSD);
 
 parameter_types! {
 	pub const GetNativeCurrencyId: CurrencyId = SEU;
+	pub const GetSetUSDId: CurrencyId = SEUSD;
+	pub const MinVestedTransfer: Balance = 5;
+	pub const TreasuryAccount: AccountId = ALICE;
 }
 
 impl Config for Runtime {
 	type RuntimeEvent = RuntimeEvent;
 	type MultiCurrency = Tokens;
 	type GetNativeCurrencyId = GetNativeCurrencyId;
-	type MinNativeVestedTransfer = ConstU64<5>;
-	type VestedTransferOrigin = EnsureAliceOrBob;
+	type GetSetUSDId = GetSetUSDId;
+	type MinVestedTransfer = MinVestedTransfer;
+	type TreasuryAccount = TreasuryAccount;
+	type UpdateOrigin = EnsureAliceOrBob;
 	type WeightInfo = ();
 	type MaxNativeVestingSchedules = ConstU32<2>;
+	type MaxSetUSDVestingSchedules = ConstU32<2>;
 }
-
-type Block = frame_system::mocking::MockBlock<Runtime>;
-
-construct_runtime!(
-	pub enum Runtime {
-		System: frame_system,
-		Vesting: vesting,
-		Tokens: module_tokens,
-	}
-);
 
 pub const ALICE: AccountId = 1;
 pub const BOB: AccountId = 2;
 pub const CHARLIE: AccountId = 3;
+pub const ALICE_BALANCE: Balance = 100;
 
-#[derive(Default)]
 pub struct ExtBuilder {
 	balances: Vec<(AccountId, CurrencyId, Balance)>,
 }
@@ -162,31 +146,28 @@ pub struct ExtBuilder {
 impl Default for ExtBuilder {
 	fn default() -> Self {
 		Self {
-			balances: vec![
-				(ALICE, SEU, 100),
-				(CHARLIE, SEU, 50)
-			],
+			balances: vec![(ALICE, SEU, ALICE_BALANCE), (CHARLIE, SEU, 50)],
 		}
 	}
 }
 
 impl ExtBuilder {
-	pub fn build() -> sp_io::TestExternalities {
+	pub fn build(&self) -> sp_io::TestExternalities {
 		let mut t = frame_system::GenesisConfig::<Runtime>::default()
 			.build_storage()
 			.unwrap();
 
 		module_tokens::GenesisConfig::<Runtime> {
-			balances: self.balances,
+			balances: self.balances.clone(),
 		}
 		.assimilate_storage(&mut t)
 		.unwrap();
 
 		vesting::GenesisConfig::<Runtime> {
 			vesting: vec![
-// who, start, period, period_count, per_period
+				// who, currency, start, period, period_count, per_period
 				(CHARLIE, SEU, 2, 3, 1, 5),
-				(CHARLIE, SEU, 2 + 3, 3, 3, 5),
+				(CHARLIE, SEU, 5, 3, 3, 5),
 			],
 		}
 		.assimilate_storage(&mut t)

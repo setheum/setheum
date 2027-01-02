@@ -42,6 +42,7 @@
 use super::*;
 use frame_support::{assert_noop, assert_ok, error::BadOrigin};
 use mock::*;
+use module_tokens::BalanceLock;
 use sp_runtime::traits::Dispatchable;
 use sp_runtime::TokenError;
 
@@ -115,6 +116,7 @@ fn vested_transfer_works() {
 		));
 		assert_eq!(Vesting::native_vesting_schedules(&BOB), vec![schedule.clone()]);
 		System::assert_last_event(RuntimeEvent::Vesting(crate::Event::VestingScheduleAdded {
+			currency_id: SEU,
 			from: ALICE,
 			to: BOB,
 			vesting_schedule: schedule,
@@ -155,6 +157,7 @@ fn self_vesting() {
 
 		assert_eq!(Vesting::native_vesting_schedules(&ALICE), vec![schedule.clone()]);
 		System::assert_last_event(RuntimeEvent::Vesting(crate::Event::VestingScheduleAdded {
+			currency_id: SEU,
 			from: ALICE,
 			to: ALICE,
 			vesting_schedule: schedule,
@@ -311,19 +314,19 @@ fn claim_works() {
 
 		System::set_block_number(11);
 // remain locked if not claimed
-		assert!(Tokens::transfer(&BOB, &ALICE, SEU, 10).is_err());
+		assert!(Tokens::transfer(RuntimeOrigin::signed(BOB), ALICE, SEU, 10).is_err());
 // unlocked after claiming
 		assert_ok!(Vesting::claim(RuntimeOrigin::signed(BOB), SEU));
 		assert!(NativeVestingSchedules::<Runtime>::contains_key(BOB));
-		assert_ok!(Tokens::transfer(&BOB, &ALICE, SEU, 10));
+		assert_ok!(Tokens::transfer(RuntimeOrigin::signed(BOB), ALICE, SEU, 10));
 // more are still locked
-		assert!(Tokens::transfer(&BOB, &ALICE, SEU, 1).is_err());
+		assert!(Tokens::transfer(RuntimeOrigin::signed(BOB), ALICE, SEU, 1).is_err());
 
 		System::set_block_number(21);
 // claim more
 		assert_ok!(Vesting::claim(RuntimeOrigin::signed(BOB), SEU));
 		assert!(!NativeVestingSchedules::<Runtime>::contains_key(BOB));
-		assert_ok!(Tokens::transfer(&BOB, &ALICE, SEU, 10));
+		assert_ok!(Tokens::transfer(RuntimeOrigin::signed(BOB), ALICE, SEU, 10));
 // all used up
 		assert_eq!(Tokens::free_balance(SEU, &BOB), 0);
 
@@ -390,11 +393,11 @@ fn update_vesting_schedules_works() {
 
 		System::set_block_number(11);
 		assert_ok!(Vesting::claim(RuntimeOrigin::signed(BOB), SEU));
-		assert!(Tokens::transfer(&BOB, &ALICE, SEU, 1).is_err());
+		assert!(Tokens::transfer(RuntimeOrigin::signed(BOB), ALICE, SEU, 1).is_err());
 
 		System::set_block_number(21);
 		assert_ok!(Vesting::claim(RuntimeOrigin::signed(BOB), SEU));
-		assert_ok!(Tokens::transfer(&BOB, &ALICE, SEU, 10));
+		assert_ok!(Tokens::transfer(RuntimeOrigin::signed(BOB), ALICE, SEU, 10));
 
 // empty vesting schedules cleanup the storage and unlock the fund
 		assert!(NativeVestingSchedules::<Runtime>::contains_key(BOB));
@@ -405,7 +408,7 @@ fn update_vesting_schedules_works() {
 				amount: 10u64,
 			})
 		);
-		assert_ok!(Vesting::update_vesting_schedules(RuntimeOrigin::root(), SEU, BOB, vec![]));
+		assert_ok!(Vesting::update_vesting_schedules(RuntimeOrigin::signed(ALICE), SEU, BOB, vec![]));
 		assert!(!NativeVestingSchedules::<Runtime>::contains_key(BOB));
 		assert_eq!(Tokens::locks(&BOB, SEU), vec![]);
 	});
@@ -414,7 +417,7 @@ fn update_vesting_schedules_works() {
 #[test]
 fn update_vesting_schedules_fails_if_unexpected_existing_locks() {
 	ExtBuilder::default().build().execute_with(|| {
-		assert_ok!(Tokens::transfer(&ALICE, &BOB, SEU, 1));
+		assert_ok!(Tokens::transfer(RuntimeOrigin::signed(ALICE), BOB, SEU, 1));
 		Tokens::set_lock(*b"prelocks", SEU, &BOB, 0u64);
 	});
 }
@@ -458,13 +461,13 @@ fn multiple_vesting_schedule_claim_works() {
 
 		System::set_block_number(21);
 
-		assert_ok!(Vesting::claim(RuntimeOrigin::signed(BOB, SEU)));
+		assert_ok!(Vesting::claim(RuntimeOrigin::signed(BOB), SEU));
 
 		assert_eq!(Vesting::native_vesting_schedules(&BOB), vec![schedule2]);
 
 		System::set_block_number(31);
 
-		assert_ok!(Vesting::claim(RuntimeOrigin::signed(BOB, SEU)));
+		assert_ok!(Vesting::claim(RuntimeOrigin::signed(BOB), SEU));
 
 		assert!(!NativeVestingSchedules::<Runtime>::contains_key(&BOB));
 
@@ -497,7 +500,7 @@ fn exceeding_maximum_schedules_should_fail() {
 		let schedules = vec![schedule.clone(), schedule.clone(), schedule];
 
 		assert_noop!(
-			Vesting::update_vesting_schedules(RuntimeOrigin::root(), SEU, BOB, schedules),
+			Vesting::update_vesting_schedules(RuntimeOrigin::signed(ALICE), SEU, BOB, schedules),
 			Error::<Runtime>::MaxNativeVestingSchedulesExceeded
 		);
 	});
@@ -521,23 +524,23 @@ fn cliff_vesting_works() {
 			amount: VESTING_AMOUNT,
 		};
 
-		assert_eq!(Tokens::free_balance(SEU, BOB), 0);
+		assert_eq!(Tokens::free_balance(SEU, &BOB), 0);
 		assert_ok!(Vesting::vested_transfer(
 			RuntimeOrigin::signed(ALICE),
 			SEU,
 			BOB,
 			cliff_schedule
 		));
-		assert_eq!(Tokens::free_balance(SEU, BOB), VESTING_AMOUNT);
+		assert_eq!(Tokens::free_balance(SEU, &BOB), VESTING_AMOUNT);
 		assert_eq!(Tokens::locks(&BOB, SEU), vec![balance_lock.clone()]);
 
 		for i in 1..VESTING_PERIOD {
 			System::set_block_number(i);
 			assert_ok!(Vesting::claim(RuntimeOrigin::signed(BOB), SEU));
-			assert_eq!(Tokens::free_balance(SEU, BOB), VESTING_AMOUNT);
+			assert_eq!(Tokens::free_balance(SEU, &BOB), VESTING_AMOUNT);
 			assert_eq!(Tokens::locks(&BOB, SEU), vec![balance_lock.clone()]);
 			assert_noop!(
-				Tokens::transfer(&BOB, &CHARLIE, SEU, VESTING_AMOUNT),
+				Tokens::transfer(RuntimeOrigin::signed(BOB), CHARLIE, SEU, VESTING_AMOUNT),
 				TokenError::Frozen,
 			);
 		}
@@ -546,8 +549,8 @@ fn cliff_vesting_works() {
 		assert_ok!(Vesting::claim(RuntimeOrigin::signed(BOB), SEU));
 		assert!(Tokens::locks(&BOB, SEU).is_empty());
 		assert_ok!(Tokens::transfer(
-			&BOB,
-			&CHARLIE,
+			RuntimeOrigin::signed(BOB),
+			CHARLIE,
 			SEU,
 			VESTING_AMOUNT
 		));
