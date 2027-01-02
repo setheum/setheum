@@ -20,7 +20,7 @@
 
 use log::info;
 use primitives::{BlockNumber, Version};
-use setheum_client::{pallets::setheum::SetheumApi, utility::BlocksApi, Connection};
+use setheum_client::{pallets::setbft::SetBFTApi, utility::BlocksApi, Connection};
 
 pub async fn check_finality_version_at_block(
 	connection: &Connection,

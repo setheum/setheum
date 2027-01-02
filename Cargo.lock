@@ -15280,7 +15280,6 @@ dependencies = [
  "hex",
  "itertools 0.12.1",
  "log",
- "module-elections",
  "once_cell",
  "pallet-balances 42.0.0",
  "pallet-staking 41.0.0",

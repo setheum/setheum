@@ -22,9 +22,9 @@ use anyhow::anyhow;
 use log::info;
 use primitives::{BlockNumber, SessionIndex, Version, LEGACY_FINALITY_VERSION};
 use setheum_client::{
-	pallets::{committee_management::CommitteeManagementApi, session::SessionApi, setheum::SetheumSudoApi},
-	utility::BlocksApi,
-	waiting::{BlockStatus, SetheumWaiting},
+	pallets::{session::SessionApi, setbft::SetBFTSudoApi},
+	utility::{BlocksApi, SessionPeriodApi},
+	waiting::{BlockStatus, SetBFTWaiting},
 	AsConnection, TxStatus,
 };
 

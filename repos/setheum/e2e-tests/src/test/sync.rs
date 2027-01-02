@@ -24,9 +24,9 @@ use anyhow::{anyhow, Context};
 use futures::future::join_all;
 use log::info;
 use setheum_client::{
-	pallets::{committee_management::CommitteeManagementApi, session::SessionApi},
-	utility::BlocksApi,
-	waiting::SetheumWaiting,
+	pallets::session::SessionApi,
+	utility::{BlocksApi, SessionPeriodApi},
+	waiting::SetBFTWaiting,
 };
 use synthetic_link::PortRange;
 

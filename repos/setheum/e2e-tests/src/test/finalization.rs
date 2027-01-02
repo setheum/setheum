@@ -22,7 +22,7 @@ use anyhow::anyhow;
 use log::info;
 use setheum_client::{
 	utility::BlocksApi,
-	waiting::{BlockStatus, SetheumWaiting},
+	waiting::{BlockStatus, SetBFTWaiting},
 };
 
 use crate::config::setup_test;

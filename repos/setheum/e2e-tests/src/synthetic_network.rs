@@ -34,7 +34,7 @@ use futures::{
 use log::info;
 use setheum_client::{
 	utility::BlocksApi,
-	waiting::{BlockStatus, SetheumWaiting},
+	waiting::{BlockStatus, SetBFTWaiting},
 	SignedConnection,
 };
 use synthetic_link::{

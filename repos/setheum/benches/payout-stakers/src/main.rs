@@ -29,9 +29,7 @@ use primitives::{
 };
 use rand::{thread_rng, Rng};
 use setheum_client::pallets::author::AuthorRpc;
-use setheum_client::pallets::elections::ElectionsSudoApi;
 use setheum_client::pallets::session::SessionUserApi;
-use setheum_client::primitives::CommitteeSeats;
 use setheum_client::{
 	keypair_from_string,
 	pallets::{
@@ -41,7 +39,7 @@ use setheum_client::{
 	waiting::{BlockStatus, WaitingExt},
 	AccountId, Balance, ConnectionApi, KeyPair, RootConnection, SignedConnection, SignedConnectionApi, TxStatus,
 };
-use sp_keyring::AccountKeyring;
+use sp_keyring::Sr25519Keyring;
 
 // testcase parameters
 
@@ -126,20 +124,6 @@ async fn main() -> anyhow::Result<()> {
 	let validators_and_nominator_stashes =
 		setup_test_validators_and_nominator_stashes(&root_connection, validators.clone()).await;
 
-	info!("Changing validators via elections API");
-	root_connection
-		.change_validators(
-			Some(validators.iter().map(|keypair| keypair.account_id().clone()).collect()),
-			None,
-			Some(CommitteeSeats {
-				reserved_seats: validators.len() as u32,
-				non_reserved_seats: 0,
-				non_reserved_finality_seats: 0,
-			}),
-			TxStatus::Finalized,
-		)
-		.await?;
-
 	wait_for_successive_eras(&address, &root_connection, validators_and_nominator_stashes, ERAS_TO_WAIT).await?;
 
 	let elapsed = Instant::now().duration_since(start);
@@ -166,7 +150,7 @@ fn get_sudoer_keypair(root_seed_file: Option<String>) -> KeyPair {
 				.unwrap_or_else(|_| panic!("Failed to read file {root_seed_file}"));
 			keypair_from_string(root_seed.trim())
 		},
-		None => keypair_from_string(&AccountKeyring::Alice.to_seed()),
+		None => keypair_from_string(&Sr25519Keyring::Alice.to_seed()),
 	}
 }
 
