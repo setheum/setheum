@@ -45,7 +45,6 @@ use sp_api::ProvideRuntimeApi;
 use sp_arithmetic::traits::BaseArithmetic;
 use sp_consensus::DisableProofRecording;
 use sp_consensus_aura::{sr25519::AuthorityPair as AuraPair, Slot};
-use futures::StreamExt;
 
 use crate::{
 	executor::executor,
@@ -108,6 +107,9 @@ fn backup_path(setheum_config: &SetheumCli, base_path: &Path) -> Option<PathBuf>
 	}
 }
 
+#[allow(clippy::result_large_err)]
+#[allow(clippy::result_large_err)]
+#[allow(clippy::result_large_err)]
 pub fn new_partial(config: &Configuration) -> Result<ServiceComponents, ServiceError> {
 	let telemetry = config
 		.telemetry_endpoints
@@ -244,6 +246,9 @@ struct NoopLink;
 impl Link<Block> for NoopLink {}
 
 /// Builds a new service for a full client.
+#[allow(clippy::result_large_err)]
+#[allow(clippy::result_large_err)]
+#[allow(clippy::result_large_err)]
 pub fn new_authority(config: Configuration, setheum_config: SetheumCli) -> Result<TaskManager, ServiceError> {
 	if setheum_config.external_addresses().is_empty() {
 		panic!("Cannot run a validator node without external addresses, stopping.");
@@ -330,7 +335,6 @@ pub fn new_authority(config: Configuration, setheum_config: SetheumCli) -> Resul
 				justification_translator: JustificationTranslator::new(chain_status.clone()),
 				sync_oracle: sync_oracle.clone(),
 				validator_address_cache: validator_address_cache.clone(),
-				max_past_logs: 10000,
 			};
 
 			Ok(create_full_rpc(deps)?)

@@ -19,6 +19,7 @@ structopt = "0.3.8"
 default = [ "cli", "std",]
 cli = [ "std", "sp-core", "sc-cli", "sc-service", "frame-benchmarking-cli",]
 runtime-benchmarks = [ "setheum-runtime/runtime-benchmarks",]
+setheum-native-runtime = [ "setheum-runtime/std",]
 std = [ "setheum-runtime/std",]
 with-ethereum-compatibility = [ "setheum-runtime/with-ethereum-compatibility",]
 

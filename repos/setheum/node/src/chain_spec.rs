@@ -18,13 +18,13 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::convert::{TryFrom, TryInto};
-use sp_core::{Pair, Public, sr25519, H160, Bytes};
+use core::convert::TryFrom;
+use sp_core::{Pair, Public, sr25519};
 use setheum_runtime::{
 //
 	AccountId,
 //
-	AuraConfig, BalancesConfig, RuntimeGenesisConfig, SystemConfig,
+	AuraConfig, BalancesConfig, RuntimeGenesisConfig,
 	SS58Prefix, opaque::SessionKeys, get_all_module_accounts,
 	ImOnlineId, IndicesConfig, SessionConfig, StakingConfig,
 	AuthorityDiscoveryId, AuthorityDiscoveryConfig,
@@ -37,29 +37,27 @@ use setheum_runtime::{
 	OperatorMembershipSetheumConfig,
 
 //
-	DexConfig, EnabledTradingPairs,
 	TokensConfig,
-	NativeTokenExistentialDeposit, MaxNativeTokenExistentialDeposit,
+	NativeTokenExistentialDeposit,
 //
 	SEU, SEUSD,
 };
 use sp_consensus_aura::sr25519::AuthorityId as AuraId;
 use primitives::AuthorityId as SetBftId;
 use sp_runtime::traits::{IdentifyAccount};
-use sp_runtime::{traits::Zero, FixedPointNumber, FixedU128};
 use sc_service::{ChainType, Properties};
 use sc_telemetry::TelemetryEndpoints;
 
-use sp_std::{collections::btree_map::BTreeMap, str::FromStr};
+use sp_std::collections::btree_map::BTreeMap;
 use sc_chain_spec::ChainSpecExtension;
 use serde_json::map::Map;
 
 use serde::{Deserialize, Serialize};
 
 use hex_literal::hex;
-use sp_core::{crypto::UncheckedInto, bytes::from_hex};
+use sp_core::crypto::UncheckedInto;
 
-use primitives::{AccountPublic, Balance, Nonce, currency::TokenInfo, TradingPair};
+use primitives::{AccountPublic, Balance, currency::TokenInfo};
 // BABE_GENESIS_EPOCH_CONFIG no longer used
 use module_nft::GenesisConfig as NFTConfig;
 
@@ -93,7 +91,7 @@ fn get_session_keys(
 
 /// Helper function to generate a crypto pair from seed
 pub fn get_from_seed<TPublic: Public>(seed: &str) -> <TPublic::Pair as Pair>::Public {
-	TPublic::Pair::from_string(&format!("/{}", seed), None)
+	TPublic::Pair::from_string(&format!("/{seed}"), None)
 		.expect("static values are valid; qed")
 		.public()
 }
@@ -110,7 +108,7 @@ where
 pub fn get_authority_keys_from_seed(seed: &str)
 	-> (AccountId, AccountId, AuraId, SetBftId, ImOnlineId, AuthorityDiscoveryId) {
 	(
-		get_account_id_from_seed::<sr25519::Public>(&format!("{}//stash", seed)),
+		get_account_id_from_seed::<sr25519::Public>(&format!("{seed}//stash")),
 		get_account_id_from_seed::<sr25519::Public>(seed),
 		get_from_seed::<AuraId>(seed),
 		get_from_seed::<SetBftId>(seed),
@@ -275,11 +273,11 @@ pub fn public_testnet_config() -> Result<ChainSpec, String> {
 //
 			vec![
 // Foundation & Airdrop: VQh5AghroqszPazCMEdpN8QkAMvXCTkXbANx6GSqFz2kTebuv
-				(hex!["409bc00c7f4d8cf046c1eb363022eec1103e70ae180cba92056452315837c71a"].into(), 783_250_000 as u128),
+				(hex!["409bc00c7f4d8cf046c1eb363022eec1103e70ae180cba92056452315837c71a"].into(), 783_250_000),
 // Treasury: VQi5wfR3UZnJY4KvxG2uVPP6n6CS296xTznrzqs3hfD4Fyp6x
-				(hex!["6d6f646c7365742f747273790000000000000000000000000000000000000000"].into(), 313_300_000 as u128),
+				(hex!["6d6f646c7365742f747273790000000000000000000000000000000000000000"].into(), 313_300_000),
 // Team and DEX Liquidity Offering Fund: VQgPxsHbvGdXC7HhUvYvPifu1SyAuRnUhbMw4hAaTm9fwvkkz
-				(hex!["22b565e2303579c0d50884a3524c32ed12c8b91a8621dd72270b8fd17d20d009"].into(), 1_566_500_000 as u128),
+				(hex!["22b565e2303579c0d50884a3524c32ed12c8b91a8621dd72270b8fd17d20d009"].into(), 1_566_500_000),
 			],
 // Foundation & Airdrop: VQh5AghroqszPazCMEdpN8QkAMvXCTkXbANx6GSqFz2kTebuv
 			hex!["409bc00c7f4d8cf046c1eb363022eec1103e70ae180cba92056452315837c71a"].into(),
@@ -380,15 +378,15 @@ pub fn mainnet_config() -> Result<ChainSpec, String> {
 //
 			vec![
 // Foundation & Airdrop: VQh5AghroqszPazCMEdpN8QkAMvXCTkXbANx6GSqFz2kTebuv
-				(hex!["409bc00c7f4d8cf046c1eb363022eec1103e70ae180cba92056452315837c71a"].into(), 783_250_000 as u128),
+				(hex!["409bc00c7f4d8cf046c1eb363022eec1103e70ae180cba92056452315837c71a"].into(), 783_250_000),
 // Treasury: VQi5wfR3UZnJY4KvxG2uVPP6n6CS296xTznrzqs3hfD4Fyp6x
-				(hex!["6d6f646c7365742f747273790000000000000000000000000000000000000000"].into(), 313_300_000 as u128),
+				(hex!["6d6f646c7365742f747273790000000000000000000000000000000000000000"].into(), 313_300_000),
 // Setheum Public Fund (SPF): VQiLsC6xs5xSG7jFUbcRCjKPZqnacJmrNANovRHzbtgThHzhy
-				(hex!["78d105e22be9735d200591ebe506fbc0d0be3f18afa5f5b2fbdb370ee4c2fd47"].into(), 313_300_000 as u128),
+				(hex!["78d105e22be9735d200591ebe506fbc0d0be3f18afa5f5b2fbdb370ee4c2fd47"].into(), 313_300_000),
 // Team and DEX Liquidity Offering Fund: VQgPxsHbvGdXC7HhUvYvPifu1SyAuRnUhbMw4hAaTm9fwvkkz
-				(hex!["22b565e2303579c0d50884a3524c32ed12c8b91a8621dd72270b8fd17d20d009"].into(), 1_566_500_000 as u128),
+				(hex!["22b565e2303579c0d50884a3524c32ed12c8b91a8621dd72270b8fd17d20d009"].into(), 1_566_500_000),
 // Advisors and Partners Fund: VQgfLtTS8oZCreyX3FzHuaAbUovtbcuSFLnUFS3tkRvwWGkbD
-				(hex!["2e70349d7140ec49b7cf1ae03b6ae3405103dab86c5a463ceef77ffb4a769868"].into(), 156_650_000 as u128),
+				(hex!["2e70349d7140ec49b7cf1ae03b6ae3405103dab86c5a463ceef77ffb4a769868"].into(), 156_650_000),
 			],
 // Foundation & Airdrop: VQh5AghroqszPazCMEdpN8QkAMvXCTkXbANx6GSqFz2kTebuv
 			hex!["409bc00c7f4d8cf046c1eb363022eec1103e70ae180cba92056452315837c71a"].into(),
@@ -410,6 +408,7 @@ pub fn mainnet_config() -> Result<ChainSpec, String> {
 	)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_chain_spec(
 	wasm_binary: &[u8],
 	name: &str,
@@ -438,7 +437,7 @@ fn build_chain_spec(
 }
 
 fn dev_genesis(
-	wasm_binary: &[u8],
+	_wasm_binary: &[u8],
 	initial_authorities: Vec<(AccountId, AccountId, AuraId, SetBftId, ImOnlineId, AuthorityDiscoveryId)>,
 	root_key: AccountId,
 	endowed_accounts: Vec<AccountId>,
@@ -518,7 +517,7 @@ fn dev_genesis(
 		},
 		staking: StakingConfig {
 			validator_count: initial_authorities.len() as u32 + 2,
-			minimum_validator_count: 1 as u32,
+			minimum_validator_count: 1u32,
 			stakers: initial_authorities
 				.iter()
 				.map(|x| (x.0.clone(), x.1.clone(), initial_staking, StakerStatus::Validator))
@@ -543,41 +542,12 @@ fn dev_genesis(
 				])
 			.collect(),
 		},
-// serp_treasury: SerpTreasuryConfig {
-// 	stable_currency_inflation_rate: vec![
-// 		(SEUSD, 10_000_000_000_000_000_000),	// (currency_id, inflation rate of a setcurrency)
-// 	],
-// 	stable_currency_cashdrop: vec![
-// 		(SEUSD,  initial_balance),  // (currency_id, cashdrop pool balance of a setcurrency)
-// 	],
-// },
-// cdp_treasury: CdpTreasuryConfig {
-// 	expected_collateral_auction_size: vec![
-// 		(SEU, 500 * 1_000_000_000_000_000_000), 		// (currency_id, max size of a collateral auction)
-// 	],
-// },
-// cdp_engine: CdpEngineConfig {
-// 	collaterals_params: vec![
-// 		(
-// 			SEU,
-// 			Some(FixedU128::saturating_from_rational(105, 100)), // liquidation ratio
-// 			Some(FixedU128::saturating_from_rational(5, 100)),   // liquidation penalty rate
-// 			Some(FixedU128::saturating_from_rational(110, 100)), // required liquidation ratio
-// 			25_800_000 * 1_000_000_000_000_000_000,              // maximum debit value in SEUSD (cap)
-// 		),
-// 	],
-// },
-// dex: DexConfig {
-// 	initial_listing_trading_pairs: vec![],
-// 	initial_enabled_trading_pairs: EnabledTradingPairs::get(),
-// 	initial_added_liquidity_pools: vec![],
-// },
 		nft: NFTConfig { tokens: vec![] }
 	}
 }
 
 fn testnet_genesis(
-	wasm_binary: &[u8],
+	_wasm_binary: &[u8],
 	initial_authorities: Vec<(AccountId, AccountId, AuraId, SetBftId, ImOnlineId, AuthorityDiscoveryId)>,
 	root_key: AccountId,
 	endowed_accounts: Vec<(AccountId, Balance)>,
@@ -585,47 +555,9 @@ fn testnet_genesis(
 	team: AccountId,
 ) -> RuntimeGenesisConfig {
 
-// Allocations Endowment
-	let  serp_foundation_alloc: u128 = 51_600_000 * 1_000_000_000_000_000_000;
-	let  serp_team_alloc: u128 = 154_800_000 * 1_000_000_000_000_000_000;
-	let  serp_airdrops_alloc: u128 = 12_900_000 * 1_000_000_000_000_000_000;
-
-	let  dnar_foundation_alloc: u128 = 14_000_000 * 1_000_000_000_000_000_000;
-	let  dnar_team_alloc: u128 = 42_000_000 * 1_000_000_000_000_000_000;
-	let  dnar_airdrop_alloc: u128 = 3_500_000 * 1_000_000_000_000_000_000;
-	
-	let  help_foundation_alloc: u128 = 140_000_000 * 1_000_000_000_000_000_000;
-	let  help_team_alloc: u128 = 420_000_000 * 1_000_000_000_000_000_000;
-	let  help_airdrop_alloc: u128 = 35_000_000 * 1_000_000_000_000_000_000;
-
-	let  setr_foundation_alloc: u128 = 200_000_000 * 1_000_000_000_000_000_000;
-	let  setr_team_alloc: u128 = 1_000_000_000 * 1_000_000_000_000_000_000;
-	let  setr_cashdrop_alloc: u128 = 200_000_000 * 1_000_000_000_000_000_000;
-	let  setr_airdrop_alloc: u128 = 200_000_000 * 1_000_000_000_000_000_000;
-	
-	let  setusd_foundation_alloc: u128 = 31_330_000 * 1_000_000_000_000_000_000;
-	let  setusd_team_alloc: u128 = 156_650_000 * 1_000_000_000_000_000_000;
-	let  setusd_cashdrop_alloc: u128 = 31_330_000 * 1_000_000_000_000_000_000;
-	let  setusd_airdrop_alloc: u128 = 31_330_000 * 1_000_000_000_000_000_000;
-
 // Allocations Vesting - per_period
-	let  setm_foundation_vesting: u128 = 2_664_659_454_310_403_000;
-	let  setm_team_vesting: u128 = 39_969_891_814_656_050_00;
-
-	let  serp_foundation_vesting: u128 = 27_625_401_531_999_000;
-	let  serp_team_vesting: u128 = 82_876_204_595_997_000;
-
-	let  dnar_foundation_vesting: u128 = 74_952_639_815_501_000;
-	let  dnar_team_vesting: u128 = 112_428_959_723_252_000;
-
-	let  help_foundation_vesting: u128 = 749_526_398_155_010_000;
-	let  help_team_vesting: u128 = 1_124_289_597_232_520_000;
-
-	let  setr_foundation_vesting: u128 = 3_912_363_067_292_644_000;
-	let  setr_team_vesting: u128 = 11_737_089_201_877_930_000;
-	
-	let  setusd_foundation_vesting: u128 = 766_089_593_114_241_000;
-	let  setusd_team_vesting: u128 = 2_298_268_779_342_723_000;
+	let setm_foundation_vesting: u128 = 2_664_659_454_310_403_000;
+	let setm_team_vesting: u128 = 3_996_989_181_465_605_000;
 
 	let existential_deposit = NativeTokenExistentialDeposit::get();
 
@@ -700,7 +632,7 @@ fn testnet_genesis(
 		},
 		staking: StakingConfig {
 			validator_count: initial_authorities.len() as u32 + 2,
-			minimum_validator_count: 1 as u32,
+			minimum_validator_count: 1u32,
 			stakers: initial_authorities
 				.iter()
 				.map(|x| (x.0.clone(), x.1.clone(), initial_staking, StakerStatus::Validator))
@@ -724,47 +656,13 @@ fn testnet_genesis(
 				(team.clone(), SEU, 258, 1, 5_112_000, setm_team_vesting),
 			]
 		},
-// serp_treasury: SerpTreasuryConfig {
-// 	stable_currency_inflation_rate: vec![
-// 		(SEUSD, 0),	// (currency_id, inflation rate of a setcurrency) to be set on-chain;
-// 	],
-// 	stable_currency_cashdrop: vec![
-// 		(SEUSD,  setusd_cashdrop_alloc),  // (currency_id, cashdrop pool balance of a setcurrency)
-// 	],
-// },
-// cdp_treasury: CdpTreasuryConfig {
-// 	expected_collateral_auction_size: vec![
-// 		(SEU, 500 * 1_000_000_000_000_000_000), 		// (currency_id, max size of a collateral auction)
-// 	],
-// },
-// cdp_engine: CdpEngineConfig {
-// 	collaterals_params: vec![
-// 		(
-// 			SEU,
-// 			Some(FixedU128::saturating_from_rational(105, 100)), // liquidation ratio
-// 			Some(FixedU128::saturating_from_rational(5, 100)),   // liquidation penalty rate
-// 			Some(FixedU128::saturating_from_rational(110, 100)), // required liquidation ratio
-// 			25_800_000 * 1_000_000_000_000_000_000,              // maximum debit value in SEUSD (cap)
-// 		),
-// 		(
-// 			Some(FixedU128::saturating_from_rational(105, 100)), // liquidation ratio
-// 			Some(FixedU128::saturating_from_rational(5, 100)),   // liquidation penalty rate
-// 			Some(FixedU128::saturating_from_rational(110, 100)), // required liquidation ratio
-// 			25_800_000 * 1_000_000_000_000_000_000,              // maximum debit value in SEUSD (cap)
-// 		),
-// 	],
-// },
-// dex: DexConfig {
-// 	initial_listing_trading_pairs: vec![],
-// 	initial_enabled_trading_pairs: EnabledTradingPairs::get(),
-// 	initial_added_liquidity_pools: vec![],
-// },
 		nft: NFTConfig { tokens: vec![] },
 	}
 }
 
+#[allow(clippy::too_many_arguments)]
 fn mainnet_genesis(
-	wasm_binary: &[u8],
+	_wasm_binary: &[u8],
 	initial_authorities: Vec<(AccountId, AccountId, AuraId, SetBftId, ImOnlineId, AuthorityDiscoveryId)>,
 	root_key: AccountId,
 	endowed_accounts: Vec<(AccountId, Balance)>,
@@ -773,70 +671,11 @@ fn mainnet_genesis(
 	team: AccountId,
 	advisors_n_partners: AccountId,
 ) -> RuntimeGenesisConfig {
-// Allocations Endowment
-	let  serp_foundation_alloc: u128 = 51_600_000 * 1_000_000_000_000_000_000;
-	let  serp_spf_alloc: u128 = 25_800_000 * 1_000_000_000_000_000_000;
-	let  serp_team_alloc: u128 = 154_800_000 * 1_000_000_000_000_000_000;
-	let  serp_advisors_n_partners_alloc: u128 = 12_900_000 * 1_000_000_000_000_000_000;
-	let  serp_airdrops_alloc: u128 = 12_900_000 * 1_000_000_000_000_000_000;
-	
-	let  dnar_foundation_alloc: u128 = 14_000_000 * 1_000_000_000_000_000_000;
-	let  dnar_spf_alloc: u128 = 7_000_000 * 1_000_000_000_000_000_000;
-	let  dnar_team_alloc: u128 = 42_000_000 * 1_000_000_000_000_000_000;
-	let  dnar_advisors_n_partners_alloc: u128 = 3_500_000 * 1_000_000_000_000_000_000;
-	let  dnar_airdrop_alloc: u128 = 3_500_000 * 1_000_000_000_000_000_000;
-	
-	let  help_foundation_alloc: u128 = 140_000_000 * 1_000_000_000_000_000_000;
-	let  help_spf_alloc: u128 = 70_000_000 * 1_000_000_000_000_000_000;
-	let  help_team_alloc: u128 = 420_000_000 * 1_000_000_000_000_000_000;
-	let  help_advisors_n_partners_alloc: u128 = 35_000_000 * 1_000_000_000_000_000_000;
-	let  help_airdrop_alloc: u128 = 35_000_000 * 1_000_000_000_000_000_000;
-	
-	let  setr_foundation_alloc: u128 = 200_000_000 * 1_000_000_000_000_000_000;
-	let  setr_spf_alloc: u128 = 200_000_000 * 1_000_000_000_000_000_000;
-	let  setr_team_alloc: u128 = 1_000_000_000 * 1_000_000_000_000_000_000;
-	let  setr_advisors_n_partners_alloc: u128 = 200_000_000 * 1_000_000_000_000_000_000;
-	let  setr_cashdrop_alloc: u128 = 200_000_000 * 1_000_000_000_000_000_000;
-	let  setr_airdrop_alloc: u128 = 200_000_000 * 1_000_000_000_000_000_000;
-	
-	let  setusd_foundation_alloc: u128 = 31_330_000 * 1_000_000_000_000_000_000;
-	let  setusd_spf_alloc: u128 = 31_330_000 * 1_000_000_000_000_000_000;
-	let  setusd_team_alloc: u128 = 156_650_000 * 1_000_000_000_000_000_000;
-	let  setusd_advisors_n_partners_alloc: u128 = 31_330_000 * 1_000_000_000_000_000_000;
-	let  setusd_cashdrop_alloc: u128 = 31_330_000 * 1_000_000_000_000_000_000;
-	let  setusd_airdrop_alloc: u128 = 31_330_000 * 1_000_000_000_000_000_000;
-	
 // Allocations Vesting - per_period
-	let  setm_foundation_vesting: u128 = 2_664_659_454_310_403_000; // 2.664_659_454_310_403_000
-	let  setm_spf_vesting: u128 = 16_316_348_637_613_530_00; // 16.316_348_637_613_530_00
-	let  setm_team_vesting: u128 = 3_996_989_181_465_605_000; // 3.996_989_181_465_605_000
-	let  setm_advisors_n_partners_vesting: u128 = 2_188_827_408_897_831_000; // 2.188_827_408_897_831_000
-	
-	let  serp_foundation_vesting: u128 = 276_254_015_319_990_000; // 0.276_254_015_319_990_000
-	let  serp_spf_vesting: u128 = 374_916_163_648_558_000; // 0.374_916_163_648_558_000
-	let  serp_team_vesting: u128 = 828_762_045_959_970_000; // 0.828_762_045_959_970_000
-	let  serp_advisors_n_partners_vesting: u128 = 262_441_314_553_991_000; // 0.262_441_314_553_991_000
-	
-	let  dnar_foundation_vesting: u128 = 74_952_639_815_501_000; // 0.074_952_639_815_501_000
-	let  dnar_spf_vesting: u128 = 101_721_439_749_609_000; // 0.101_721_439_749_609_000
-	let  dnar_team_vesting: u128 = 224_857_919_446_504_000; // 0.224_857_919_446_504_000
-	let  dnar_advisors_n_partners_vesting: u128 = 71_205_007_824_726_000; // 0.071_205_007_824_726_000
-	
-	let  help_foundation_vesting: u128 = 749_526_398_155_012_000; // 0.749_526_398_155_012_000
-	let  help_spf_vesting: u128 = 1_017_214_397_496_088_000; // 1.017_214_397_496_088_000
-	let  help_team_vesting: u128 = 2_248_579_194_465_036_000; // 2.248_579_194_465_036_000
-	let  help_advisors_n_partners_vesting: u128 = 712_050_078_247_261_000; // 0.712_050_078_247_261_000
-	
-	let  setr_foundation_vesting: u128 = 3_912_363_067_292_645_000; // 3.912_363_067_292_645_000
-	let  setr_spf_vesting: u128 = 3_912_363_067_292_645_000; // 3.912_363_067_292_645_000
-	let  setr_team_vesting: u128 = 11_737_089_201_877_930_000; // 11.737_089_201_877_930_000
-	let  setr_advisors_n_partners_vesting: u128 = 3_912_363_067_292_645_000; // 3.912_363_067_292_645_000
-	
-	let  setusd_foundation_vesting: u128 = 766_089_593_114_241_000; // 0.766_089_593_114_241_000
-	let  setusd_spf_vesting: u128 = 766_089_593_114_241_000; // 0.766_089_593_114_241_000
-	let  setusd_team_vesting: u128 = 2_298_268_779_342_723_000; // 2.298_268_779_342_723_000
-	let  setusd_advisors_n_partners_vesting: u128 = 766_089_593_114_241_000; // 0.766_089_593_114_241_000
-
+	let setm_foundation_vesting: u128 = 2_664_659_454_310_403_000;
+	let setm_spf_vesting: u128 = 1_631_634_863_761_353_000;
+	let setm_team_vesting: u128 = 3_996_989_181_465_605_000;
+	let setm_advisors_n_partners_vesting: u128 = 2_188_827_408_897_831_000;
 
 	let  initial_staking: u128 = 100_000 * 1_000_000_000_000_000_000;
 	let existential_deposit = NativeTokenExistentialDeposit::get();
@@ -909,7 +748,7 @@ fn mainnet_genesis(
 		},
 		staking: StakingConfig {
 			validator_count: initial_authorities.len() as u32 + 2,
-			minimum_validator_count: 1 as u32,
+			minimum_validator_count: 1u32,
 			stakers: initial_authorities
 				.iter()
 				.map(|x| (x.0.clone(), x.1.clone(), initial_staking, StakerStatus::Validator))
@@ -935,35 +774,6 @@ fn mainnet_genesis(
 				(advisors_n_partners.clone(), SEU, 313, 1, 35_784_000, setm_advisors_n_partners_vesting),
 			]
 		},
-// serp_treasury: SerpTreasuryConfig {
-// 	stable_currency_inflation_rate: vec![
-// 		(SEUSD, 0),	// (currency_id, inflation rate of a setcurrency) to be set on-chain;
-// 	],
-// 	stable_currency_cashdrop: vec![
-// 		(SEUSD,  setusd_cashdrop_alloc),  // (currency_id, cashdrop pool balance of a setcurrency)
-// 	],
-// },
-// cdp_treasury: CdpTreasuryConfig {
-// 	expected_collateral_auction_size: vec![
-// 		(SEU, 500 * 1_000_000_000_000_000_000), 		// (currency_id, max size of a collateral auction)
-// 	],
-// },
-// cdp_engine: CdpEngineConfig {
-// 	collaterals_params: vec![
-// 		(
-// 			SEU,
-// 			Some(FixedU128::saturating_from_rational(105, 100)), // liquidation ratio
-// 			Some(FixedU128::saturating_from_rational(5, 100)),   // liquidation penalty rate
-// 			Some(FixedU128::saturating_from_rational(110, 100)), // required liquidation ratio
-// 			25_800_000 * 1_000_000_000_000_000_000,              // maximum debit value in SEUSD (cap)
-// 		),
-// 	],
-// },
-// dex: DexConfig {
-// 	initial_listing_trading_pairs: vec![],
-// 	initial_enabled_trading_pairs: EnabledTradingPairs::get(),
-// 	initial_added_liquidity_pools: vec![],
-// },
 		nft: NFTConfig { tokens: vec![] },
 	}
 }

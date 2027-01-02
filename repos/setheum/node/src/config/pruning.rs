@@ -94,16 +94,14 @@ impl PruningConfigValidator {
 			warn!(
 				"State pruning was enabled but the `state-pruning` \
             parameter is smaller than minimal supported value \
-            (provided: {}, min: {}). Switching to {}.",
-				max_blocks, MINIMAL_STATE_PRUNING, MINIMAL_STATE_PRUNING,
+            (provided: {max_blocks}, min: {MINIMAL_STATE_PRUNING}). Switching to {MINIMAL_STATE_PRUNING}."
 			);
 		}
 		if let Err((max_blocks, database)) = self.invalid_state_pruning_setting_for_rocksdb {
 			let mut message = format!(
 				"State pruning was enabled but the `state-pruning` \
                                    parameter is greater than maximal value supported by \
-                                   the RocksDB database engine (provided: {}, max supported: {}). Switching to {}.",
-				max_blocks, ROCKSDB_PRUNING_THRESHOLD, ROCKSDB_PRUNING_THRESHOLD
+                                   the RocksDB database engine (provided: {max_blocks}, max supported: {ROCKSDB_PRUNING_THRESHOLD}). Switching to {ROCKSDB_PRUNING_THRESHOLD}."
 			)
 			.to_string();
 			if database == Database::Auto {
@@ -113,7 +111,7 @@ impl PruningConfigValidator {
                        parameter), e.g. `--database ParityDB`.";
 			}
 
-			warn!("{}", message);
+			warn!("{message}");
 		}
 		if let Err(blocks_pruning) = self.invalid_blocks_pruning_setting {
 			warn!(

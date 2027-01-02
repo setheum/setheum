@@ -29,6 +29,7 @@ fn enforce_heap_pages(config: &mut Configuration) {
     config.executor.default_heap_pages = Some(HEAP_PAGES);
 }
 
+#[allow(clippy::result_large_err)]
 fn main() -> sc_cli::Result<()> {
 	let mut cli = Cli::parse();
 

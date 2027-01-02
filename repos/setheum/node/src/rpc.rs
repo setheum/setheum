@@ -43,7 +43,6 @@ use jsonrpsee::{
 use parity_scale_codec::Decode;
 use primitives::{AccountId, Balance, Block, BlockHash, BlockNumber, Nonce, Signature};
 use sc_client_api::StorageProvider;
-pub use sc_rpc_api::DenyUnsafe;
 use sc_transaction_pool_api::TransactionPool;
 use setheum_runtime::{CurrencyId, DataProviderId, TimeStampedPrice};
 use sp_api::ProvideRuntimeApi;
@@ -68,8 +67,6 @@ pub struct FullDeps<C, P, SO> {
 	pub justification_translator: JustificationTranslator,
 	pub sync_oracle: SO,
 	pub validator_address_cache: Option<ValidatorAddressCache>,
-	/// Maximum number of logs in a filter.
-	pub max_past_logs: u32,
 }
 
 /// Instantiate all full RPC extensions.
@@ -104,7 +101,6 @@ where
 		justification_translator,
 		sync_oracle,
 		validator_address_cache,
-		max_past_logs,
 	} = deps;
 
 	module.merge(System::new(client.clone(), pool).into_rpc())?;

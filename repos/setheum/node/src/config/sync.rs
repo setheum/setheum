@@ -42,7 +42,7 @@ impl SyncConfigValidator {
 	/// Warns the user if they attempted to use a sync setting other than full.
 	pub fn report(self) {
 		if let Some(mode) = self.overwritten {
-			warn!("Only full sync mode is supported, ignoring request for {:?} mode.", mode);
+			warn!("Only full sync mode is supported, ignoring request for {mode:?} mode.");
 		}
 	}
 }
