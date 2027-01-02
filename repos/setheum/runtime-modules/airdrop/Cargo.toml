@@ -13,6 +13,7 @@ parity-scale-codec = { workspace = true, features = ["max-encoded-len"] , defaul
 scale-info = { workspace = true , default-features = false }
 sp-core = { workspace = true , default-features = false }
 sp-runtime = { workspace = true , default-features = false }
+sp-io = { workspace = true , default-features = false }
 sp-std = { workspace = true , default-features = false }
 frame-support = { workspace = true , default-features = false }
 frame-system = { workspace = true , default-features = false }
@@ -35,6 +36,7 @@ std = [
 	"parity-scale-codec/std",
 	"primitives/std",
 	"sp-runtime/std",
+	"sp-io/std",
 	"sp-core/std",
 	"sp-std/std",
 	"scale-info/std",
